@@ -1,3 +1,7 @@
+.venv/
+__pycache__/
+.ipynb_checkpoints/
 nsmo_v70_1324_puf.csv
 nsmo_v70_1324_puf.csv.zip
-.ipynb_checkpoints/
+*.csv
+*.zip
