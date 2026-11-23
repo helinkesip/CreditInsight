@@ -18,7 +18,7 @@ VantageScore 3.0 değerinden türetiyoruz.
 ## Çalıştırma
 
 1. NSMO v70 CSV dosyasını FHFA sayfasından indir.
-2. `CreditInsight_NSMO.ipynb` notebook’unu Google Colab’de aç.
-3. CSV’yi Colab’in `/content` klasörüne yükle ve hücreleri sırayla çalıştır.
+2. `CreditInsight_NSMO (1).ipynb` notebook’unu Google Colab’de aç.
+3. CSV’yi ve `NSMO_v70_column_inventory.tsv` envanterini notebook ile aynı klasöre koy. Colab’de çalıştırıyorsan ikisini de `/content` klasörüne yükle; ardından hücreleri sırayla çalıştır.
 
 Ham veri dosyası bu repoda yer almıyor.
