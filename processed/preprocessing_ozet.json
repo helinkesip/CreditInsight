@@ -1,0 +1,198 @@
+{
+  "proje": "CreditInsight — NSMO v70 Veri Ön İşleme Özeti",
+  "kaynak_dosyalar": {
+    "ham_veri": "data/raw/nsmo_v70_1324_puf_csv.zip",
+    "deney_ayrimlari": "outputs/eda/nsmo_experiment_splits.csv",
+    "veri_sozlugu": "data/metadata/nsmo_full_dictionary.csv",
+    "notebook": "notebooks/04_NSMO_On_Isleme.ipynb",
+    "yardimci_modul": "preprocessing.py"
+  },
+  "veri_boyutu": {
+    "gecerli_hedef_satir_sayisi": 61897,
+    "acilis_yillari": [
+      2013,
+      2024
+    ]
+  },
+  "ozellik_yapilandirmasi": {
+    "numeric_features": [
+      "term",
+      "ltv",
+      "cltv",
+      "dti",
+      "pti",
+      "pmms"
+    ],
+    "categorical_features": [
+      "loan_amount_cat",
+      "loan_type",
+      "jumbo",
+      "gse",
+      "cu",
+      "metro_lmi",
+      "borrower_num",
+      "first_mort_r",
+      "cashout",
+      "open_month"
+    ],
+    "binary_flag_features": [
+      "pti_eksik_mi"
+    ],
+    "ham_secili_ozellik_sayisi": 16,
+    "temizlik_sonrasi_girdi_sayisi": 17,
+    "ohe_sonrasi_ozellik_sayisi": 51,
+    "ohe_sonrasi_ozellik_adlari": [
+      "num__term",
+      "num__ltv",
+      "num__cltv",
+      "num__dti",
+      "num__pti",
+      "num__pmms",
+      "flag__pti_eksik_mi",
+      "cat__loan_amount_cat_1",
+      "cat__loan_amount_cat_2",
+      "cat__loan_amount_cat_3",
+      "cat__loan_amount_cat_4",
+      "cat__loan_amount_cat_5",
+      "cat__loan_amount_cat_6",
+      "cat__loan_amount_cat_7",
+      "cat__loan_amount_cat_8",
+      "cat__loan_amount_cat_9",
+      "cat__loan_type_1",
+      "cat__loan_type_2",
+      "cat__loan_type_3",
+      "cat__loan_type_4",
+      "cat__jumbo_1",
+      "cat__jumbo_2",
+      "cat__gse_-2",
+      "cat__gse_1",
+      "cat__gse_2",
+      "cat__gse_3",
+      "cat__cu_1",
+      "cat__cu_2",
+      "cat__metro_lmi_1",
+      "cat__metro_lmi_2",
+      "cat__metro_lmi_3",
+      "cat__borrower_num_1",
+      "cat__borrower_num_2",
+      "cat__borrower_num_3",
+      "cat__borrower_num_4",
+      "cat__first_mort_r_1",
+      "cat__first_mort_r_2",
+      "cat__cashout_1",
+      "cat__cashout_2",
+      "cat__open_month_1",
+      "cat__open_month_2",
+      "cat__open_month_3",
+      "cat__open_month_4",
+      "cat__open_month_5",
+      "cat__open_month_6",
+      "cat__open_month_7",
+      "cat__open_month_8",
+      "cat__open_month_9",
+      "cat__open_month_10",
+      "cat__open_month_11",
+      "cat__open_month_12"
+    ]
+  },
+  "ozel_kod_yonetimi": {
+    "gercek_nan_sayisi": 0,
+    "aralik_disi_sayisi": 0,
+    "pti_eksi_4_sayisi": 85,
+    "pti_karari": "NaN'a çevrildi, pti_eksik_mi (0/1) bayrağı eklendi, yalnızca Eğitim medyanı ile dolduruldu.",
+    "gse_eksi_2_sayisi": 24421,
+    "gse_karari": "Eksik kabul edilmedi; 'Uygulanamaz / GSE Dışı' anlamlı kategorisi olarak korundu."
+  },
+  "deneyler": {
+    "split_A": {
+      "satir_sayilari": {
+        "Eğitim": 43327,
+        "Doğrulama": 9285,
+        "Test": 9285
+      },
+      "sutun_sayisi_linear_mlp": 51,
+      "sutun_sayisi_tree": 51,
+      "egitim_sinif_dagilimi": {
+        "Düşük": 6151,
+        "Orta": 10464,
+        "Yüksek": 26712
+      },
+      "balanced_sinif_agirliklari": {
+        "Düşük": 2.347965,
+        "Orta": 1.380192,
+        "Yüksek": 0.540668
+      },
+      "egitim_ogrenilen_parametreler": {
+        "numeric_medians": {
+          "term": 30.0,
+          "ltv": 79.0,
+          "cltv": 79.0,
+          "dti": 37.0,
+          "pti": 20.0,
+          "pmms": 3.81
+        },
+        "numeric_means": {
+          "term": 26.67563,
+          "ltv": 74.683131,
+          "cltv": 74.929836,
+          "dti": 36.19789,
+          "pti": 21.680707,
+          "pmms": 4.077941
+        },
+        "numeric_stds": {
+          "term": 6.388586,
+          "ltv": 20.168516,
+          "cltv": 20.194717,
+          "dti": 12.017985,
+          "pti": 10.357094,
+          "pmms": 1.253896
+        }
+      }
+    },
+    "split_B": {
+      "satir_sayilari": {
+        "Eğitim": 54069,
+        "Doğrulama": 3898,
+        "Test": 3930
+      },
+      "sutun_sayisi_linear_mlp": 51,
+      "sutun_sayisi_tree": 51,
+      "egitim_sinif_dagilimi": {
+        "Düşük": 7628,
+        "Orta": 13303,
+        "Yüksek": 33138
+      },
+      "balanced_sinif_agirliklari": {
+        "Düşük": 2.362743,
+        "Orta": 1.354807,
+        "Yüksek": 0.543877
+      },
+      "egitim_ogrenilen_parametreler": {
+        "numeric_medians": {
+          "term": 30.0,
+          "ltv": 78.0,
+          "cltv": 79.0,
+          "dti": 36.0,
+          "pti": 20.0,
+          "pmms": 3.66
+        },
+        "numeric_means": {
+          "term": 26.414137,
+          "ltv": 74.569439,
+          "cltv": 74.836727,
+          "dti": 35.859679,
+          "pti": 21.181213,
+          "pmms": 3.690189
+        },
+        "numeric_stds": {
+          "term": 6.545841,
+          "ltv": 20.057681,
+          "cltv": 20.080441,
+          "dti": 12.302389,
+          "pti": 10.283978,
+          "pmms": 0.755807
+        }
+      }
+    }
+  }
+}
