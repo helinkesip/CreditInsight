@@ -63,7 +63,6 @@ SPLIT_PARTS: tuple[str, ...] = ("Eğitim", "Doğrulama", "Test")
 # Varsayılan başlangıç özellik listeleri (kredi açılışında bilinen temiz alanlar)
 NUMERIC_FEATURES: list[str] = [
     "term",
-    "ltv",
     "cltv",
     "dti",
     "pti",

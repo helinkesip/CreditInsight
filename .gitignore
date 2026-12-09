@@ -2,11 +2,14 @@
 __pycache__/
 *.py[cod]
 .ipynb_checkpoints/
+.DS_Store
 
-# Ham ve işlenmiş veri setleri yerelde tutulur.
+# Ham ve işlenmiş veri setleri
 /data/raw/
 /data/processed/
 
-.DS_Store
+# Eğitilmiş model dosyaları
+*.joblib
+*.pkl
 
-# data/metadata/ ve outputs/eda/ dosyaları takip edilebilir.
+# Veri sözlükleri, EDA çıktıları ve eğitim metrikleri takip edilebilir.
