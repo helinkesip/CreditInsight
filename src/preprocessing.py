@@ -113,11 +113,13 @@ ModelFamily = Literal["linear_mlp", "tree"]
 
 
 def find_project_root(start_dir: str | Path | None = None) -> Path:
-    """CreditInsight proje kök dizinini hem proje kökünden hem `notebooks/` içinden dinamik bulur."""
+    """CreditInsight proje kök dizinini proje kökünden, `notebooks/` veya `src/` içinden dinamik bulur."""
     base = Path(start_dir).resolve() if start_dir is not None else Path.cwd().resolve()
+    module_root = Path(__file__).resolve().parent.parent
     candidates = [
         base,
         *base.parents,
+        module_root,
         base / "CreditInsight",
         base / "CreditInsigt",
         base / "CreditInsight_NSMO",
