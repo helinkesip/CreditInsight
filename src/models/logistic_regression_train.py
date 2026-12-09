@@ -60,7 +60,15 @@ def evaluate_model(model: LogisticRegression, X: np.ndarray, y: pd.Series) -> di
 
 
 def tune_model(data: dict) -> tuple[LogisticRegression, dict, list[dict]]:
-    weight_options = {"none": None, "balanced": data["class_weights"]}
+    weight_options = {
+    "none": None,
+    "balanced": data["class_weights"],
+    "custom_1_1.5_1": {"Düşük": 1.0, "Orta": 1.5, "Yüksek": 1.0},
+    "custom_1_2_1": {"Düşük": 1.0, "Orta": 2.0, "Yüksek": 1.0},
+    "custom_1.5_2_1": {"Düşük": 1.5, "Orta": 2.0, "Yüksek": 1.0},
+    "custom_1.5_3_1": {"Düşük": 1.5, "Orta": 3.0, "Yüksek": 1.0},
+    "custom_2_3_1": {"Düşük": 2.0, "Orta": 3.0, "Yüksek": 1.0},
+}
     history: list[dict] = []
     best_model: LogisticRegression | None = None
     best_cfg: dict = {}
@@ -82,6 +90,8 @@ def tune_model(data: dict) -> tuple[LogisticRegression, dict, list[dict]]:
                 "class_weight": w_name,
                 "C": c,
                 "val_macro_f1": round(val_metrics["macro_f1"], 4),
+                "val_middle_f1": round(val_metrics["report"]["Orta"]["f1-score"], 4),
+                "val_middle_recall": round(val_metrics["report"]["Orta"]["recall"], 4),
                 "val_roc_auc_ovr": round(val_metrics["roc_auc_ovr"], 4),
                 "val_log_loss": round(val_metrics["log_loss"], 4),
             })
@@ -154,36 +164,44 @@ def save_artifacts(
     return model_path, metrics_path
 
 
+
 def run_experiment(split_col: str) -> None:
     data = load_data(split_col)
     best_model, best_cfg, history = tune_model(data)
-
-    test_metrics = evaluate_model(best_model, data["X_test"], data["y_test"])
 
     summary = {
         "model": "LogisticRegression",
         "split": split_col,
         "model_family": MODEL_FAMILY,
-        "best_params": {"class_weight": best_cfg["class_weight"], "C": best_cfg["C"]},
+        "best_params": {
+            "class_weight": best_cfg["class_weight"],
+            "class_weight_values": best_model.class_weight,
+            "C": best_cfg["C"],
+        },
         "tuning_history": history,
         "validation_metrics": best_cfg["val_metrics"],
-        "test_metrics": test_metrics,
-        "top_coefficients": extract_top_coefficients(best_model, data["feature_names"]),
+        "test_evaluated": False,
+        "top_coefficients": extract_top_coefficients(
+            best_model, data["feature_names"]
+        ),
     }
 
     model_path, metrics_path = save_artifacts(best_model, data, summary)
+    val = best_cfg["val_metrics"]
 
     print(f"\n--- {split_col} | Doğrulama Taraması ---")
     print(pd.DataFrame(history).to_string(index=False))
-    print(f"\nEn iyi ayar : C={best_cfg['C']}, class_weight={best_cfg['class_weight']}")
     print(
-        f"Test        : Accuracy={test_metrics['accuracy']:.4f} | "
-        f"Macro-F1={test_metrics['macro_f1']:.4f} | "
-        f"ROC-AUC(OvR)={test_metrics['roc_auc_ovr']:.4f} | "
-        f"LogLoss={test_metrics['log_loss']:.4f}"
+        f"\nEn iyi ayar: C={best_cfg['C']}, "
+        f"class_weight={best_cfg['class_weight']}"
     )
-    print(f"\nModel   : {model_path.relative_to(PROJECT_ROOT)}")
-    print(f"Metrik  : {metrics_path.relative_to(PROJECT_ROOT)}")
+    print(
+        f"Validation: Macro-F1={val['macro_f1']:.4f} | "
+        f"Orta F1={val['report']['Orta']['f1-score']:.4f} | "
+        f"Orta Recall={val['report']['Orta']['recall']:.4f}"
+    )
+    print(f"\nModel  : {model_path.relative_to(PROJECT_ROOT)}")
+    print(f"Metrik : {metrics_path.relative_to(PROJECT_ROOT)}")
 
 
 def main() -> None:
