@@ -2,6 +2,8 @@ from __future__ import annotations
 
 import json
 import sys
+import warnings
+from itertools import product
 from pathlib import Path
 from datetime import datetime
 from time import sleep
@@ -9,6 +11,8 @@ from time import sleep
 import joblib
 import numpy as np
 import pandas as pd
+from sklearn import __version__ as sklearn_version
+from sklearn.exceptions import ConvergenceWarning
 from sklearn.linear_model import LogisticRegression
 from sklearn.metrics import (
     accuracy_score,
@@ -28,6 +32,9 @@ from src import preprocessing as prep
 SPLIT_COLS = ("split_A", "split_B")
 MODEL_FAMILY = "linear_mlp"
 USE_POLYNOMIAL_FEATURES = True
+USE_REGULARIZATION_SEARCH = True
+L1_RATIOS = (0.0, 0.5, 1.0)
+REG_WEIGHTS = ("none", "balanced", "custom_1.5_2_1")
 RANDOM_STATE = 42
 CLASS_LABELS = list(prep.CLASS_LABELS)
 
@@ -43,7 +50,7 @@ def load_data(split_col: str) -> dict:
     )
     return data
 
-C_GRID = (0.01, 0.1, 1.0, 10.0)
+C_GRID = (0.01, 1.0, 10.0) if USE_REGULARIZATION_SEARCH else (0.01, 0.1, 1.0, 10.0)
 
 
 def evaluate_model(model: LogisticRegression, X: np.ndarray, y: pd.Series) -> dict:
@@ -62,49 +69,102 @@ def evaluate_model(model: LogisticRegression, X: np.ndarray, y: pd.Series) -> di
     }
 
 
-def tune_model(data: dict) -> tuple[LogisticRegression, dict, list[dict]]:
+def fit_candidate(config, X_train, y_train, X_val, y_val):
+    index, ((_, cw), c, ratio) = config
+    legacy_penalty = tuple(map(int, sklearn_version.split(".")[:2])) < (1, 8)
+    kind = {0.0: "L2", 1.0: "L1"}.get(ratio, "Elastic Net")
+    options = {}
+    if USE_REGULARIZATION_SEARCH:
+        options["l1_ratio"] = ratio
+        if legacy_penalty:
+            options["penalty"] = "elasticnet"
+    model = LogisticRegression(
+        C=c,
+        class_weight=cw,
+        solver="saga" if USE_REGULARIZATION_SEARCH else "lbfgs",
+        max_iter=1000,
+        random_state=RANDOM_STATE,
+        **options,
+    )
+    with warnings.catch_warnings(record=True) as caught:
+        warnings.simplefilter("always", ConvergenceWarning)
+        model.fit(X_train, y_train)
+    convergence_warnings = []
+    for warning in caught:
+        if issubclass(warning.category, ConvergenceWarning):
+            convergence_warnings.append(str(warning.message))
+        else:
+            warnings.warn(warning.message, stacklevel=2)
+    diagnostics = {
+        "solver": model.solver,
+        "regularization": kind,
+        "l1_ratio": ratio,
+        "n_iter_": model.n_iter_.tolist(),
+        "zero_coefficients": int(np.count_nonzero(model.coef_ == 0)),
+        "converged": not convergence_warnings and int(model.n_iter_.max()) < model.max_iter,
+        "convergence_warnings": convergence_warnings,
+    }
+    val_metrics = evaluate_model(model, X_val, y_val)
+
+    return index, model, diagnostics, val_metrics
+
+
+def tune_model(data: dict, progress=None) -> tuple[LogisticRegression, dict, list[dict]]:
     weight_options = {
-    "none": None,
-    "balanced": data["class_weights"],
-    "custom_1_1.5_1": {"Düşük": 1.0, "Orta": 1.5, "Yüksek": 1.0},
-    "custom_1_2_1": {"Düşük": 1.0, "Orta": 2.0, "Yüksek": 1.0},
-    "custom_1.5_2_1": {"Düşük": 1.5, "Orta": 2.0, "Yüksek": 1.0},
-    "custom_1.5_3_1": {"Düşük": 1.5, "Orta": 3.0, "Yüksek": 1.0},
-    "custom_2_3_1": {"Düşük": 2.0, "Orta": 3.0, "Yüksek": 1.0},
-}
+        "none": None,
+        "balanced": data["class_weights"],
+        "custom_1_1.5_1": {"Düşük": 1.0, "Orta": 1.5, "Yüksek": 1.0},
+        "custom_1_2_1": {"Düşük": 1.0, "Orta": 2.0, "Yüksek": 1.0},
+        "custom_1.5_2_1": {"Düşük": 1.5, "Orta": 2.0, "Yüksek": 1.0},
+        "custom_1.5_3_1": {"Düşük": 1.5, "Orta": 3.0, "Yüksek": 1.0},
+        "custom_2_3_1": {"Düşük": 2.0, "Orta": 3.0, "Yüksek": 1.0},
+    }
     history: list[dict] = []
     best_model: LogisticRegression | None = None
     best_cfg: dict = {}
     best_score = -1.0
 
-    for w_name, cw in weight_options.items():
-        for c in C_GRID:
-            model = LogisticRegression(
-                C=c,
-                class_weight=cw,
-                solver="lbfgs",
-                max_iter=1000,
-                random_state=RANDOM_STATE,
+    ratios = L1_RATIOS if USE_REGULARIZATION_SEARCH else (0.0,)
+    if USE_REGULARIZATION_SEARCH:
+        weight_options = {key: weight_options[key] for key in REG_WEIGHTS}
+    configs = list(product(weight_options.items(), C_GRID, ratios))
+    inputs = data["X_train"], data["y_train"], data["X_val"], data["y_val"]
+
+    if USE_REGULARIZATION_SEARCH:
+        with joblib.parallel_config(backend="loky", inner_max_num_threads=1):
+            completed = joblib.Parallel(n_jobs=4, return_as="generator_unordered", batch_size=1)(
+                joblib.delayed(fit_candidate)(config, *inputs) for config in enumerate(configs)
             )
-            model.fit(data["X_train"], data["y_train"])
-            val_metrics = evaluate_model(model, data["X_val"], data["y_val"])
+            results = {}
+            for index, model, diagnostics, metrics in completed:
+                results[index] = model, diagnostics, metrics
+                if progress is not None:
+                    progress.update()
+        # Eşit puanlarda seçim tamamlanma sırasından etkilenmesin.
+        ordered = (results[i] for i in range(len(configs)))
+    else:
+        ordered = (fit_candidate(config, *inputs)[1:] for config in enumerate(configs))
 
-            history.append({
-                "class_weight": w_name,
-                "C": c,
-                "val_macro_f1": round(val_metrics["macro_f1"], 4),
-                "val_middle_f1": round(val_metrics["report"]["Orta"]["f1-score"], 4),
-                "val_middle_recall": round(val_metrics["report"]["Orta"]["recall"], 4),
-                "val_roc_auc_ovr": round(val_metrics["roc_auc_ovr"], 4),
-                "val_log_loss": round(val_metrics["log_loss"], 4),
-            })
+    for ((w_name, _), c, ratio), (model, diagnostics, val_metrics) in zip(configs, ordered):
+        history.append({
+            **diagnostics,
+            "class_weight": w_name,
+            "C": c,
+            "val_macro_f1": round(val_metrics["macro_f1"], 4),
+            "val_middle_f1": round(val_metrics["report"]["Orta"]["f1-score"], 4),
+            "val_middle_recall": round(val_metrics["report"]["Orta"]["recall"], 4),
+            "val_roc_auc_ovr": round(val_metrics["roc_auc_ovr"], 4),
+            "val_log_loss": round(val_metrics["log_loss"], 4),
+        })
 
-            if val_metrics["macro_f1"] > best_score:
-                best_score = val_metrics["macro_f1"]
-                best_model = model
-                best_cfg = {"class_weight": w_name, "C": c, "val_metrics": val_metrics}
+        if diagnostics["converged"] and val_metrics["macro_f1"] > best_score:
+            best_score = val_metrics["macro_f1"]
+            best_model = model
+            best_cfg = {"class_weight": w_name, "C": c, "val_metrics": val_metrics,
+                        "diagnostics": diagnostics}
 
-    assert best_model is not None
+    if best_model is None:
+        raise RuntimeError("Yakınsama kontrolünü geçen model yok. max_iter değerini kontrol edin.")
     return best_model, best_cfg, history
 
 
@@ -168,16 +228,18 @@ def save_artifacts(
 
 
 
-def run_experiment(split_col: str) -> None:
+def run_experiment(split_col: str, progress=None) -> None:
     data = load_data(split_col)
-    best_model, best_cfg, history = tune_model(data)
+    best_model, best_cfg, history = tune_model(data, progress)
 
     summary = {
         "model": "LogisticRegression",
         "split": split_col,
         "model_family": MODEL_FAMILY,
         "use_polynomial_features": USE_POLYNOMIAL_FEATURES,
+        "use_regularization_search": USE_REGULARIZATION_SEARCH,
         "best_params": {
+            **best_cfg["diagnostics"],
             "class_weight": best_cfg["class_weight"],
             "class_weight_values": best_model.class_weight,
             "C": best_cfg["C"],
@@ -197,6 +259,8 @@ def run_experiment(split_col: str) -> None:
     print(pd.DataFrame(history).to_string(index=False))
     print(
         f"\nEn iyi ayar: C={best_cfg['C']}, "
+        f"regularization={best_cfg['diagnostics']['regularization']}, "
+        f"l1_ratio={best_cfg['diagnostics']['l1_ratio']}, "
         f"class_weight={best_cfg['class_weight']}"
     )
     print(
@@ -209,8 +273,18 @@ def run_experiment(split_col: str) -> None:
 
 
 def main() -> None:
-    for split_col in SPLIT_COLS:
-        run_experiment(split_col)
+    if not USE_REGULARIZATION_SEARCH:
+        for split_col in SPLIT_COLS:
+            run_experiment(split_col)
+        return
+
+    from tqdm import tqdm
+
+    total = len(SPLIT_COLS) * len(REG_WEIGHTS) * len(C_GRID) * len(L1_RATIOS)
+    with tqdm(total=total, unit="model", bar_format="{desc} {n_fmt}/{total_fmt} |{bar}| {elapsed} geçen, {remaining} kalan") as progress:
+        for split_col in SPLIT_COLS:
+            progress.set_description(split_col)
+            run_experiment(split_col, progress)
 
 
 if __name__ == "__main__":
