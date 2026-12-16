@@ -1,0 +1,143 @@
+import json
+import sys
+from datetime import datetime
+from pathlib import Path
+from time import sleep
+
+import joblib
+import numpy as np
+from scipy.optimize import minimize
+from scipy.special import expit, log_expit
+from sklearn.metrics import cohen_kappa_score
+from tqdm import tqdm
+
+ROOT = Path(__file__).resolve().parents[2]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+
+from src import preprocessing as prep
+from src.models.logistic_regression_train import evaluate_model
+
+LABELS = ["Düşük", "Orta", "Yüksek"]
+L2_GRID = (0.01, 0.1, 1.0, 10.0)
+SEED = 42
+
+
+def objective(params, X, y, l2):
+    beta, lower, gap = params[:-2], params[-2], params[-1]
+    a = lower - X @ beta
+    b = a + np.logaddexp(0, gap)  
+    low, mid, high = y == 0, y == 1, y == 2
+    
+    log_likelihood = (
+        log_expit(a[low]).sum() + log_expit(-b[high]).sum()
+        + (log_expit(b[mid]) + log_expit(-a[mid]) + log_expit(gap)).sum()
+    )
+    loss = -log_likelihood + 0.5 * l2 * (beta @ beta)
+    fa, fb = expit(a), expit(b)
+    shift_grad = np.where(low, fa - 1, np.where(mid, fa + fb - 1, fb))
+    gap_grad = expit(gap) * ((fb[mid] - 1).sum() + fb[high].sum())
+    gap_grad -= mid.sum() * expit(-gap)
+    gradient = np.r_[-X.T @ shift_grad + l2 * beta, shift_grad.sum(), gap_grad]
+    return loss, gradient
+
+
+class OrdinalLogisticRegression:
+    def __init__(self, l2):
+        self.l2 = l2
+        self.classes_ = np.array(LABELS)
+
+    def fit(self, X, y):
+        codes = np.array([LABELS.index(label) for label in y])
+        if len(np.unique(codes)) != 3:
+            raise ValueError("Eğitim kümesinde üç sınıf da bulunmalı.")
+        initial = np.random.default_rng(SEED).normal(0, 0.001, X.shape[1] + 2)
+        result = minimize(
+            objective, initial, args=(X, codes, self.l2), jac=True,
+            method="L-BFGS-B", options={"maxiter": 1000, "ftol": 1e-10},
+        )
+        self.coef_ = result.x[:-2]
+        lower, gap = result.x[-2:]
+        self.thresholds_ = np.array([lower, lower + np.logaddexp(0, gap)])
+        self.n_iter_ = int(result.nit)
+        self.message_ = str(result.message)
+        self.converged_ = bool(
+            result.success and np.isfinite(result.fun)
+            and np.isfinite(result.x).all() and np.isfinite(result.jac).all()
+            and self.thresholds_[0] < self.thresholds_[1]
+        )
+        return self
+
+    def predict_proba(self, X):
+        score = np.asarray(X) @ self.coef_
+        a, b = self.thresholds_[:, None] - score
+        return np.column_stack((expit(a), expit(b) - expit(a), expit(-b)))
+
+    def predict(self, X):
+        return self.classes_[self.predict_proba(X).argmax(axis=1)]
+
+
+def run_experiment(df, split):
+    data = prep.prepare_experiment_data(
+        df, split_col=split, model_family="linear_mlp",
+        numeric_features=("term", "cltv", "dti", "pti", "pmms"),
+        use_polynomial_features=True,
+    )
+    X_val, y_val = data["X_val"], data["y_val"]
+    history, best_model, best_metrics = [], None, None
+    for l2 in tqdm(L2_GRID, desc=split, unit="model"):
+        model = OrdinalLogisticRegression(l2).fit(data["X_train"], data["y_train"])
+        row = {"l2": l2, "n_iter_": model.n_iter_, "converged": model.converged_,
+               "message": model.message_}
+        history.append(row)
+        if not model.converged_:
+            tqdm.write(f"{split} λ={l2} yakınsamadı: {model.message_}")
+            continue
+        metrics = evaluate_model(model, X_val, y_val)
+        metrics["quadratic_weighted_kappa"] = float(cohen_kappa_score(
+            y_val, model.predict(X_val), labels=LABELS, weights="quadratic"
+        ))
+        row.update({f"val_{k}": v for k, v in metrics.items() if isinstance(v, float)})
+        row["val_middle_f1"] = metrics["report"]["Orta"]["f1-score"]
+        row["val_middle_recall"] = metrics["report"]["Orta"]["recall"]
+        if best_metrics is None or metrics["macro_f1"] > best_metrics["macro_f1"]:
+            best_model, best_metrics = model, metrics
+
+    if best_model is None:
+        raise RuntimeError(f"{split} için yakınsayan model yok.")
+    summary = {
+        "model": "OrdinalLogisticRegression", "split": split, "classes": LABELS,
+        "model_family": "linear_mlp", "use_polynomial_features": True,
+        "random_state": SEED, "test_evaluated": False,
+        "best_params": {"l2": best_model.l2, "n_iter_": best_model.n_iter_,
+                        "thresholds": best_model.thresholds_.tolist()},
+        "tuning_history": history, "validation_metrics": best_metrics,
+    }
+    folder = ROOT / "outputs/models/ordinal_logistic_regression" / split
+    while True:
+        run = folder / datetime.now().strftime("run_%Y%m%d_%H%M%S")
+        try:
+            run.mkdir(parents=True)
+            break
+        except FileExistsError:
+            sleep(0.1)
+    joblib.dump({
+        "model": best_model, "classes": LABELS, "preprocessor": data["preprocessor"],
+        "feature_names": data["feature_names"],
+    }, run / "model.joblib")
+    (run / "metrics.json").write_text(
+        json.dumps(summary, ensure_ascii=False, indent=2), encoding="utf-8"
+    )
+    print(f"{split} | λ={best_model.l2} | Macro-F1={best_metrics['macro_f1']:.4f} | {run}")
+
+
+def main():
+    df = prep.load_modeling_dataset(root=ROOT)
+    for split in ("split_A", "split_B"):
+        run_experiment(df, split)
+
+
+if __name__ == "__main__":
+    from src.models.ordinal_logistic_regression_train import main as train
+
+    train()

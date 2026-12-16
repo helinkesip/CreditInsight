@@ -1,0 +1,137 @@
+{
+  "model": "OrdinalLogisticRegression",
+  "split": "split_B",
+  "classes": [
+    "Düşük",
+    "Orta",
+    "Yüksek"
+  ],
+  "model_family": "linear_mlp",
+  "use_polynomial_features": true,
+  "random_state": 42,
+  "test_evaluated": false,
+  "best_params": {
+    "l2": 1.0,
+    "n_iter_": 440,
+    "thresholds": [
+      -1.4221577736491018,
+      0.2243694552176092
+    ]
+  },
+  "tuning_history": [
+    {
+      "l2": 0.01,
+      "n_iter_": 212,
+      "converged": true,
+      "message": "CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH",
+      "val_accuracy": 0.6806054386865059,
+      "val_macro_f1": 0.43799383307164463,
+      "val_weighted_f1": 0.6157462553778819,
+      "val_roc_auc_ovr": 0.7478088105158069,
+      "val_log_loss": 0.7618813998509238,
+      "val_quadratic_weighted_kappa": 0.32579214760937325,
+      "val_middle_f1": 0.2460515378221114,
+      "val_middle_recall": 0.17309941520467836
+    },
+    {
+      "l2": 0.1,
+      "n_iter_": 220,
+      "converged": true,
+      "message": "CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH",
+      "val_accuracy": 0.680861980502822,
+      "val_macro_f1": 0.4385040134938271,
+      "val_weighted_f1": 0.6162000705583693,
+      "val_roc_auc_ovr": 0.7478281174510523,
+      "val_log_loss": 0.7618621256932838,
+      "val_quadratic_weighted_kappa": 0.3269892619827822,
+      "val_middle_f1": 0.24730290456431536,
+      "val_middle_recall": 0.1742690058479532
+    },
+    {
+      "l2": 1.0,
+      "n_iter_": 440,
+      "converged": true,
+      "message": "CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH",
+      "val_accuracy": 0.680861980502822,
+      "val_macro_f1": 0.4388299197839645,
+      "val_weighted_f1": 0.6164762476237072,
+      "val_roc_auc_ovr": 0.7479525615762492,
+      "val_log_loss": 0.7616889739901378,
+      "val_quadratic_weighted_kappa": 0.32739733385815273,
+      "val_middle_f1": 0.24855012427506215,
+      "val_middle_recall": 0.17543859649122806
+    },
+    {
+      "l2": 10.0,
+      "n_iter_": 365,
+      "converged": true,
+      "message": "CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH",
+      "val_accuracy": 0.6772703950743971,
+      "val_macro_f1": 0.4342061519033768,
+      "val_weighted_f1": 0.6139391426951305,
+      "val_roc_auc_ovr": 0.7484824779310699,
+      "val_log_loss": 0.7604036873701008,
+      "val_quadratic_weighted_kappa": 0.3436600030454836,
+      "val_middle_f1": 0.23171733771569433,
+      "val_middle_recall": 0.1649122807017544
+    }
+  ],
+  "validation_metrics": {
+    "accuracy": 0.680861980502822,
+    "macro_f1": 0.4388299197839645,
+    "weighted_f1": 0.6164762476237072,
+    "roc_auc_ovr": 0.7479525615762492,
+    "log_loss": 0.7616889739901378,
+    "confusion_matrix": [
+      [
+        87,
+        135,
+        317
+      ],
+      [
+        61,
+        150,
+        644
+      ],
+      [
+        20,
+        67,
+        2417
+      ]
+    ],
+    "report": {
+      "Düşük": {
+        "precision": 0.5178571428571429,
+        "recall": 0.1614100185528757,
+        "f1-score": 0.24611032531824611,
+        "support": 539.0
+      },
+      "Orta": {
+        "precision": 0.42613636363636365,
+        "recall": 0.17543859649122806,
+        "f1-score": 0.24855012427506215,
+        "support": 855.0
+      },
+      "Yüksek": {
+        "precision": 0.7155121373593842,
+        "recall": 0.9652555910543131,
+        "f1-score": 0.8218293097585855,
+        "support": 2504.0
+      },
+      "accuracy": 0.680861980502822,
+      "macro avg": {
+        "precision": 0.5531685479509636,
+        "recall": 0.43403473536613896,
+        "f1-score": 0.4388299197839645,
+        "support": 3898.0
+      },
+      "weighted avg": {
+        "precision": 0.6247085640987659,
+        "recall": 0.680861980502822,
+        "f1-score": 0.6164762476237072,
+        "support": 3898.0
+      }
+    },
+    "quadratic_weighted_kappa": 0.32739733385815273
+  }
+}
