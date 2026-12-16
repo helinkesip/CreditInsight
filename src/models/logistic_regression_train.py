@@ -27,6 +27,7 @@ from src import preprocessing as prep
 
 SPLIT_COLS = ("split_A", "split_B")
 MODEL_FAMILY = "linear_mlp"
+USE_POLYNOMIAL_FEATURES = True
 RANDOM_STATE = 42
 CLASS_LABELS = list(prep.CLASS_LABELS)
 
@@ -37,6 +38,8 @@ def load_data(split_col: str) -> dict:
         df=df,
         split_col=split_col,
         model_family=MODEL_FAMILY,
+        numeric_features=("term", "cltv", "dti", "pti", "pmms"),
+        use_polynomial_features=USE_POLYNOMIAL_FEATURES,
     )
     return data
 
@@ -173,6 +176,7 @@ def run_experiment(split_col: str) -> None:
         "model": "LogisticRegression",
         "split": split_col,
         "model_family": MODEL_FAMILY,
+        "use_polynomial_features": USE_POLYNOMIAL_FEATURES,
         "best_params": {
             "class_weight": best_cfg["class_weight"],
             "class_weight_values": best_model.class_weight,
