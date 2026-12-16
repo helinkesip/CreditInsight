@@ -1,5 +1,3 @@
-"""Kayıtlı ordinal modeller için yalnızca doğrulama kümesinde karar eşiği seçimi."""
-
 import json
 import sys
 from datetime import datetime
@@ -21,7 +19,6 @@ LABELS = list(prep.CLASS_LABELS)
 
 
 def optimize_thresholds(scores, y):
-    # Eşit skorları bölmeden her kesim çifti için F1 = 2 TP / (gerçek + tahmin).
     order = np.argsort(scores)
     values, cuts = np.unique(scores[order], return_index=True)
     cuts = np.r_[cuts, len(scores)]
@@ -37,7 +34,6 @@ def optimize_thresholds(scores, y):
     for i, start in enumerate(cuts):
         middle = 2 * (prefix[i:, 1] - prefix[i, 1]) / (support[1] + cuts[i:] - start)
         macro = (low[i] + middle + high[i:]) / 3
-        # İki eşik aynı skor aralığına düşerse orta sınıf tahmini boş kalabilir.
         left = np.nextafter(bounds[i], -np.inf)
         if i and left <= values[i - 1]:
             macro[0] = -np.inf
