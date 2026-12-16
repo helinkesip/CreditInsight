@@ -1,0 +1,132 @@
+{
+  "split": "split_B",
+  "classes": [
+    "Düşük",
+    "Orta",
+    "Yüksek"
+  ],
+  "source_run": "run_20261216_231623",
+  "best_params": {
+    "class_weight": "balanced",
+    "l2": 0.01,
+    "n_iter_": 254,
+    "thresholds": [
+      -0.09867387887868442,
+      1.611111947295642
+    ]
+  },
+  "decision_thresholds": [
+    0.22530232494421265,
+    1.0912946753931452
+  ],
+  "decision_rule": "low if score < t1, middle if score < t2, else high",
+  "argmax_validation_metrics": {
+    "macro_f1": 0.5027652712919645,
+    "report": {
+      "Düşük": {
+        "precision": 0.4020172910662824,
+        "recall": 0.5176252319109462,
+        "f1-score": 0.45255474452554745,
+        "support": 539.0
+      },
+      "Orta": {
+        "precision": 0.2868421052631579,
+        "recall": 0.2549707602339181,
+        "f1-score": 0.26996904024767804,
+        "support": 855.0
+      },
+      "Yüksek": {
+        "precision": 0.795417348608838,
+        "recall": 0.7763578274760383,
+        "f1-score": 0.7857720291026677,
+        "support": 2504.0
+      },
+      "accuracy": 0.6262185736275013,
+      "macro avg": {
+        "precision": 0.49475891497942603,
+        "recall": 0.5163179398736343,
+        "f1-score": 0.5027652712919645,
+        "support": 3898.0
+      },
+      "weighted avg": {
+        "precision": 0.6294669986663048,
+        "recall": 0.6262185736275013,
+        "f1-score": 0.6265581574099832,
+        "support": 3898.0
+      }
+    },
+    "quadratic_weighted_kappa": 0.48127914215802725,
+    "confusion_matrix": [
+      [
+        279,
+        136,
+        124
+      ],
+      [
+        261,
+        218,
+        376
+      ],
+      [
+        154,
+        406,
+        1944
+      ]
+    ]
+  },
+  "validation_metrics": {
+    "macro_f1": 0.5097553986452311,
+    "report": {
+      "Düşük": {
+        "precision": 0.41919191919191917,
+        "recall": 0.4619666048237477,
+        "f1-score": 0.43954104148278905,
+        "support": 539.0
+      },
+      "Orta": {
+        "precision": 0.308300395256917,
+        "recall": 0.2736842105263158,
+        "f1-score": 0.2899628252788104,
+        "support": 855.0
+      },
+      "Yüksek": {
+        "precision": 0.7933202357563851,
+        "recall": 0.8063099041533547,
+        "f1-score": 0.7997623291740938,
+        "support": 2504.0
+      },
+      "accuracy": 0.6418676244227809,
+      "macro avg": {
+        "precision": 0.5069375167350737,
+        "recall": 0.5139869065011394,
+        "f1-score": 0.5097553986452311,
+        "support": 3898.0
+      },
+      "weighted avg": {
+        "precision": 0.6352014245056687,
+        "recall": 0.6418676244227809,
+        "f1-score": 0.6381312748138884,
+        "support": 3898.0
+      }
+    },
+    "quadratic_weighted_kappa": 0.4908639716869245,
+    "confusion_matrix": [
+      [
+        249,
+        158,
+        132
+      ],
+      [
+        227,
+        234,
+        394
+      ],
+      [
+        118,
+        367,
+        2019
+      ]
+    ]
+  },
+  "test_evaluated": false
+}
