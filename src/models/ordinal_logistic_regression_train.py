@@ -1,6 +1,7 @@
 import json
 import sys
 from datetime import datetime
+from itertools import product
 from pathlib import Path
 from time import sleep
 
@@ -20,40 +21,58 @@ from src.models.logistic_regression_train import evaluate_model
 
 LABELS = ["Düşük", "Orta", "Yüksek"]
 L2_GRID = (0.01, 0.1, 1.0, 10.0)
+WEIGHT_OPTIONS = ("none", "balanced", "custom")
 SEED = 42
 
 
-def objective(params, X, y, l2):
+def training_weights(codes, class_weight):
+    weights = {
+        "none": np.ones(3),
+        "balanced": len(codes) / (3 * np.bincount(codes, minlength=3)),
+        "custom": np.array([1.5, 2.0, 1.0]),
+    }[class_weight]
+    sample_weight = weights[codes]
+    return sample_weight / sample_weight.mean()
+
+
+def objective(params, X, y, l2, sample_weight=None):
+    if sample_weight is None:
+        sample_weight = np.ones(len(y))
     beta, lower, gap = params[:-2], params[-2], params[-1]
     a = lower - X @ beta
     b = a + np.logaddexp(0, gap)  
     low, mid, high = y == 0, y == 1, y == 2
     
     log_likelihood = (
-        log_expit(a[low]).sum() + log_expit(-b[high]).sum()
-        + (log_expit(b[mid]) + log_expit(-a[mid]) + log_expit(gap)).sum()
+        (sample_weight[low] * log_expit(a[low])).sum()
+        + (sample_weight[high] * log_expit(-b[high])).sum()
+        + (sample_weight[mid] * (log_expit(b[mid]) + log_expit(-a[mid]) + log_expit(gap))).sum()
     )
     loss = -log_likelihood + 0.5 * l2 * (beta @ beta)
     fa, fb = expit(a), expit(b)
-    shift_grad = np.where(low, fa - 1, np.where(mid, fa + fb - 1, fb))
-    gap_grad = expit(gap) * ((fb[mid] - 1).sum() + fb[high].sum())
-    gap_grad -= mid.sum() * expit(-gap)
+    shift_grad = sample_weight * np.where(low, fa - 1, np.where(mid, fa + fb - 1, fb))
+    gap_grad = expit(gap) * (
+        (sample_weight[mid] * (fb[mid] - 1)).sum() + (sample_weight[high] * fb[high]).sum()
+    )
+    gap_grad -= sample_weight[mid].sum() * expit(-gap)
     gradient = np.r_[-X.T @ shift_grad + l2 * beta, shift_grad.sum(), gap_grad]
     return loss, gradient
 
 
 class OrdinalLogisticRegression:
-    def __init__(self, l2):
+    def __init__(self, l2, class_weight="none"):
         self.l2 = l2
+        self.class_weight = class_weight
         self.classes_ = np.array(LABELS)
 
     def fit(self, X, y):
         codes = np.array([LABELS.index(label) for label in y])
         if len(np.unique(codes)) != 3:
             raise ValueError("Eğitim kümesinde üç sınıf da bulunmalı.")
+        sample_weight = training_weights(codes, self.class_weight)
         initial = np.random.default_rng(SEED).normal(0, 0.001, X.shape[1] + 2)
         result = minimize(
-            objective, initial, args=(X, codes, self.l2), jac=True,
+            objective, initial, args=(X, codes, self.l2, sample_weight), jac=True,
             method="L-BFGS-B", options={"maxiter": 1000, "ftol": 1e-10},
         )
         self.coef_ = result.x[:-2]
@@ -85,13 +104,14 @@ def run_experiment(df, split):
     )
     X_val, y_val = data["X_val"], data["y_val"]
     history, best_model, best_metrics = [], None, None
-    for l2 in tqdm(L2_GRID, desc=split, unit="model"):
-        model = OrdinalLogisticRegression(l2).fit(data["X_train"], data["y_train"])
-        row = {"l2": l2, "n_iter_": model.n_iter_, "converged": model.converged_,
+    grid = list(product(WEIGHT_OPTIONS, L2_GRID))
+    for weight, l2 in tqdm(grid, desc=split, unit="model"):
+        model = OrdinalLogisticRegression(l2, weight).fit(data["X_train"], data["y_train"])
+        row = {"class_weight": weight, "l2": l2, "n_iter_": model.n_iter_, "converged": model.converged_,
                "message": model.message_}
         history.append(row)
         if not model.converged_:
-            tqdm.write(f"{split} λ={l2} yakınsamadı: {model.message_}")
+            tqdm.write(f"{split} {weight} λ={l2} yakınsamadı: {model.message_}")
             continue
         metrics = evaluate_model(model, X_val, y_val)
         metrics["quadratic_weighted_kappa"] = float(cohen_kappa_score(
@@ -109,7 +129,8 @@ def run_experiment(df, split):
         "model": "OrdinalLogisticRegression", "split": split, "classes": LABELS,
         "model_family": "linear_mlp", "use_polynomial_features": True,
         "random_state": SEED, "test_evaluated": False,
-        "best_params": {"l2": best_model.l2, "n_iter_": best_model.n_iter_,
+        "best_params": {"class_weight": best_model.class_weight,
+                        "l2": best_model.l2, "n_iter_": best_model.n_iter_,
                         "thresholds": best_model.thresholds_.tolist()},
         "tuning_history": history, "validation_metrics": best_metrics,
     }
