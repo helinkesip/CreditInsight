@@ -13,7 +13,7 @@ from sklearn.base import BaseEstimator, TransformerMixin
 from sklearn.impute import SimpleImputer
 from sklearn.metrics import cohen_kappa_score
 from sklearn.pipeline import make_pipeline
-from sklearn.preprocessing import StandardScaler
+from sklearn.preprocessing import SplineTransformer, StandardScaler
 from tqdm import tqdm
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -27,7 +27,9 @@ LABELS = ["Düşük", "Orta", "Yüksek"]
 L2_GRID = (0.01, 0.1, 1.0, 10.0)
 WEIGHT_OPTIONS = ("none", "balanced", "custom")
 SEED = 42
-USE_FEATURE_ENGINEERING = True
+USE_FEATURE_ENGINEERING = False
+USE_SPLINE_FEATURES = True
+SPLINE_PARAMS = {"n_knots": 5, "degree": 3, "include_bias": False}
 EXTRA_FEATURES = ("payment_share", "positive_equity")
 
 
@@ -119,24 +121,22 @@ class OrdinalLogisticRegression:
 
 def prepare_data(df, split):
     numeric = ("term", "cltv", "dti", "pti", "pmms")
-    if not USE_FEATURE_ENGINEERING:
-        return prep.prepare_experiment_data(
-            df, split_col=split, model_family="linear_mlp",
-            numeric_features=numeric, use_polynomial_features=True,
-        )
-
     subset = df.loc[df[split].isin(["Eğitim", "Doğrulama"])]
     X, nums, flags, cats = prep.clean_features(subset, numeric_features=numeric)
     train = subset[split].eq("Eğitim")
     transformer = prep.build_preprocessor(
-        "linear_mlp", nums, cats, flags, use_polynomial_features=True
+        "linear_mlp", nums, cats, flags, use_polynomial_features=not USE_SPLINE_FEATURES
     )
-    # Ayrı dal ham oranları kullanır ve polinom terimlerine girmez.
-    extra = make_pipeline(
-        FinancialFeatures(), SimpleImputer(strategy="median", keep_empty_features=True),
-        StandardScaler(),
-    )
-    transformer.transformers.append(("extra", extra, ["pti", "dti", "cltv"]))
+    if USE_SPLINE_FEATURES:
+        transformer.set_params(num=make_pipeline(
+            SimpleImputer(strategy="median"), SplineTransformer(**SPLINE_PARAMS), StandardScaler()
+        ))
+    if USE_FEATURE_ENGINEERING:
+        extra = make_pipeline(
+            FinancialFeatures(), SimpleImputer(strategy="median", keep_empty_features=True),
+            StandardScaler(),
+        )
+        transformer.transformers.append(("extra", extra, ["pti", "dti", "cltv"]))
     X_train = transformer.fit_transform(X.loc[train])
     return {
         "X_train": X_train, "X_val": transformer.transform(X.loc[~train]),
@@ -173,7 +173,9 @@ def run_experiment(df, split):
         raise RuntimeError(f"{split} için yakınsayan model yok.")
     summary = {
         "model": "OrdinalLogisticRegression", "split": split, "classes": LABELS,
-        "model_family": "linear_mlp", "use_polynomial_features": True,
+        "model_family": "linear_mlp", "use_polynomial_features": not USE_SPLINE_FEATURES,
+        "use_spline_features": USE_SPLINE_FEATURES,
+        "spline_params": SPLINE_PARAMS if USE_SPLINE_FEATURES else None,
         "use_feature_engineering": USE_FEATURE_ENGINEERING,
         "engineered_features": list(EXTRA_FEATURES) if USE_FEATURE_ENGINEERING else [],
         "random_state": SEED, "test_evaluated": False,

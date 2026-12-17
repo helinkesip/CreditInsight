@@ -1,0 +1,270 @@
+{
+  "model": "OrdinalLogisticRegression",
+  "split": "split_A",
+  "classes": [
+    "Düşük",
+    "Orta",
+    "Yüksek"
+  ],
+  "model_family": "linear_mlp",
+  "use_polynomial_features": false,
+  "use_spline_features": true,
+  "spline_params": {
+    "n_knots": 5,
+    "degree": 3,
+    "include_bias": false
+  },
+  "use_feature_engineering": false,
+  "engineered_features": [],
+  "random_state": 42,
+  "test_evaluated": false,
+  "best_params": {
+    "class_weight": "balanced",
+    "l2": 0.1,
+    "n_iter_": 738,
+    "thresholds": [
+      -0.13093073207048112,
+      1.5873386138030792
+    ]
+  },
+  "tuning_history": [
+    {
+      "class_weight": "none",
+      "l2": 0.01,
+      "n_iter_": 665,
+      "converged": true,
+      "message": "CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH",
+      "val_accuracy": 0.6450188476036618,
+      "val_macro_f1": 0.4412854099892017,
+      "val_weighted_f1": 0.5864578964528064,
+      "val_roc_auc_ovr": 0.7256760028413679,
+      "val_log_loss": 0.8022767250755768,
+      "val_quadratic_weighted_kappa": 0.3544895234871993,
+      "val_middle_f1": 0.19875776397515527,
+      "val_middle_recall": 0.13559322033898305
+    },
+    {
+      "class_weight": "none",
+      "l2": 0.1,
+      "n_iter_": 644,
+      "converged": true,
+      "message": "CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH",
+      "val_accuracy": 0.6451265481960151,
+      "val_macro_f1": 0.44176318252287733,
+      "val_weighted_f1": 0.5866772625476685,
+      "val_roc_auc_ovr": 0.7256511686809274,
+      "val_log_loss": 0.8023010252417375,
+      "val_quadratic_weighted_kappa": 0.3545966023542325,
+      "val_middle_f1": 0.19934640522875818,
+      "val_middle_recall": 0.1360392506690455
+    },
+    {
+      "class_weight": "none",
+      "l2": 1.0,
+      "n_iter_": 638,
+      "converged": true,
+      "message": "CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH",
+      "val_accuracy": 0.6457727517501346,
+      "val_macro_f1": 0.4428921253656708,
+      "val_weighted_f1": 0.587189908774868,
+      "val_roc_auc_ovr": 0.7255811117735558,
+      "val_log_loss": 0.8023748009376858,
+      "val_quadratic_weighted_kappa": 0.3548184738797495,
+      "val_middle_f1": 0.19980347199475926,
+      "val_middle_recall": 0.1360392506690455
+    },
+    {
+      "class_weight": "none",
+      "l2": 10.0,
+      "n_iter_": 306,
+      "converged": true,
+      "message": "CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH",
+      "val_accuracy": 0.6452342487883683,
+      "val_macro_f1": 0.4414424409496282,
+      "val_weighted_f1": 0.5864067456305312,
+      "val_roc_auc_ovr": 0.7253564836921041,
+      "val_log_loss": 0.8025187292490505,
+      "val_quadratic_weighted_kappa": 0.35484726070822803,
+      "val_middle_f1": 0.197708674304419,
+      "val_middle_recall": 0.13470115967885815
+    },
+    {
+      "class_weight": "balanced",
+      "l2": 0.01,
+      "n_iter_": 656,
+      "converged": true,
+      "message": "CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH",
+      "val_accuracy": 0.5646742057081314,
+      "val_macro_f1": 0.4876888796229853,
+      "val_weighted_f1": 0.5784876254343313,
+      "val_roc_auc_ovr": 0.6957225170738891,
+      "val_log_loss": 0.9373272451663446,
+      "val_quadratic_weighted_kappa": 0.4301841009089735,
+      "val_middle_f1": 0.29603678563608493,
+      "val_middle_recall": 0.3015165031222123
+    },
+    {
+      "class_weight": "balanced",
+      "l2": 0.1,
+      "n_iter_": 738,
+      "converged": true,
+      "message": "CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH",
+      "val_accuracy": 0.5649973074851912,
+      "val_macro_f1": 0.48802633044078636,
+      "val_weighted_f1": 0.5787842717506718,
+      "val_roc_auc_ovr": 0.6957308634525137,
+      "val_log_loss": 0.9373186162098021,
+      "val_quadratic_weighted_kappa": 0.43021310366243926,
+      "val_middle_f1": 0.29666958808063104,
+      "val_middle_recall": 0.30196253345227475
+    },
+    {
+      "class_weight": "balanced",
+      "l2": 1.0,
+      "n_iter_": 417,
+      "converged": true,
+      "message": "CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH",
+      "val_accuracy": 0.5651050080775444,
+      "val_macro_f1": 0.48772816917791423,
+      "val_weighted_f1": 0.5786490916544719,
+      "val_roc_auc_ovr": 0.6957083895544747,
+      "val_log_loss": 0.9373805454883104,
+      "val_quadratic_weighted_kappa": 0.4300927735984341,
+      "val_middle_f1": 0.2953197099538563,
+      "val_middle_recall": 0.29973238180196254
+    },
+    {
+      "class_weight": "balanced",
+      "l2": 10.0,
+      "n_iter_": 311,
+      "converged": true,
+      "message": "CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH",
+      "val_accuracy": 0.5651050080775444,
+      "val_macro_f1": 0.487854688746751,
+      "val_weighted_f1": 0.5788095918299269,
+      "val_roc_auc_ovr": 0.6955549482062038,
+      "val_log_loss": 0.9375874407581601,
+      "val_quadratic_weighted_kappa": 0.4300776369254643,
+      "val_middle_f1": 0.29624753127057274,
+      "val_middle_recall": 0.3010704727921499
+    },
+    {
+      "class_weight": "custom",
+      "l2": 0.01,
+      "n_iter_": 747,
+      "converged": true,
+      "message": "CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH",
+      "val_accuracy": 0.613785675821217,
+      "val_macro_f1": 0.4649491719110724,
+      "val_weighted_f1": 0.6023453683135206,
+      "val_roc_auc_ovr": 0.7232568222948741,
+      "val_log_loss": 0.8421280114301425,
+      "val_quadratic_weighted_kappa": 0.4129899302850848,
+      "val_middle_f1": 0.37684583579444775,
+      "val_middle_recall": 0.42685102586975915
+    },
+    {
+      "class_weight": "custom",
+      "l2": 0.1,
+      "n_iter_": 593,
+      "converged": true,
+      "message": "CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH",
+      "val_accuracy": 0.6140010770059235,
+      "val_macro_f1": 0.4650685404629102,
+      "val_weighted_f1": 0.6025104836572595,
+      "val_roc_auc_ovr": 0.7232375585238704,
+      "val_log_loss": 0.8421543610114377,
+      "val_quadratic_weighted_kappa": 0.4132392526978287,
+      "val_middle_f1": 0.37699428796533385,
+      "val_middle_recall": 0.42685102586975915
+    },
+    {
+      "class_weight": "custom",
+      "l2": 1.0,
+      "n_iter_": 724,
+      "converged": true,
+      "message": "CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH",
+      "val_accuracy": 0.6142164781906301,
+      "val_macro_f1": 0.46469631454151816,
+      "val_weighted_f1": 0.6024403039378438,
+      "val_roc_auc_ovr": 0.7231512969851656,
+      "val_log_loss": 0.8422430700375345,
+      "val_quadratic_weighted_kappa": 0.4126786699967573,
+      "val_middle_f1": 0.37714285714285717,
+      "val_middle_recall": 0.42685102586975915
+    },
+    {
+      "class_weight": "custom",
+      "l2": 10.0,
+      "n_iter_": 314,
+      "converged": true,
+      "message": "CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH",
+      "val_accuracy": 0.613785675821217,
+      "val_macro_f1": 0.4652525966250316,
+      "val_weighted_f1": 0.6022530364063153,
+      "val_roc_auc_ovr": 0.7229670274058222,
+      "val_log_loss": 0.8424178916052459,
+      "val_quadratic_weighted_kappa": 0.4116480269570716,
+      "val_middle_f1": 0.3768230193141506,
+      "val_middle_recall": 0.4264049955396967
+    }
+  ],
+  "validation_metrics": {
+    "accuracy": 0.5649973074851912,
+    "macro_f1": 0.48802633044078636,
+    "weighted_f1": 0.5787842717506718,
+    "roc_auc_ovr": 0.6957308634525137,
+    "log_loss": 0.9373186162098021,
+    "confusion_matrix": [
+      [
+        774,
+        314,
+        230
+      ],
+      [
+        764,
+        677,
+        801
+      ],
+      [
+        599,
+        1331,
+        3795
+      ]
+    ],
+    "report": {
+      "Düşük": {
+        "precision": 0.36218998596162844,
+        "recall": 0.5872534142640364,
+        "f1-score": 0.4480463096960926,
+        "support": 1318.0
+      },
+      "Orta": {
+        "precision": 0.29155900086132647,
+        "recall": 0.30196253345227475,
+        "f1-score": 0.29666958808063104,
+        "support": 2242.0
+      },
+      "Yüksek": {
+        "precision": 0.7863655200994613,
+        "recall": 0.662882096069869,
+        "f1-score": 0.7193630935456354,
+        "support": 5725.0
+      },
+      "accuracy": 0.5649973074851912,
+      "macro avg": {
+        "precision": 0.4800381689741387,
+        "recall": 0.5173660145953934,
+        "f1-score": 0.48802633044078636,
+        "support": 9285.0
+      },
+      "weighted avg": {
+        "precision": 0.6066757441031703,
+        "recall": 0.5649973074851912,
+        "f1-score": 0.5787842717506718,
+        "support": 9285.0
+      }
+    },
+    "quadratic_weighted_kappa": 0.43021310366243926
+  }
+}
