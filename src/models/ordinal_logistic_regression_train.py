@@ -9,7 +9,11 @@ import joblib
 import numpy as np
 from scipy.optimize import minimize
 from scipy.special import expit, log_expit
+from sklearn.base import BaseEstimator, TransformerMixin
+from sklearn.impute import SimpleImputer
 from sklearn.metrics import cohen_kappa_score
+from sklearn.pipeline import make_pipeline
+from sklearn.preprocessing import StandardScaler
 from tqdm import tqdm
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -23,6 +27,23 @@ LABELS = ["Düşük", "Orta", "Yüksek"]
 L2_GRID = (0.01, 0.1, 1.0, 10.0)
 WEIGHT_OPTIONS = ("none", "balanced", "custom")
 SEED = 42
+USE_FEATURE_ENGINEERING = True
+EXTRA_FEATURES = ("payment_share", "positive_equity")
+
+
+class FinancialFeatures(TransformerMixin, BaseEstimator):
+    def fit(self, X, y=None):
+        return self
+
+    def transform(self, X):
+        pti, dti, cltv = X.to_numpy(dtype=float, na_value=np.nan).T
+        valid = np.isfinite(pti) & np.isfinite(dti) & (pti >= 0) & (dti > 0)
+        share = np.divide(pti, dti, out=np.full_like(pti, np.nan), where=valid)
+        equity = np.where(np.isfinite(cltv) & (cltv >= 0), (cltv < 100).astype(int), np.nan)
+        return np.column_stack((share, equity))
+
+    def get_feature_names_out(self, input_features=None):
+        return np.array(EXTRA_FEATURES, dtype=object)
 
 
 def training_weights(codes, class_weight):
@@ -96,12 +117,37 @@ class OrdinalLogisticRegression:
         return self.classes_[self.predict_proba(X).argmax(axis=1)]
 
 
-def run_experiment(df, split):
-    data = prep.prepare_experiment_data(
-        df, split_col=split, model_family="linear_mlp",
-        numeric_features=("term", "cltv", "dti", "pti", "pmms"),
-        use_polynomial_features=True,
+def prepare_data(df, split):
+    numeric = ("term", "cltv", "dti", "pti", "pmms")
+    if not USE_FEATURE_ENGINEERING:
+        return prep.prepare_experiment_data(
+            df, split_col=split, model_family="linear_mlp",
+            numeric_features=numeric, use_polynomial_features=True,
+        )
+
+    subset = df.loc[df[split].isin(["Eğitim", "Doğrulama"])]
+    X, nums, flags, cats = prep.clean_features(subset, numeric_features=numeric)
+    train = subset[split].eq("Eğitim")
+    transformer = prep.build_preprocessor(
+        "linear_mlp", nums, cats, flags, use_polynomial_features=True
     )
+    # Ayrı dal ham oranları kullanır ve polinom terimlerine girmez.
+    extra = make_pipeline(
+        FinancialFeatures(), SimpleImputer(strategy="median", keep_empty_features=True),
+        StandardScaler(),
+    )
+    transformer.transformers.append(("extra", extra, ["pti", "dti", "cltv"]))
+    X_train = transformer.fit_transform(X.loc[train])
+    return {
+        "X_train": X_train, "X_val": transformer.transform(X.loc[~train]),
+        "y_train": subset.loc[train, prep.TARGET_COL],
+        "y_val": subset.loc[~train, prep.TARGET_COL],
+        "preprocessor": transformer, "feature_names": list(transformer.get_feature_names_out()),
+    }
+
+
+def run_experiment(df, split):
+    data = prepare_data(df, split)
     X_val, y_val = data["X_val"], data["y_val"]
     history, best_model, best_metrics = [], None, None
     grid = list(product(WEIGHT_OPTIONS, L2_GRID))
@@ -128,6 +174,8 @@ def run_experiment(df, split):
     summary = {
         "model": "OrdinalLogisticRegression", "split": split, "classes": LABELS,
         "model_family": "linear_mlp", "use_polynomial_features": True,
+        "use_feature_engineering": USE_FEATURE_ENGINEERING,
+        "engineered_features": list(EXTRA_FEATURES) if USE_FEATURE_ENGINEERING else [],
         "random_state": SEED, "test_evaluated": False,
         "best_params": {"class_weight": best_model.class_weight,
                         "l2": best_model.l2, "n_iter_": best_model.n_iter_,
