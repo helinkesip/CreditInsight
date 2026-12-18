@@ -1,11 +1,11 @@
 {
   "proje": "CreditInsight — NSMO v70 Veri Ön İşleme Özeti",
   "kaynak_dosyalar": {
-    "ham_veri": "data/raw/nsmo_v70_1324_puf_csv.zip",
+    "ham_veri": "data/raw/nsmo_v70_1324_puf.csv",
     "deney_ayrimlari": "outputs/eda/nsmo_experiment_splits.csv",
     "veri_sozlugu": "data/metadata/nsmo_full_dictionary.csv",
     "notebook": "notebooks/04_NSMO_On_Isleme.ipynb",
-    "yardimci_modul": "preprocessing.py"
+    "yardimci_modul": "src/preprocessing.py"
   },
   "veri_boyutu": {
     "gecerli_hedef_satir_sayisi": 61897,

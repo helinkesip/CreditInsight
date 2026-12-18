@@ -30,7 +30,7 @@ import pandas as pd
 from sklearn.compose import ColumnTransformer
 from sklearn.impute import SimpleImputer
 from sklearn.pipeline import Pipeline
-from sklearn.preprocessing import OneHotEncoder, StandardScaler
+from sklearn.preprocessing import OneHotEncoder, PolynomialFeatures, StandardScaler
 from sklearn.utils.class_weight import compute_class_weight
 
 # ---------------------------------------------------------------------------
@@ -63,7 +63,6 @@ SPLIT_PARTS: tuple[str, ...] = ("Eğitim", "Doğrulama", "Test")
 # Varsayılan başlangıç özellik listeleri (kredi açılışında bilinen temiz alanlar)
 NUMERIC_FEATURES: list[str] = [
     "term",
-    "ltv",
     "cltv",
     "dti",
     "pti",
@@ -113,11 +112,13 @@ ModelFamily = Literal["linear_mlp", "tree"]
 
 
 def find_project_root(start_dir: str | Path | None = None) -> Path:
-    """CreditInsight proje kök dizinini hem proje kökünden hem `notebooks/` içinden dinamik bulur."""
+    """CreditInsight proje kök dizinini proje kökünden, `notebooks/` veya `src/` içinden dinamik bulur."""
     base = Path(start_dir).resolve() if start_dir is not None else Path.cwd().resolve()
+    module_root = Path(__file__).resolve().parent.parent
     candidates = [
         base,
         *base.parents,
+        module_root,
         base / "CreditInsight",
         base / "CreditInsigt",
         base / "CreditInsight_NSMO",
@@ -279,6 +280,7 @@ def build_preprocessor(
     numeric_features: Sequence[str] = NUMERIC_FEATURES,
     categorical_features: Sequence[str] = CATEGORICAL_FEATURES,
     binary_features: Sequence[str] = ("pti_eksik_mi",),
+    use_polynomial_features: bool = False,
 ) -> ColumnTransformer:
     """Seçilen model ailesi için scikit-learn `ColumnTransformer` ön işleyicisi kurar.
 
@@ -306,12 +308,11 @@ def build_preprocessor(
     bin_cols = list(binary_features)
 
     if model_family == "linear_mlp":
-        num_pipeline = Pipeline(
-            steps=[
-                ("imputer", SimpleImputer(strategy="median")),
-                ("scaler", StandardScaler()),
-            ]
-        )
+        steps = [("imputer", SimpleImputer(strategy="median"))]
+        if use_polynomial_features:
+            steps.append(("poly", PolynomialFeatures(degree=2, include_bias=False)))
+        steps.append(("scaler", StandardScaler()))
+        num_pipeline = Pipeline(steps)
     else:
         num_pipeline = Pipeline(
             steps=[
@@ -370,6 +371,7 @@ def prepare_experiment_data(
     add_pti_missing_flag: bool = True,
     target_col: str = TARGET_COL,
     return_dataframe: bool = False,
+    use_polynomial_features: bool = False,
 ) -> dict[str, Any]:
     """Bir deney ayrımı için veri sızıntısız ön işleme uygular ve tüm çıktıları döndürür.
 
@@ -407,6 +409,7 @@ def prepare_experiment_data(
         numeric_features=num_cols,
         categorical_features=cat_cols,
         binary_features=bin_cols,
+        use_polynomial_features=use_polynomial_features,
     )
 
     X_train_arr = preprocessor.fit_transform(X_train_raw)
@@ -451,11 +454,12 @@ def prepare_experiment_data(
         }
         if model_family == "linear_mlp":
             scaler = num_pipe.named_steps["scaler"]
+            scaled_names = num_pipe.get_feature_names_out(num_cols)
             learned_params["numeric_means"] = {
-                col: float(val) for col, val in zip(num_cols, scaler.mean_)
+                col: float(val) for col, val in zip(scaled_names, scaler.mean_)
             }
             learned_params["numeric_stds"] = {
-                col: float(val) for col, val in zip(num_cols, scaler.scale_)
+                col: float(val) for col, val in zip(scaled_names, scaler.scale_)
             }
 
     return {

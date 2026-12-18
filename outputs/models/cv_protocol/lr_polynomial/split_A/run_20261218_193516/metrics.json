@@ -1,0 +1,485 @@
+{
+  "protocol": "train_cv_v1",
+  "experiment": "lr_polynomial",
+  "split": "split_A",
+  "classes": [
+    "Düşük",
+    "Orta",
+    "Yüksek"
+  ],
+  "model": "LogisticRegression",
+  "numeric_features": [
+    "term",
+    "cltv",
+    "dti",
+    "pti",
+    "pmms"
+  ],
+  "class_weights": [
+    "none",
+    "balanced",
+    "custom_1_1.5_1",
+    "custom_1_2_1",
+    "custom_1.5_2_1",
+    "custom_1.5_3_1",
+    "custom_2_3_1"
+  ],
+  "use_polynomial_features": true,
+  "use_regularization_search": false,
+  "cv_scheme": "stratified_5_fold",
+  "random_state": 42,
+  "best_params": {
+    "class_weight": "balanced",
+    "C": 10.0
+  },
+  "cv_macro_f1": 0.48524822380678784,
+  "tuning_history": [
+    {
+      "class_weight": "none",
+      "C": 0.01,
+      "converged": true,
+      "cv_macro_f1": 0.44016375724255746
+    },
+    {
+      "class_weight": "none",
+      "C": 0.1,
+      "converged": true,
+      "cv_macro_f1": 0.44422937414313024
+    },
+    {
+      "class_weight": "none",
+      "C": 1.0,
+      "converged": true,
+      "cv_macro_f1": 0.44507079351231776
+    },
+    {
+      "class_weight": "none",
+      "C": 10.0,
+      "converged": true,
+      "cv_macro_f1": 0.44574496798804536
+    },
+    {
+      "class_weight": "balanced",
+      "C": 0.01,
+      "converged": true,
+      "cv_macro_f1": 0.4850730969617969
+    },
+    {
+      "class_weight": "balanced",
+      "C": 0.1,
+      "converged": true,
+      "cv_macro_f1": 0.4843934721602403
+    },
+    {
+      "class_weight": "balanced",
+      "C": 1.0,
+      "converged": true,
+      "cv_macro_f1": 0.4851082288459992
+    },
+    {
+      "class_weight": "balanced",
+      "C": 10.0,
+      "converged": true,
+      "cv_macro_f1": 0.48524822380678784
+    },
+    {
+      "class_weight": "custom_1_1.5_1",
+      "C": 0.01,
+      "converged": true,
+      "cv_macro_f1": 0.41681953070805516
+    },
+    {
+      "class_weight": "custom_1_1.5_1",
+      "C": 0.1,
+      "converged": true,
+      "cv_macro_f1": 0.42363798771976
+    },
+    {
+      "class_weight": "custom_1_1.5_1",
+      "C": 1.0,
+      "converged": true,
+      "cv_macro_f1": 0.4258216774731314
+    },
+    {
+      "class_weight": "custom_1_1.5_1",
+      "C": 10.0,
+      "converged": true,
+      "cv_macro_f1": 0.42530850174749446
+    },
+    {
+      "class_weight": "custom_1_2_1",
+      "C": 0.01,
+      "converged": true,
+      "cv_macro_f1": 0.4036018687802085
+    },
+    {
+      "class_weight": "custom_1_2_1",
+      "C": 0.1,
+      "converged": true,
+      "cv_macro_f1": 0.4070385314791058
+    },
+    {
+      "class_weight": "custom_1_2_1",
+      "C": 1.0,
+      "converged": true,
+      "cv_macro_f1": 0.4071733183439091
+    },
+    {
+      "class_weight": "custom_1_2_1",
+      "C": 10.0,
+      "converged": true,
+      "cv_macro_f1": 0.4068940349507275
+    },
+    {
+      "class_weight": "custom_1.5_2_1",
+      "C": 0.01,
+      "converged": true,
+      "cv_macro_f1": 0.44664535570596353
+    },
+    {
+      "class_weight": "custom_1.5_2_1",
+      "C": 0.1,
+      "converged": true,
+      "cv_macro_f1": 0.4537399569475428
+    },
+    {
+      "class_weight": "custom_1.5_2_1",
+      "C": 1.0,
+      "converged": true,
+      "cv_macro_f1": 0.45440714829717593
+    },
+    {
+      "class_weight": "custom_1.5_2_1",
+      "C": 10.0,
+      "converged": true,
+      "cv_macro_f1": 0.4548131295934672
+    },
+    {
+      "class_weight": "custom_1.5_3_1",
+      "C": 0.01,
+      "converged": true,
+      "cv_macro_f1": 0.3849268168887665
+    },
+    {
+      "class_weight": "custom_1.5_3_1",
+      "C": 0.1,
+      "converged": true,
+      "cv_macro_f1": 0.3878945915684151
+    },
+    {
+      "class_weight": "custom_1.5_3_1",
+      "C": 1.0,
+      "converged": true,
+      "cv_macro_f1": 0.38786344599200945
+    },
+    {
+      "class_weight": "custom_1.5_3_1",
+      "C": 10.0,
+      "converged": true,
+      "cv_macro_f1": 0.3877226975659756
+    },
+    {
+      "class_weight": "custom_2_3_1",
+      "C": 0.01,
+      "converged": true,
+      "cv_macro_f1": 0.41024993168793095
+    },
+    {
+      "class_weight": "custom_2_3_1",
+      "C": 0.1,
+      "converged": true,
+      "cv_macro_f1": 0.4153110191994749
+    },
+    {
+      "class_weight": "custom_2_3_1",
+      "C": 1.0,
+      "converged": true,
+      "cv_macro_f1": 0.41598544597044756
+    },
+    {
+      "class_weight": "custom_2_3_1",
+      "C": 10.0,
+      "converged": true,
+      "cv_macro_f1": 0.4156767961158687
+    }
+  ],
+  "validation_metrics": {
+    "accuracy": 0.5736133548734518,
+    "macro_f1": 0.4826588223251164,
+    "macro_f1_ci95": [
+      0.4723513566460313,
+      0.4926280974020307
+    ],
+    "weighted_f1": 0.581200084213882,
+    "roc_auc_ovr": 0.7137510546689144,
+    "log_loss": 0.9368496607960527,
+    "quadratic_weighted_kappa": 0.4162365022882666,
+    "confusion_matrix": [
+      [
+        802,
+        261,
+        255
+      ],
+      [
+        819,
+        574,
+        849
+      ],
+      [
+        742,
+        1033,
+        3950
+      ]
+    ],
+    "report": {
+      "Düşük": {
+        "precision": 0.33939906898011,
+        "recall": 0.6084977238239757,
+        "f1-score": 0.4357511545775604,
+        "support": 1318.0
+      },
+      "Orta": {
+        "precision": 0.30728051391862954,
+        "recall": 0.256021409455843,
+        "f1-score": 0.27931873479318736,
+        "support": 2242.0
+      },
+      "Yüksek": {
+        "precision": 0.7815591610605461,
+        "recall": 0.6899563318777293,
+        "f1-score": 0.7329065776046015,
+        "support": 5725.0
+      },
+      "accuracy": 0.5736133548734518,
+      "macro avg": {
+        "precision": 0.47607958131976186,
+        "recall": 0.5181584883858493,
+        "f1-score": 0.4826588223251164,
+        "support": 9285.0
+      },
+      "weighted avg": {
+        "precision": 0.6042732452550327,
+        "recall": 0.5736133548734518,
+        "f1-score": 0.581200084213882,
+        "support": 9285.0
+      }
+    }
+  },
+  "test_evaluated": false,
+  "n_iter_": [
+    105
+  ],
+  "zero_coefficients": 0,
+  "top_coefficients": {
+    "Düşük": {
+      "positive": [
+        {
+          "feature": "num__pmms",
+          "coef": 0.7417
+        },
+        {
+          "feature": "cat__loan_amount_cat_1",
+          "coef": 0.6623
+        },
+        {
+          "feature": "num__dti",
+          "coef": 0.5357
+        },
+        {
+          "feature": "cat__loan_type_2",
+          "coef": 0.4168
+        },
+        {
+          "feature": "num__dti pti",
+          "coef": 0.3829
+        },
+        {
+          "feature": "cat__cashout_1",
+          "coef": 0.2961
+        },
+        {
+          "feature": "num__cltv^2",
+          "coef": 0.2287
+        },
+        {
+          "feature": "cat__gse_-2",
+          "coef": 0.2043
+        }
+      ],
+      "negative": [
+        {
+          "feature": "cat__loan_type_1",
+          "coef": -0.5193
+        },
+        {
+          "feature": "num__cltv pmms",
+          "coef": -0.3752
+        },
+        {
+          "feature": "num__pmms^2",
+          "coef": -0.3373
+        },
+        {
+          "feature": "num__dti^2",
+          "coef": -0.3356
+        },
+        {
+          "feature": "num__cltv pti",
+          "coef": -0.2691
+        },
+        {
+          "feature": "cat__cashout_2",
+          "coef": -0.2479
+        },
+        {
+          "feature": "cat__loan_amount_cat_9",
+          "coef": -0.2247
+        },
+        {
+          "feature": "num__pti",
+          "coef": -0.2194
+        }
+      ]
+    },
+    "Orta": {
+      "positive": [
+        {
+          "feature": "num__cltv",
+          "coef": 0.3128
+        },
+        {
+          "feature": "num__pmms",
+          "coef": 0.228
+        },
+        {
+          "feature": "num__dti pti",
+          "coef": 0.1508
+        },
+        {
+          "feature": "cat__loan_type_2",
+          "coef": 0.1407
+        },
+        {
+          "feature": "cat__loan_amount_cat_1",
+          "coef": 0.1218
+        },
+        {
+          "feature": "cat__loan_type_4",
+          "coef": 0.1178
+        },
+        {
+          "feature": "cat__first_mort_r_1",
+          "coef": 0.1081
+        },
+        {
+          "feature": "cat__jumbo_1",
+          "coef": 0.1067
+        }
+      ],
+      "negative": [
+        {
+          "feature": "num__pmms^2",
+          "coef": -0.2615
+        },
+        {
+          "feature": "num__cltv^2",
+          "coef": -0.1693
+        },
+        {
+          "feature": "num__dti^2",
+          "coef": -0.1445
+        },
+        {
+          "feature": "flag__pti_eksik_mi",
+          "coef": -0.1444
+        },
+        {
+          "feature": "cat__loan_amount_cat_9",
+          "coef": -0.0974
+        },
+        {
+          "feature": "num__pti^2",
+          "coef": -0.0972
+        },
+        {
+          "feature": "cat__loan_type_1",
+          "coef": -0.0958
+        },
+        {
+          "feature": "num__term cltv",
+          "coef": -0.0776
+        }
+      ]
+    },
+    "Yüksek": {
+      "positive": [
+        {
+          "feature": "cat__loan_type_1",
+          "coef": 0.6151
+        },
+        {
+          "feature": "num__pmms^2",
+          "coef": 0.5988
+        },
+        {
+          "feature": "num__dti^2",
+          "coef": 0.48
+        },
+        {
+          "feature": "num__cltv pmms",
+          "coef": 0.3709
+        },
+        {
+          "feature": "cat__loan_amount_cat_9",
+          "coef": 0.3221
+        },
+        {
+          "feature": "num__pti^2",
+          "coef": 0.2761
+        },
+        {
+          "feature": "cat__loan_amount_cat_8",
+          "coef": 0.2674
+        },
+        {
+          "feature": "cat__cashout_2",
+          "coef": 0.2527
+        }
+      ],
+      "negative": [
+        {
+          "feature": "num__pmms",
+          "coef": -0.9697
+        },
+        {
+          "feature": "cat__loan_amount_cat_1",
+          "coef": -0.7841
+        },
+        {
+          "feature": "num__dti",
+          "coef": -0.6291
+        },
+        {
+          "feature": "cat__loan_type_2",
+          "coef": -0.5575
+        },
+        {
+          "feature": "num__dti pti",
+          "coef": -0.5337
+        },
+        {
+          "feature": "cat__cashout_1",
+          "coef": -0.3864
+        },
+        {
+          "feature": "num__cltv",
+          "coef": -0.3745
+        },
+        {
+          "feature": "cat__loan_amount_cat_2",
+          "coef": -0.2672
+        }
+      ]
+    }
+  }
+}

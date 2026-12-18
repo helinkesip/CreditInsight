@@ -1,0 +1,393 @@
+{
+  "model": "LogisticRegression",
+  "split": "split_A",
+  "model_family": "linear_mlp",
+  "best_params": {
+    "class_weight": "balanced",
+    "C": 0.01
+  },
+  "tuning_history": [
+    {
+      "class_weight": "none",
+      "C": 0.01,
+      "val_macro_f1": 0.4417,
+      "val_roc_auc_ovr": 0.7218,
+      "val_log_loss": 0.8062
+    },
+    {
+      "class_weight": "none",
+      "C": 0.1,
+      "val_macro_f1": 0.4446,
+      "val_roc_auc_ovr": 0.7225,
+      "val_log_loss": 0.8057
+    },
+    {
+      "class_weight": "none",
+      "C": 1.0,
+      "val_macro_f1": 0.4446,
+      "val_roc_auc_ovr": 0.7226,
+      "val_log_loss": 0.8056
+    },
+    {
+      "class_weight": "none",
+      "C": 10.0,
+      "val_macro_f1": 0.4449,
+      "val_roc_auc_ovr": 0.7227,
+      "val_log_loss": 0.8056
+    },
+    {
+      "class_weight": "balanced",
+      "C": 0.01,
+      "val_macro_f1": 0.4761,
+      "val_roc_auc_ovr": 0.7081,
+      "val_log_loss": 0.9445
+    },
+    {
+      "class_weight": "balanced",
+      "C": 0.1,
+      "val_macro_f1": 0.4759,
+      "val_roc_auc_ovr": 0.7089,
+      "val_log_loss": 0.944
+    },
+    {
+      "class_weight": "balanced",
+      "C": 1.0,
+      "val_macro_f1": 0.4758,
+      "val_roc_auc_ovr": 0.709,
+      "val_log_loss": 0.944
+    },
+    {
+      "class_weight": "balanced",
+      "C": 10.0,
+      "val_macro_f1": 0.4757,
+      "val_roc_auc_ovr": 0.709,
+      "val_log_loss": 0.9442
+    }
+  ],
+  "validation_metrics": {
+    "accuracy": 0.5705977382875606,
+    "macro_f1": 0.4761019565905313,
+    "weighted_f1": 0.5759778242875988,
+    "roc_auc_ovr": 0.7081463710165976,
+    "log_loss": 0.9444940533515576,
+    "confusion_matrix": [
+      [
+        803,
+        243,
+        272
+      ],
+      [
+        826,
+        530,
+        886
+      ],
+      [
+        759,
+        1001,
+        3965
+      ]
+    ],
+    "report": {
+      "Düşük": {
+        "precision": 0.3362646566164154,
+        "recall": 0.6092564491654021,
+        "f1-score": 0.43335132218024824,
+        "support": 1318.0
+      },
+      "Orta": {
+        "precision": 0.2987598647125141,
+        "recall": 0.23639607493309545,
+        "f1-score": 0.2639442231075697,
+        "support": 2242.0
+      },
+      "Yüksek": {
+        "precision": 0.7739605699785282,
+        "recall": 0.6925764192139738,
+        "f1-score": 0.7310103244837758,
+        "support": 5725.0
+      },
+      "accuracy": 0.5705977382875606,
+      "macro avg": {
+        "precision": 0.4696616971024859,
+        "recall": 0.5127429811041572,
+        "f1-score": 0.4761019565905313,
+        "support": 9285.0
+      },
+      "weighted avg": {
+        "precision": 0.5970856970633244,
+        "recall": 0.5705977382875606,
+        "f1-score": 0.5759778242875988,
+        "support": 9285.0
+      }
+    }
+  },
+  "test_metrics": {
+    "accuracy": 0.5731825525040388,
+    "macro_f1": 0.476737313206268,
+    "weighted_f1": 0.5782791050640841,
+    "roc_auc_ovr": 0.7111522630351171,
+    "log_loss": 0.9403086738560271,
+    "confusion_matrix": [
+      [
+        789,
+        243,
+        284
+      ],
+      [
+        829,
+        535,
+        879
+      ],
+      [
+        753,
+        975,
+        3998
+      ]
+    ],
+    "report": {
+      "Düşük": {
+        "precision": 0.33277098270771827,
+        "recall": 0.5995440729483282,
+        "f1-score": 0.42799023596419855,
+        "support": 1316.0
+      },
+      "Orta": {
+        "precision": 0.3051911009697661,
+        "recall": 0.23851983950066874,
+        "f1-score": 0.2677677677677678,
+        "support": 2243.0
+      },
+      "Yüksek": {
+        "precision": 0.7746560744041853,
+        "recall": 0.6982186517638841,
+        "f1-score": 0.7344539358868375,
+        "support": 5726.0
+      },
+      "accuracy": 0.5731825525040388,
+      "macro avg": {
+        "precision": 0.4708727193605566,
+        "recall": 0.5120941880709604,
+        "f1-score": 0.476737313206268,
+        "support": 9285.0
+      },
+      "weighted avg": {
+        "precision": 0.5986161480621333,
+        "recall": 0.5731825525040388,
+        "f1-score": 0.5782791050640841,
+        "support": 9285.0
+      }
+    }
+  },
+  "top_coefficients": {
+    "Düşük": {
+      "positive": [
+        {
+          "feature": "cat__loan_amount_cat_1",
+          "coef": 0.4837
+        },
+        {
+          "feature": "cat__loan_type_2",
+          "coef": 0.3803
+        },
+        {
+          "feature": "num__dti",
+          "coef": 0.2666
+        },
+        {
+          "feature": "cat__cashout_1",
+          "coef": 0.2556
+        },
+        {
+          "feature": "cat__gse_-2",
+          "coef": 0.1962
+        },
+        {
+          "feature": "cat__loan_amount_cat_2",
+          "coef": 0.1687
+        },
+        {
+          "feature": "cat__jumbo_2",
+          "coef": 0.159
+        },
+        {
+          "feature": "cat__loan_type_4",
+          "coef": 0.1124
+        }
+      ],
+      "negative": [
+        {
+          "feature": "cat__loan_type_1",
+          "coef": -0.5008
+        },
+        {
+          "feature": "cat__cashout_2",
+          "coef": -0.2525
+        },
+        {
+          "feature": "cat__loan_amount_cat_9",
+          "coef": -0.2327
+        },
+        {
+          "feature": "cat__loan_amount_cat_8",
+          "coef": -0.1772
+        },
+        {
+          "feature": "cat__jumbo_1",
+          "coef": -0.1559
+        },
+        {
+          "feature": "cat__loan_amount_cat_7",
+          "coef": -0.1398
+        },
+        {
+          "feature": "cat__loan_amount_cat_6",
+          "coef": -0.1195
+        },
+        {
+          "feature": "cat__gse_2",
+          "coef": -0.1187
+        }
+      ]
+    },
+    "Orta": {
+      "positive": [
+        {
+          "feature": "cat__loan_type_2",
+          "coef": 0.1188
+        },
+        {
+          "feature": "num__cltv",
+          "coef": 0.107
+        },
+        {
+          "feature": "cat__loan_amount_cat_2",
+          "coef": 0.0881
+        },
+        {
+          "feature": "cat__gse_2",
+          "coef": 0.0662
+        },
+        {
+          "feature": "cat__first_mort_r_1",
+          "coef": 0.0643
+        },
+        {
+          "feature": "cat__cashout_1",
+          "coef": 0.057
+        },
+        {
+          "feature": "num__dti",
+          "coef": 0.0547
+        },
+        {
+          "feature": "cat__jumbo_1",
+          "coef": 0.0522
+        }
+      ],
+      "negative": [
+        {
+          "feature": "cat__loan_amount_cat_9",
+          "coef": -0.0898
+        },
+        {
+          "feature": "cat__gse_-2",
+          "coef": -0.0817
+        },
+        {
+          "feature": "cat__loan_type_3",
+          "coef": -0.0812
+        },
+        {
+          "feature": "cat__loan_type_1",
+          "coef": -0.0736
+        },
+        {
+          "feature": "cat__first_mort_r_2",
+          "coef": -0.0569
+        },
+        {
+          "feature": "flag__pti_eksik_mi",
+          "coef": -0.0557
+        },
+        {
+          "feature": "cat__cashout_2",
+          "coef": -0.0496
+        },
+        {
+          "feature": "cat__open_month_6",
+          "coef": -0.0453
+        }
+      ]
+    },
+    "Yüksek": {
+      "positive": [
+        {
+          "feature": "cat__loan_type_1",
+          "coef": 0.5745
+        },
+        {
+          "feature": "cat__loan_amount_cat_9",
+          "coef": 0.3225
+        },
+        {
+          "feature": "cat__cashout_2",
+          "coef": 0.3021
+        },
+        {
+          "feature": "cat__loan_amount_cat_8",
+          "coef": 0.2222
+        },
+        {
+          "feature": "cat__loan_amount_cat_7",
+          "coef": 0.1571
+        },
+        {
+          "feature": "cat__loan_amount_cat_6",
+          "coef": 0.1112
+        },
+        {
+          "feature": "num__pti",
+          "coef": 0.1065
+        },
+        {
+          "feature": "cat__first_mort_r_2",
+          "coef": 0.1044
+        }
+      ],
+      "negative": [
+        {
+          "feature": "cat__loan_amount_cat_1",
+          "coef": -0.5083
+        },
+        {
+          "feature": "cat__loan_type_2",
+          "coef": -0.4991
+        },
+        {
+          "feature": "num__dti",
+          "coef": -0.3213
+        },
+        {
+          "feature": "cat__cashout_1",
+          "coef": -0.3126
+        },
+        {
+          "feature": "cat__loan_amount_cat_2",
+          "coef": -0.2568
+        },
+        {
+          "feature": "num__cltv",
+          "coef": -0.1916
+        },
+        {
+          "feature": "cat__loan_type_4",
+          "coef": -0.1559
+        },
+        {
+          "feature": "cat__first_mort_r_1",
+          "coef": -0.1149
+        }
+      ]
+    }
+  }
+}
