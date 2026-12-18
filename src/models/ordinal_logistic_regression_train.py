@@ -1,36 +1,39 @@
-import json
+"""Ordinal (proportional odds) lojistik regresyon deneyleri.
+
+Kullanım: python src/models/ordinal_logistic_regression_train.py [deney ...]
+"""
+
+import argparse
 import sys
-from datetime import datetime
 from itertools import product
 from pathlib import Path
-from time import sleep
 
-import joblib
 import numpy as np
 from scipy.optimize import minimize
 from scipy.special import expit, log_expit
 from sklearn.base import BaseEstimator, TransformerMixin
 from sklearn.impute import SimpleImputer
-from sklearn.metrics import cohen_kappa_score
 from sklearn.pipeline import make_pipeline
 from sklearn.preprocessing import SplineTransformer, StandardScaler
-from tqdm import tqdm
 
 ROOT = Path(__file__).resolve().parents[2]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
 from src import preprocessing as prep
-from src.models.logistic_regression_train import evaluate_model
+from src.models.evaluation import LABELS, NUMERIC, SEED, SPLITS, run_protocol
 
-LABELS = ["Düşük", "Orta", "Yüksek"]
+EXPERIMENTS = {
+    "ordinal": {"class_weights": ("none",)},
+    "ordinal_weighted": {"tune_thresholds": True},
+    "ordinal_feature_engineering": {"use_feature_engineering": True},
+    "ordinal_spline": {"use_spline_features": True, "tune_thresholds": True},
+    "ordinal_bagging": {"use_spline_features": True, "use_balanced_bagging": True,
+                        "tune_thresholds": True, "class_weights": ("none",)},
+}
 L2_GRID = (0.01, 0.1, 1.0, 10.0)
 WEIGHT_OPTIONS = ("none", "balanced", "custom")
-SEED = 42
-USE_FEATURE_ENGINEERING = False
-USE_SPLINE_FEATURES = True
-USE_BALANCED_BAGGING = True
-BAGGING_L2 = {"split_A": 0.1, "split_B": 1.0}
+N_BAGGING_MODELS = 10
 SPLINE_PARAMS = {"n_knots": 5, "degree": 3, "include_bias": False}
 EXTRA_FEATURES = ("payment_share", "positive_equity")
 
@@ -122,38 +125,32 @@ class OrdinalLogisticRegression:
         return self.classes_[self.predict_proba(X).argmax(axis=1)]
 
 
-def prepare_data(df, split):
-    numeric = ("term", "cltv", "dti", "pti", "pmms")
-    subset = df.loc[df[split].isin(["Eğitim", "Doğrulama"])]
-    X, nums, flags, cats = prep.clean_features(subset, numeric_features=numeric)
-    train = subset[split].eq("Eğitim")
-    transformer = prep.build_preprocessor(
-        "linear_mlp", nums, cats, flags, use_polynomial_features=not USE_SPLINE_FEATURES
-    )
-    if USE_SPLINE_FEATURES:
-        transformer.set_params(num=make_pipeline(
-            SimpleImputer(strategy="median"), SplineTransformer(**SPLINE_PARAMS), StandardScaler()
-        ))
-    if USE_FEATURE_ENGINEERING:
-        extra = make_pipeline(
-            FinancialFeatures(), SimpleImputer(strategy="median", keep_empty_features=True),
-            StandardScaler(),
-        )
-        transformer.transformers.append(("extra", extra, ["pti", "dti", "cltv"]))
-    X_train = transformer.fit_transform(X.loc[train])
-    return {
-        "X_train": X_train, "X_val": transformer.transform(X.loc[~train]),
-        "y_train": subset.loc[train, prep.TARGET_COL],
-        "y_val": subset.loc[~train, prep.TARGET_COL],
-        "preprocessor": transformer, "feature_names": list(transformer.get_feature_names_out()),
-    }
-
-
 class BalancedOrdinalEnsemble:
-    def __init__(self, models):
-        self.models = models
+    """Sınıf dengeli alt örneklemlerde eğitilen modellerin olasılık ortalaması."""
+
+    def __init__(self, l2, n_models=N_BAGGING_MODELS, seed=SEED):
+        self.l2 = l2
+        self.n_models = n_models
+        self.seed = seed
+        self.models = []
         self.classes_ = np.array(LABELS)
         self.decision_thresholds = None
+
+    def fit(self, X, y):
+        groups = [np.flatnonzero(y == label) for label in LABELS]
+        size = min(map(len, groups))
+        if not size:
+            raise ValueError("Eğitim kümesinde üç sınıf da bulunmalı.")
+        self.models = []
+        for seed in range(self.seed, self.seed + self.n_models):
+            rng = np.random.default_rng(seed)
+            indices = np.concatenate([rng.choice(g, size, replace=False) for g in groups])
+            rng.shuffle(indices)
+            model = OrdinalLogisticRegression(self.l2, seed=seed)
+            self.models.append(model.fit(X[indices], y[indices]))
+        self.samples_per_class_ = size
+        self.converged_ = all(model.converged_ for model in self.models)
+        return self
 
     def predict_proba(self, X):
         return np.mean([model.predict_proba(X) for model in self.models], axis=0)
@@ -166,131 +163,71 @@ class BalancedOrdinalEnsemble:
         return self.classes_[np.searchsorted(self.decision_thresholds, scores, side="right")]
 
 
-def run_bagging(data, split):
-    from src.models.ordinal_threshold_optimization import optimize_thresholds
-
-    y = data["y_train"].to_numpy()
-    groups = [np.flatnonzero(y == label) for label in LABELS]
-    size = min(map(len, groups))
-    if not size:
-        raise ValueError("Eğitim kümesinde üç sınıf da bulunmalı.")
-    models, history = [], []
-    for i in tqdm(range(10), desc=split, unit="model"):
-        seed = SEED + i
-        rng = np.random.default_rng(seed)
-        indices = np.concatenate([rng.choice(g, size, replace=False) for g in groups])
-        rng.shuffle(indices)
-        model = OrdinalLogisticRegression(BAGGING_L2[split], class_weight=None, seed=seed)
-        model.fit(data["X_train"][indices], y[indices])
-        history.append({"seed": seed, "n_iter_": model.n_iter_, "converged": model.converged_,
-                        "message": model.message_})
-        if not model.converged_:
-            raise RuntimeError(f"{split} seed={seed} yakınsamadı: {model.message_}")
-        models.append(model)
-
-    ensemble = BalancedOrdinalEnsemble(models)
-    X_val, y_val = data["X_val"], data["y_val"].to_numpy()
-
-    def evaluate():
-        metrics = evaluate_model(ensemble, X_val, y_val)
-        metrics["quadratic_weighted_kappa"] = float(cohen_kappa_score(
-            y_val, ensemble.predict(X_val), labels=LABELS, weights="quadratic"
-        ))
-        return metrics
-
-    reference = evaluate()
-    scores = ensemble.predict_proba(X_val) @ np.arange(3)
-    ensemble.decision_thresholds = optimize_thresholds(scores, y_val)
-    summary = {
-        "model": "BalancedOrdinalEnsemble", "split": split, "classes": LABELS,
-        "use_balanced_bagging": True, "use_spline_features": True,
-        "spline_params": SPLINE_PARAMS, "use_polynomial_features": False,
-        "use_feature_engineering": False, "random_state": SEED, "test_evaluated": False,
-        "best_params": {"class_weight": None, "l2": BAGGING_L2[split],
-                        "n_models": len(models), "samples_per_class": size, "replace": False},
-        "members": history, "decision_score": "P(Orta) + 2 * P(Yüksek)",
-        "decision_thresholds": ensemble.decision_thresholds,
-        "argmax_validation_metrics": reference, "validation_metrics": evaluate(),
-    }
-    save_run(data, ensemble, summary)
-
-
-def run_experiment(df, split):
-    if USE_BALANCED_BAGGING and (not USE_SPLINE_FEATURES or USE_FEATURE_ENGINEERING):
-        raise ValueError("Bagging için spline açık, ek özellikler kapalı olmalı.")
-    data = prepare_data(df, split)
-    if USE_BALANCED_BAGGING:
-        return run_bagging(data, split)
-    X_val, y_val = data["X_val"], data["y_val"]
-    history, best_model, best_metrics = [], None, None
-    grid = list(product(WEIGHT_OPTIONS, L2_GRID))
-    for weight, l2 in tqdm(grid, desc=split, unit="model"):
-        model = OrdinalLogisticRegression(l2, weight).fit(data["X_train"], data["y_train"])
-        row = {"class_weight": weight, "l2": l2, "n_iter_": model.n_iter_, "converged": model.converged_,
-               "message": model.message_}
-        history.append(row)
-        if not model.converged_:
-            tqdm.write(f"{split} {weight} λ={l2} yakınsamadı: {model.message_}")
-            continue
-        metrics = evaluate_model(model, X_val, y_val)
-        metrics["quadratic_weighted_kappa"] = float(cohen_kappa_score(
-            y_val, model.predict(X_val), labels=LABELS, weights="quadratic"
-        ))
-        row.update({f"val_{k}": v for k, v in metrics.items() if isinstance(v, float)})
-        row["val_middle_f1"] = metrics["report"]["Orta"]["f1-score"]
-        row["val_middle_recall"] = metrics["report"]["Orta"]["recall"]
-        if best_metrics is None or metrics["macro_f1"] > best_metrics["macro_f1"]:
-            best_model, best_metrics = model, metrics
-
-    if best_model is None:
-        raise RuntimeError(f"{split} için yakınsayan model yok.")
-    summary = {
-        "model": "OrdinalLogisticRegression", "split": split, "classes": LABELS,
-        "model_family": "linear_mlp", "use_polynomial_features": not USE_SPLINE_FEATURES,
-        "use_spline_features": USE_SPLINE_FEATURES,
-        "spline_params": SPLINE_PARAMS if USE_SPLINE_FEATURES else None,
-        "use_feature_engineering": USE_FEATURE_ENGINEERING,
-        "engineered_features": list(EXTRA_FEATURES) if USE_FEATURE_ENGINEERING else [],
-        "random_state": SEED, "test_evaluated": False,
-        "best_params": {"class_weight": best_model.class_weight,
-                        "l2": best_model.l2, "n_iter_": best_model.n_iter_,
-                        "thresholds": best_model.thresholds_.tolist()},
-        "tuning_history": history, "validation_metrics": best_metrics,
-    }
-    save_run(data, best_model, summary)
-
-
-def save_run(data, best_model, summary):
-    split = summary["split"]
-    folder = ROOT / "outputs/models/ordinal_logistic_regression"
-    if summary.get("use_balanced_bagging"):
-        folder /= "balanced_bagging"
-    folder /= split
-    while True:
-        run = folder / datetime.now().strftime("run_%Y%m%d_%H%M%S")
-        try:
-            run.mkdir(parents=True)
-            break
-        except FileExistsError:
-            sleep(0.1)
-    joblib.dump({
-        "model": best_model, "classes": LABELS, "preprocessor": data["preprocessor"],
-        "feature_names": data["feature_names"],
-    }, run / "model.joblib")
-    (run / "metrics.json").write_text(
-        json.dumps(summary, ensure_ascii=False, indent=2), encoding="utf-8"
+def build_transformer(use_spline_features, use_feature_engineering=False):
+    transformer = prep.build_preprocessor(
+        "linear_mlp", NUMERIC, use_polynomial_features=not use_spline_features
     )
-    print(f"{split} | λ={summary['best_params']['l2']} | "
-          f"Macro-F1={summary['validation_metrics']['macro_f1']:.4f} | {run}")
+    if use_spline_features:
+        transformer.set_params(num=make_pipeline(
+            SimpleImputer(strategy="median"), SplineTransformer(**SPLINE_PARAMS), StandardScaler()
+        ))
+    if use_feature_engineering:
+        extra = make_pipeline(
+            FinancialFeatures(), SimpleImputer(strategy="median", keep_empty_features=True),
+            StandardScaler(),
+        )
+        transformer.transformers.append(("extra", extra, ["pti", "dti", "cltv"]))
+    return transformer
+
+
+def build_candidates(class_weights=WEIGHT_OPTIONS, use_balanced_bagging=False):
+    if use_balanced_bagging:
+        return [({"l2": l2}, BalancedOrdinalEnsemble(l2)) for l2 in L2_GRID]
+    return [
+        ({"class_weight": weight, "l2": l2}, OrdinalLogisticRegression(l2, weight))
+        for weight, l2 in product(class_weights, L2_GRID)
+    ]
+
+
+def describe(model, feature_names):
+    if isinstance(model, BalancedOrdinalEnsemble):
+        return {"n_models": model.n_models, "samples_per_class": model.samples_per_class_,
+                "n_iter_": [member.n_iter_ for member in model.models]}
+    return {"n_iter_": model.n_iter_, "model_thresholds": model.thresholds_.tolist()}
+
+
+def run_experiment(df, split, experiment):
+    options = {"use_spline_features": False, "use_feature_engineering": False,
+               "use_balanced_bagging": False, "tune_thresholds": False,
+               "class_weights": WEIGHT_OPTIONS, **EXPERIMENTS[experiment]}
+    config = {
+        "model": ("BalancedOrdinalEnsemble" if options["use_balanced_bagging"]
+                  else "OrdinalLogisticRegression"),
+        "use_polynomial_features": not options["use_spline_features"], **options,
+        "spline_params": SPLINE_PARAMS if options["use_spline_features"] else None,
+    }
+    return run_protocol(
+        df, split, experiment,
+        build_transformer(options["use_spline_features"], options["use_feature_engineering"]),
+        build_candidates(options["class_weights"], options["use_balanced_bagging"]),
+        config, describe, tune_thresholds=options["tune_thresholds"],
+    )
 
 
 def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("experiments", nargs="*", metavar="deney",
+                        help=f"Varsayılan: hepsi ({', '.join(EXPERIMENTS)})")
+    selected = parser.parse_args().experiments or list(EXPERIMENTS)
+    if unknown := set(selected) - set(EXPERIMENTS):
+        parser.error(f"Bilinmeyen deney: {sorted(unknown)}")
     df = prep.load_modeling_dataset(root=ROOT)
-    for split in ("split_A", "split_B"):
-        run_experiment(df, split)
+    for experiment, split in product(selected, SPLITS):
+        run_experiment(df, split, experiment)
 
 
 if __name__ == "__main__":
+    # Modelin __main__ yerine modül yoluyla kaydedilmesi için yeniden içe aktarılır.
     from src.models.ordinal_logistic_regression_train import main as train
 
     train()

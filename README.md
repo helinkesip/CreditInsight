@@ -38,6 +38,21 @@ Notebook'ların mevcut Markdown açıklamaları ve kayıtlı çıktıları korun
 bunlarda geçen eski dosya konumları yerine bu bölümdeki yolları kullan.
 Gerekli veri veya kütüphaneler eksikse hücreleri çalıştırmadan önce ortamı kontrol et.
 
+## Model eğitimi
+
+```bash
+python src/models/logistic_regression_train.py
+python src/models/ordinal_logistic_regression_train.py
+python src/models/two_stage_logistic_regression_train.py
+```
+
+İlk iki betik deney adı da alır (ör. `ordinal_spline`). Bütün modeller
+`src/models/evaluation.py` içindeki ortak protokolü kullanır: ayarlar ve karar
+eşikleri yalnızca Eğitim bölümünde çapraz doğrulamayla seçilir, Doğrulama
+yalnızca ölçüm içindir, Test kullanılmaz. Sonuçlar `outputs/models/cv_protocol/`
+altına yazılır; deney tabloları `logistic_regression_notebooks/02_logistic_regression_deney_sonuclari.ipynb`
+dosyasındadır.
+
 ## Klasör yapısı
 
 ```text
