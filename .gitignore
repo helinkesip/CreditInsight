@@ -33,3 +33,9 @@ temp/
 
 # LendingClub EDA özet tabloları
 !/notebooks/LendingClub_EDA/outputs/0[1-6]_*.csv
+
+# Yerel preprocessing çıktıları
+*.parquet
+missing_values_params.json
+standard_scaler_params.json
+.pytest_cache/
