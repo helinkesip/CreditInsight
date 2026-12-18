@@ -1,0 +1,2 @@
+-r notebooks/LendingClub_EDA/requirements.txt
+pyarrow>=16.1
