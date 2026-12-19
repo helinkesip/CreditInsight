@@ -17,7 +17,7 @@ from sklearn.preprocessing import StandardScaler
 from credit_insight.data.cv_loader import load_fold
 
 
-EXPERIMENT_NAME = "extended_standardization"
+EXPERIMENT_NAME = "extended_standardization_balanced"
 USE_EXTENDED_STANDARDIZATION = True
 EXTENDED_FEATURES = [
     "Age",
@@ -38,7 +38,7 @@ MODEL_PARAMS = {
     "l1_ratio": 0.0,
     "max_iter": 5000,
     "tol": 1e-4,
-    "class_weight": None,
+    "class_weight": "balanced",
     "random_state": 42,
 }
 
