@@ -43,7 +43,7 @@ EXCLUDED_FEATURES = {
     "no_ratios_no_total": [*RATIO_FEATURES, "Total_Accounts"],
 }
 CLASS_WEIGHT_LAMBDA = 0.60
-USE_GRID_SEARCH = False
+USE_GRID_SEARCH = True
 ALPHA_GRID = [0.01, 0.1, 1.0, 10.0, 100.0]
 LAMBDA_GRID = [0.25, 0.40, 0.50, 0.60, 0.75]
 FOLDS = range(1, 6)
