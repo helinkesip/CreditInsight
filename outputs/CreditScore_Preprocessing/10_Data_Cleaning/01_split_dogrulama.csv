@@ -1,0 +1,4 @@
+﻿Split,Satir_Sayisi,Musteri_Sayisi,Oran_Yuzde,Min_Indeks,Max_Indeks,Dtype,Musteri_Basina_Kayit,Durum
+train,70000,8750,70.0,0,99991,int64,Tam 8,DOGRULANDI
+val,15000,1875,15.0,32,99999,int64,Tam 8,DOGRULANDI
+holdout,15000,1875,15.0,80,99975,int64,Tam 8,DOGRULANDI

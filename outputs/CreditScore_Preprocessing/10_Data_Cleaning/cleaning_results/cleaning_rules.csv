@@ -1,0 +1,29 @@
+﻿Feature,Applied_Rule,Explanation
+ID,Koru,Yalnızca denetim
+Customer_ID,Koru,Yalnızca gruplama ve denetim
+Month,Koru,"Metin korunur, geçici sıra Ocak–Ağustos."
+Name,Çıkar,Kişisel alan çıkarıldı
+Age,Biçim + NaN + Şüpheli,"Kenar alt çizgileri kaldırılır, geçersiz ifade eksik olur. Şüphe sınırı > 56. 0–120 dışı eksik. Şüpheli yaşta son geçerli yaşa göre yalnızca 0 veya +1 uyumlu."
+SSN,Çıkar,Kişisel alan çıkarıldı
+Occupation,NaN,Ham _______ kodu eksik.
+Annual_Income,Biçim + NaN + Şüpheli,"Kenar alt çizgileri kaldırılır, geçersiz ifade eksik olur. Şüphe sınırı > 180000. Ardışık sabit pozitif maaş, artış > 5.000, önceki gelirin > 1,5 katı ve yıllık maaşın > 2 katı."
+Monthly_Inhand_Salary,Koru,Kaynak değerleri korunur.
+Num_Bank_Accounts,NaN + Şüpheli,Negatif adet eksik. Şüphe sınırı > 11. Ardışık güvenilir ayla mutlak fark > 2 ise şüpheli değer eksik olur.
+Num_Credit_Card,NaN + Şüpheli,Negatif adet eksik. Şüphe sınırı > 11. Ardışık güvenilir ayla mutlak fark > 2 ise şüpheli değer eksik olur.
+Interest_Rate,NaN + Şüpheli,Şüphe sınırı > 34. Ardışık güvenilir ayla mutlak fark > 5 ise şüpheli değer eksik olur.
+Num_of_Loan,Biçim + Çapraz + NaN,"Kenar alt çizgileri kaldırılır, geçersiz ifade eksik olur. Şüphe sınırı > 9. Negatif veya 9 üstü adet doğrulanmış listeden alınır. Boş listeyle bozuk adet eksik kalır."
+Type_of_Loan,Koru,Tekrarlar ve Not Specified korunur. Boş liste sıfır sayılmaz.
+Delay_from_due_date,Koru,Negatif günler korunur.
+Num_of_Delayed_Payment,Biçim + Şüpheli + NaN,"Kenar alt çizgileri kaldırılır, geçersiz ifade eksik olur. Negatif adet eksik. Şüphe sınırı > 28. Şüpheli adet korunur, fark kaydedilir."
+Changed_Credit_Limit,NaN,"Ham _ kodu eksik. Kenar alt çizgileri kaldırılır, geçersiz ifade eksik olur."
+Num_Credit_Inquiries,Şüpheli,"Negatif adet eksik. Şüphe sınırı > 17. Şüpheli adet korunur, fark kaydedilir."
+Credit_Mix,NaN,Ham _ kodu eksik.
+Outstanding_Debt,Biçim,"Kenar alt çizgileri kaldırılır, geçersiz ifade eksik olur."
+Credit_Utilization_Ratio,Koru,Kaynak değerleri korunur.
+Credit_History_Age,Biçim,12 × yıl + ay. Ay 0–11 dışında veya biçim geçersizse eksik.
+Payment_of_Min_Amount,Koru,NM korunur.
+Total_EMI_per_month,NaN + Şüpheli,Şüphe sınırı > 1800. Ardışık sabit pozitif maaş ve aynı dolu listede maaşı aşmayan taksitten maaş üstüne geçiş.
+Amount_invested_monthly,NaN,"Ham __10000__ kodu eksik. Kenar alt çizgileri kaldırılır, geçersiz ifade eksik olur."
+Payment_Behaviour,NaN,Ham !@9#%8 kodu eksik.
+Monthly_Balance,NaN,"Ham __-333333333333333333333333333__ kodu eksik. Kenar alt çizgileri kaldırılır, geçersiz ifade eksik olur."
+Credit_Score,Koru,Yalnızca hedef

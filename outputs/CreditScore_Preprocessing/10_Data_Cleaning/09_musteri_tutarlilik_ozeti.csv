@@ -1,0 +1,10 @@
+﻿Feature,Karsilastirilabilir_Musteri,Degisen_Musteri,Degisen_Musteri_Yuzde,Maks_Musteri_Ici_Benzersiz,Ardisik_Degisim_Cifti,Ani_Sicrama_Kayit,Tek_Ay_Izole_Supheli_Kayit,Musteri_Ici_Medyan_Aralik,Onceki_Gecerliyle_Uyum_Yuzde,Not
+Occupation (_______ hariç),8750,0,0.0,1,0,0,4921,0.0,100.0,"Hamda _______ nedeniyle 3,868 müşteri değişiyor; geçerli meslek %100 sabit"
+Age,8750,5816,66.47,5,8121,3297,1878,1.0,94.6171,1 yıldan büyük fark
+Annual_Income,8750,672,7.68,4,1212,1210,694,0.0,98.0245,>5.000 birim veya >%20 sıçrama
+Monthly_Inhand_Salary,8750,517,5.91,2,517,0,0,0.0,100.0,>2.000 birim sıçrama
+Num_Bank_Accounts,8750,1064,12.16,5,1799,1594,915,0.0,97.3976,>2 hesap ani fark
+Num_Credit_Card,8750,1619,18.5,4,2848,2643,1531,0.0,95.6849,>2 kart ani fark
+Interest_Rate,8750,1352,15.45,4,2489,2489,1433,0.0,95.9363,>5 puan ani fark
+Num_of_Loan,8750,2632,30.08,3,5073,5073,2949,0.0,91.7176,>2 kredi ani fark
+Credit_History_Months,8750,8750,100.0,8,54956,0,0,7.0,100.0,Ay farkı != takvim ayı farkı

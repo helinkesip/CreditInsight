@@ -1,0 +1,6 @@
+﻿Feature,Benzersiz_Kategori,Eksik_NaN,Eksik_Yuzde,Isaretci_Kodu,Isaretci_Satir,Isaretci_Yuzde,Bosluk_Yazim_Farki,Buyuk_Kucuk_Harf_Cakismasi,Ozel_Karakterli_Satir,Nadir_Kategori_lt700,Nadir_Kategori_Satir,Belirsiz_Etiket_Notu
+Occupation,16,0,0.0,_______,4921,7.03,0,0,0,0,0,Yok
+Credit_Mix,4,0,0.0,_,14081,20.12,0,0,0,0,0,Yok
+Payment_of_Min_Amount,3,0,0.0,Yok,0,0.0,0,0,0,0,0,"NM: 8,511 (%12.16) — otomatik NaN yapılmaz"
+Payment_Behaviour,7,0,0.0,!@9#%8,5373,7.68,0,0,5373,0,0,Yok
+Type_of_Loan,4589,8056,11.51,Yok,0,0.0,0,0,0,4580,54240,"Not Specified içeren: 22,040 (%31.49) — ayrı değerlendirilir"

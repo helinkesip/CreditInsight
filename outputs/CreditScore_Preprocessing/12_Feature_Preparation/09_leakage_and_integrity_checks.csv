@@ -1,0 +1,62 @@
+﻿Check,Status
+train_indices.npy özeti,Geçti
+val_indices.npy özeti,Geçti
+holdout_indices.npy özeti,Geçti
+train doldurulmuş Parquet özeti,Geçti
+train satır ve müşteri sayısı,Geçti
+train kaynak sıra eşleşmesi,Geçti
+train kaynak konumu ve müşteri-ay tekilliği,Geçti
+train gösterge ve hedef şeması,Geçti
+val doldurulmuş Parquet özeti,Geçti
+val satır ve müşteri sayısı,Geçti
+val kaynak sıra eşleşmesi,Geçti
+val kaynak konumu ve müşteri-ay tekilliği,Geçti
+val gösterge ve hedef şeması,Geçti
+Train ve validation müşteri kesişimi sıfır,Geçti
+Önceki doldurucu özeti,Geçti
+Yardımcı ormanlarda riskli girdi ve kimlik yok,Geçti
+train kredi türü göstergeleri ikili,Geçti
+train No_Loan yalnız güvenilir sıfır adet,Geçti
+train belirsiz liste ile kredisiz ayrımı,Geçti
+train Not Specified türü tanınıyor,Geçti
+train toplamlar ve tür sayıları mantıksal olarak geçerli,Geçti
+val kredi türü göstergeleri ikili,Geçti
+val No_Loan yalnız güvenilir sıfır adet,Geçti
+val belirsiz liste ile kredisiz ayrımı,Geçti
+val Not Specified türü tanınıyor,Geçti
+val toplamlar ve tür sayıları mantıksal olarak geçerli,Geçti
+"tree_based model girdilerinde kimlik, hedef veya riskli kaynak yok",Geçti
+tree_based bilinmeyen kategori güvenliği,Geçti
+tree_based train satır hizası,Geçti
+tree_based train beklenen matris boyutu,Geçti
+"tree_based train oran ??kar?ld?, kaynak alanlar korundu",Geçti
+tree_based train kay?tl? ?zellik s?ralamas?,Geçti
+tree_based train sonlu model matrisi,Geçti
+tree_based train ikili göstergeler özgün ölçekte,Geçti
+tree_based val satır hizası,Geçti
+tree_based val beklenen matris boyutu,Geçti
+"tree_based val oran ??kar?ld?, kaynak alanlar korundu",Geçti
+tree_based val kay?tl? ?zellik s?ralamas?,Geçti
+tree_based val sonlu model matrisi,Geçti
+tree_based val ikili göstergeler özgün ölçekte,Geçti
+"scaled model girdilerinde kimlik, hedef veya riskli kaynak yok",Geçti
+scaled bilinmeyen kategori güvenliği,Geçti
+scaled train satır hizası,Geçti
+scaled train beklenen matris boyutu,Geçti
+"scaled train oran ??kar?ld?, kaynak alanlar korundu",Geçti
+scaled train kay?tl? ?zellik s?ralamas?,Geçti
+scaled train sonlu model matrisi,Geçti
+scaled train ikili göstergeler özgün ölçekte,Geçti
+scaled val satır hizası,Geçti
+scaled val beklenen matris boyutu,Geçti
+"scaled val oran ??kar?ld?, kaynak alanlar korundu",Geçti
+scaled val kay?tl? ?zellik s?ralamas?,Geçti
+scaled val sonlu model matrisi,Geçti
+scaled val ikili göstergeler özgün ölçekte,Geçti
+Her iki sürümde çıktı şeması aynı,Geçti
+Temiz eğitim dosyası özeti,Geçti
+Temiz veri giriş yolu notebook 11 girdileriyle eşleşiyor,Geçti
+Deneme katlamasında müşteri kesişimi sıfır,Geçti
+Ham biçim girişinde katlama fit ve transform sonlu,Geçti
+Girdi ve indeks özetleri çalışma sonunda aynı,Geçti
+Parquet ve model yeniden okuma doğrulaması,Geçti

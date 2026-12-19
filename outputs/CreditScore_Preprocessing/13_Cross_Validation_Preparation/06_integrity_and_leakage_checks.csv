@@ -1,0 +1,125 @@
+﻿Fold,Version,Check,Result
+,,Temiz eğitim Parquet özeti,Geçti
+,,v1 eğitim indeksi ve ayrım metadata özetleri,Geçti
+,,"70.000 satır, 8.750 müşteri, müşteri başına sekiz benzersiz ay",Geçti
+,,Kaynak satır sırası mevcut v1 eğitim indeksine eşit,Geçti
+,,Hedef sınıf şeması,Geçti
+F1,,"Müşteri ve satır ayrımı tam, müşteri kesişimi sıfır",Geçti
+F2,,"Müşteri ve satır ayrımı tam, müşteri kesişimi sıfır",Geçti
+F3,,"Müşteri ve satır ayrımı tam, müşteri kesişimi sıfır",Geçti
+F4,,"Müşteri ve satır ayrımı tam, müşteri kesişimi sıfır",Geçti
+F5,,"Müşteri ve satır ayrımı tam, müşteri kesişimi sıfır",Geçti
+,,Her satır bir validation ve dört eğitim fold'unda,Geçti
+,,Fold validation müşteri kümeleri ayrık ve tüm eğitim müşterilerini kapsıyor,Geçti
+F1,,"Doldurucu girdilerinde hedef, kimlik ve riskli alan yok",Geçti
+F1,,Doldurma dönüşümleri fit edilmiş nesneyi değiştirmedi,Geçti
+F1,,İlk beş ayın tahminleri sonraki aylardan bağımsız,Geçti
+F1,tree_based,Yasaklı ve tartışmalı türevler seçilmedi,Geçti
+F1,tree_based,Kredi sayısı ve geciken ödeme adedi korundu,Geçti
+F1,tree_based,Ölçekleme ve bilinmeyen kategori politikası,Geçti
+F1,tree_based,Validation transform fit edilmiş pipeline durumunu değiştirmedi,Geçti
+F1,tree_based,"train satır hizası, sütun sırası ve sonlu değerler",Geçti
+F1,tree_based,train ikili göstergeler özgün ölçekte,Geçti
+F1,tree_based,"val satır hizası, sütun sırası ve sonlu değerler",Geçti
+F1,tree_based,val ikili göstergeler özgün ölçekte,Geçti
+F1,tree_based,Özellik listesi kayıtlı sırayı koruyor,Geçti
+F1,scaled,Yasaklı ve tartışmalı türevler seçilmedi,Geçti
+F1,scaled,Kredi sayısı ve geciken ödeme adedi korundu,Geçti
+F1,scaled,Ölçekleme ve bilinmeyen kategori politikası,Geçti
+F1,scaled,Validation transform fit edilmiş pipeline durumunu değiştirmedi,Geçti
+F1,scaled,"train satır hizası, sütun sırası ve sonlu değerler",Geçti
+F1,scaled,train ikili göstergeler özgün ölçekte,Geçti
+F1,scaled,"val satır hizası, sütun sırası ve sonlu değerler",Geçti
+F1,scaled,val ikili göstergeler özgün ölçekte,Geçti
+F1,scaled,Özellik listesi kayıtlı sırayı koruyor,Geçti
+F1,,"Tree-based ve Scaled kaynak satır, müşteri, hedef ve sıra uyumu",Geçti
+F2,,"Doldurucu girdilerinde hedef, kimlik ve riskli alan yok",Geçti
+F2,,Doldurma dönüşümleri fit edilmiş nesneyi değiştirmedi,Geçti
+F2,,İlk beş ayın tahminleri sonraki aylardan bağımsız,Geçti
+F2,tree_based,Yasaklı ve tartışmalı türevler seçilmedi,Geçti
+F2,tree_based,Kredi sayısı ve geciken ödeme adedi korundu,Geçti
+F2,tree_based,Ölçekleme ve bilinmeyen kategori politikası,Geçti
+F2,tree_based,Validation transform fit edilmiş pipeline durumunu değiştirmedi,Geçti
+F2,tree_based,"train satır hizası, sütun sırası ve sonlu değerler",Geçti
+F2,tree_based,train ikili göstergeler özgün ölçekte,Geçti
+F2,tree_based,"val satır hizası, sütun sırası ve sonlu değerler",Geçti
+F2,tree_based,val ikili göstergeler özgün ölçekte,Geçti
+F2,tree_based,Özellik listesi kayıtlı sırayı koruyor,Geçti
+F2,scaled,Yasaklı ve tartışmalı türevler seçilmedi,Geçti
+F2,scaled,Kredi sayısı ve geciken ödeme adedi korundu,Geçti
+F2,scaled,Ölçekleme ve bilinmeyen kategori politikası,Geçti
+F2,scaled,Validation transform fit edilmiş pipeline durumunu değiştirmedi,Geçti
+F2,scaled,"train satır hizası, sütun sırası ve sonlu değerler",Geçti
+F2,scaled,train ikili göstergeler özgün ölçekte,Geçti
+F2,scaled,"val satır hizası, sütun sırası ve sonlu değerler",Geçti
+F2,scaled,val ikili göstergeler özgün ölçekte,Geçti
+F2,scaled,Özellik listesi kayıtlı sırayı koruyor,Geçti
+F2,,"Tree-based ve Scaled kaynak satır, müşteri, hedef ve sıra uyumu",Geçti
+F3,,"Doldurucu girdilerinde hedef, kimlik ve riskli alan yok",Geçti
+F3,,Doldurma dönüşümleri fit edilmiş nesneyi değiştirmedi,Geçti
+F3,,İlk beş ayın tahminleri sonraki aylardan bağımsız,Geçti
+F3,tree_based,Yasaklı ve tartışmalı türevler seçilmedi,Geçti
+F3,tree_based,Kredi sayısı ve geciken ödeme adedi korundu,Geçti
+F3,tree_based,Ölçekleme ve bilinmeyen kategori politikası,Geçti
+F3,tree_based,Validation transform fit edilmiş pipeline durumunu değiştirmedi,Geçti
+F3,tree_based,"train satır hizası, sütun sırası ve sonlu değerler",Geçti
+F3,tree_based,train ikili göstergeler özgün ölçekte,Geçti
+F3,tree_based,"val satır hizası, sütun sırası ve sonlu değerler",Geçti
+F3,tree_based,val ikili göstergeler özgün ölçekte,Geçti
+F3,tree_based,Özellik listesi kayıtlı sırayı koruyor,Geçti
+F3,scaled,Yasaklı ve tartışmalı türevler seçilmedi,Geçti
+F3,scaled,Kredi sayısı ve geciken ödeme adedi korundu,Geçti
+F3,scaled,Ölçekleme ve bilinmeyen kategori politikası,Geçti
+F3,scaled,Validation transform fit edilmiş pipeline durumunu değiştirmedi,Geçti
+F3,scaled,"train satır hizası, sütun sırası ve sonlu değerler",Geçti
+F3,scaled,train ikili göstergeler özgün ölçekte,Geçti
+F3,scaled,"val satır hizası, sütun sırası ve sonlu değerler",Geçti
+F3,scaled,val ikili göstergeler özgün ölçekte,Geçti
+F3,scaled,Özellik listesi kayıtlı sırayı koruyor,Geçti
+F3,,"Tree-based ve Scaled kaynak satır, müşteri, hedef ve sıra uyumu",Geçti
+F4,,"Doldurucu girdilerinde hedef, kimlik ve riskli alan yok",Geçti
+F4,,Doldurma dönüşümleri fit edilmiş nesneyi değiştirmedi,Geçti
+F4,,İlk beş ayın tahminleri sonraki aylardan bağımsız,Geçti
+F4,tree_based,Yasaklı ve tartışmalı türevler seçilmedi,Geçti
+F4,tree_based,Kredi sayısı ve geciken ödeme adedi korundu,Geçti
+F4,tree_based,Ölçekleme ve bilinmeyen kategori politikası,Geçti
+F4,tree_based,Validation transform fit edilmiş pipeline durumunu değiştirmedi,Geçti
+F4,tree_based,"train satır hizası, sütun sırası ve sonlu değerler",Geçti
+F4,tree_based,train ikili göstergeler özgün ölçekte,Geçti
+F4,tree_based,"val satır hizası, sütun sırası ve sonlu değerler",Geçti
+F4,tree_based,val ikili göstergeler özgün ölçekte,Geçti
+F4,tree_based,Özellik listesi kayıtlı sırayı koruyor,Geçti
+F4,scaled,Yasaklı ve tartışmalı türevler seçilmedi,Geçti
+F4,scaled,Kredi sayısı ve geciken ödeme adedi korundu,Geçti
+F4,scaled,Ölçekleme ve bilinmeyen kategori politikası,Geçti
+F4,scaled,Validation transform fit edilmiş pipeline durumunu değiştirmedi,Geçti
+F4,scaled,"train satır hizası, sütun sırası ve sonlu değerler",Geçti
+F4,scaled,train ikili göstergeler özgün ölçekte,Geçti
+F4,scaled,"val satır hizası, sütun sırası ve sonlu değerler",Geçti
+F4,scaled,val ikili göstergeler özgün ölçekte,Geçti
+F4,scaled,Özellik listesi kayıtlı sırayı koruyor,Geçti
+F4,,"Tree-based ve Scaled kaynak satır, müşteri, hedef ve sıra uyumu",Geçti
+F5,,"Doldurucu girdilerinde hedef, kimlik ve riskli alan yok",Geçti
+F5,,Doldurma dönüşümleri fit edilmiş nesneyi değiştirmedi,Geçti
+F5,,İlk beş ayın tahminleri sonraki aylardan bağımsız,Geçti
+F5,tree_based,Yasaklı ve tartışmalı türevler seçilmedi,Geçti
+F5,tree_based,Kredi sayısı ve geciken ödeme adedi korundu,Geçti
+F5,tree_based,Ölçekleme ve bilinmeyen kategori politikası,Geçti
+F5,tree_based,Validation transform fit edilmiş pipeline durumunu değiştirmedi,Geçti
+F5,tree_based,"train satır hizası, sütun sırası ve sonlu değerler",Geçti
+F5,tree_based,train ikili göstergeler özgün ölçekte,Geçti
+F5,tree_based,"val satır hizası, sütun sırası ve sonlu değerler",Geçti
+F5,tree_based,val ikili göstergeler özgün ölçekte,Geçti
+F5,tree_based,Özellik listesi kayıtlı sırayı koruyor,Geçti
+F5,scaled,Yasaklı ve tartışmalı türevler seçilmedi,Geçti
+F5,scaled,Kredi sayısı ve geciken ödeme adedi korundu,Geçti
+F5,scaled,Ölçekleme ve bilinmeyen kategori politikası,Geçti
+F5,scaled,Validation transform fit edilmiş pipeline durumunu değiştirmedi,Geçti
+F5,scaled,"train satır hizası, sütun sırası ve sonlu değerler",Geçti
+F5,scaled,train ikili göstergeler özgün ölçekte,Geçti
+F5,scaled,"val satır hizası, sütun sırası ve sonlu değerler",Geçti
+F5,scaled,val ikili göstergeler özgün ölçekte,Geçti
+F5,scaled,Özellik listesi kayıtlı sırayı koruyor,Geçti
+F5,,"Tree-based ve Scaled kaynak satır, müşteri, hedef ve sıra uyumu",Geçti
+,,Kaynak Parquet ve v1 train indeks özeti değişmedi,Geçti
+,,Dört model için beş ortak fold ve on dönüşüm var,Geçti

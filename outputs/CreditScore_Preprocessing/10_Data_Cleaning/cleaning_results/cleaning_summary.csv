@@ -1,0 +1,29 @@
+﻿Feature,Original_Dtype,Cleaned_Dtype,Original_Missing_Count,Final_Missing_Count,New_Missing_Count,Format_Correction_Count,Cross_Feature_Correction_Count,Invalid_Value_Count,Suspicious_Retained_Count,Affected_Customer_Count,Applied_Rule,Explanation
+ID,object,object,0,0,0,0,0,0,0,0,Koru,Yalnızca denetim
+Customer_ID,object,object,0,0,0,0,0,0,0,0,Koru,Yalnızca gruplama ve denetim
+Month,object,object,0,0,0,0,0,0,0,0,Koru,"Metin korunur, geçici sıra Ocak–Ağustos."
+Name,object,Çıkarıldı,6940,,,0,0,0,0,8750,Çıkar,Kişisel alan çıkarıldı
+Age,object,Int64,0,1912,1912,3468,0,1907,2,4139,Biçim + NaN + Şüpheli,"Kenar alt çizgileri kaldırılır, geçersiz ifade eksik olur. Şüphe sınırı > 56. 0–120 dışı eksik. Şüpheli yaşta son geçerli yaşa göre yalnızca 0 veya +1 uyumlu."
+SSN,object,Çıkarıldı,0,,,0,0,0,0,8750,Çıkar,Kişisel alan çıkarıldı
+Occupation,object,object,0,4921,4921,0,0,4921,0,3868,NaN,Ham _______ kodu eksik.
+Annual_Income,object,float64,0,413,413,4874,0,0,284,4202,Biçim + NaN + Şüpheli,"Kenar alt çizgileri kaldırılır, geçersiz ifade eksik olur. Şüphe sınırı > 180000. Ardışık sabit pozitif maaş, artış > 5.000, önceki gelirin > 1,5 katı ve yıllık maaşın > 2 katı."
+Monthly_Inhand_Salary,float64,float64,10506,10506,0,0,0,0,0,0,Koru,Kaynak değerleri korunur.
+Num_Bank_Accounts,int64,Int64,0,819,819,0,0,21,120,885,NaN + Şüpheli,Negatif adet eksik. Şüphe sınırı > 11. Ardışık güvenilir ayla mutlak fark > 2 ise şüpheli değer eksik olur.
+Num_Credit_Card,int64,Int64,0,1309,1309,0,0,0,234,1438,NaN + Şüpheli,Negatif adet eksik. Şüphe sınırı > 11. Ardışık güvenilir ayla mutlak fark > 2 ise şüpheli değer eksik olur.
+Interest_Rate,int64,float64,0,1234,1234,0,0,0,208,1352,NaN + Şüpheli,Şüphe sınırı > 34. Ardışık güvenilir ayla mutlak fark > 5 ise şüpheli değer eksik olur.
+Num_of_Loan,object,Int64,0,338,338,3352,2722,3060,0,4662,Biçim + Çapraz + NaN,"Kenar alt çizgileri kaldırılır, geçersiz ifade eksik olur. Şüphe sınırı > 9. Negatif veya 9 üstü adet doğrulanmış listeden alınır. Boş listeyle bozuk adet eksik kalır."
+Type_of_Loan,object,object,8056,8056,0,0,0,0,0,0,Koru,Tekrarlar ve Not Specified korunur. Boş liste sıfır sayılmaz.
+Delay_from_due_date,int64,int64,0,0,0,0,0,0,0,0,Koru,Negatif günler korunur.
+Num_of_Delayed_Payment,object,Int64,4897,5352,455,1932,0,455,526,2395,Biçim + Şüpheli + NaN,"Kenar alt çizgileri kaldırılır, geçersiz ifade eksik olur. Negatif adet eksik. Şüphe sınırı > 28. Şüpheli adet korunur, fark kaydedilir."
+Changed_Credit_Limit,object,float64,0,1499,1499,0,0,1499,0,1411,NaN,"Ham _ kodu eksik. Kenar alt çizgileri kaldırılır, geçersiz ifade eksik olur."
+Num_Credit_Inquiries,float64,Int64,1366,1366,0,0,0,0,1172,1106,Şüpheli,"Negatif adet eksik. Şüphe sınırı > 17. Şüpheli adet korunur, fark kaydedilir."
+Credit_Mix,object,object,0,14081,14081,0,0,14081,0,7343,NaN,Ham _ kodu eksik.
+Outstanding_Debt,object,float64,0,0,0,705,0,0,0,687,Biçim,"Kenar alt çizgileri kaldırılır, geçersiz ifade eksik olur."
+Credit_Utilization_Ratio,float64,float64,0,0,0,0,0,0,0,0,Koru,Kaynak değerleri korunur.
+Credit_History_Age,object,Int64,6294,6294,0,63706,0,0,0,8750,Biçim,12 × yıl + ay. Ay 0–11 dışında veya biçim geçersizse eksik.
+Payment_of_Min_Amount,object,object,0,0,0,0,0,0,0,0,Koru,NM korunur.
+Total_EMI_per_month,float64,float64,0,1134,1134,0,0,0,1004,1930,NaN + Şüpheli,Şüphe sınırı > 1800. Ardışık sabit pozitif maaş ve aynı dolu listede maaşı aşmayan taksitten maaş üstüne geçiş.
+Amount_invested_monthly,object,float64,3139,6190,3051,0,0,3051,0,2616,NaN,"Ham __10000__ kodu eksik. Kenar alt çizgileri kaldırılır, geçersiz ifade eksik olur."
+Payment_Behaviour,object,object,0,5373,5373,0,0,5373,0,4168,NaN,Ham !@9#%8 kodu eksik.
+Monthly_Balance,object,float64,852,860,8,0,0,8,0,8,NaN,"Ham __-333333333333333333333333333__ kodu eksik. Kenar alt çizgileri kaldırılır, geçersiz ifade eksik olur."
+Credit_Score,object,object,0,0,0,0,0,0,0,0,Koru,Yalnızca hedef

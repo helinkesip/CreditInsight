@@ -1,0 +1,122 @@
+{
+  "Input_SHA256": {
+    "train_cleaned.parquet": "90cd9093d4e62bee56e682e15cb2e17091582436d3ce39b2f112634fa6aedb1a",
+    "holdout_indices.npy": "808eb8f9c5336c5a2f8e10de3e8395d4fd9a99a6a1dd00fd50a098388c5b64cf",
+    "train_indices.npy": "7b40fcb02d64a1583277392cc8647a29ac7a04003a6c1438ab8846650509070e",
+    "val_indices.npy": "52f54020d4b010d45c0358b70f6c0abb7eb7db66e42552e3b859f694aac96407",
+    "val_cleaned.parquet": "0aa9045bb4ef2a55097713b1ba3c07ee5c012eb1f7523fa84b77c8d18e7b0994"
+  },
+  "Parquet_SHA256": {
+    "train_imputed.parquet": "a05d0f2bc0176931d0b135a18fed94e02f2c5290f9437cad65dbca287536c46b",
+    "val_imputed.parquet": "62bc5433da59575597df5e7d96abbf5c003c1df9f44160f94f59711d1b58c41c"
+  },
+  "Model_SHA256": "b423c8913ba351a6806da07255427234dac2a69bf80114b73cef8750c9a99ff6",
+  "Fit_Seconds": 2.5196048002690077,
+  "Train_Rows": 70000,
+  "Validation_Rows": 15000,
+  "Extra_Masks": 120,
+  "Fold_Seeds": [
+    42,
+    123,
+    2026
+  ],
+  "Normalized_Output_Flags": [
+    "Age_was_missing",
+    "Amount_invested_monthly_was_missing",
+    "Annual_Income_was_missing",
+    "Changed_Credit_Limit_was_missing",
+    "Credit_History_Age_was_missing",
+    "Credit_Mix_was_missing",
+    "Interest_Rate_was_missing",
+    "Monthly_Balance_was_missing",
+    "Monthly_Inhand_Salary_was_missing",
+    "Num_Bank_Accounts_was_missing",
+    "Num_Credit_Card_was_missing",
+    "Num_Credit_Inquiries_was_missing",
+    "Num_of_Delayed_Payment_was_missing",
+    "Num_of_Loan_was_missing",
+    "Occupation_was_missing",
+    "Payment_Behaviour_was_missing",
+    "Total_EMI_per_month_was_missing",
+    "Type_of_Loan_was_missing"
+  ],
+  "Hybrid_Features": [
+    "Num_of_Loan",
+    "Total_EMI_per_month"
+  ],
+  "Random_Forest_Predictors": {
+    "Amount_invested_monthly": [
+      "Age",
+      "Annual_Income",
+      "Monthly_Inhand_Salary",
+      "Num_Bank_Accounts",
+      "Num_Credit_Card",
+      "Num_of_Loan",
+      "Delay_from_due_date",
+      "Num_of_Delayed_Payment",
+      "Num_Credit_Inquiries",
+      "Outstanding_Debt",
+      "Credit_Utilization_Ratio",
+      "Credit_History_Age",
+      "Total_EMI_per_month"
+    ],
+    "Monthly_Balance": [
+      "Age",
+      "Annual_Income",
+      "Monthly_Inhand_Salary",
+      "Num_Bank_Accounts",
+      "Num_Credit_Card",
+      "Num_of_Loan",
+      "Delay_from_due_date",
+      "Num_of_Delayed_Payment",
+      "Num_Credit_Inquiries",
+      "Outstanding_Debt",
+      "Credit_Utilization_Ratio",
+      "Credit_History_Age",
+      "Total_EMI_per_month",
+      "Amount_invested_monthly"
+    ],
+    "Num_of_Loan": [
+      "Age",
+      "Annual_Income",
+      "Monthly_Inhand_Salary",
+      "Num_Bank_Accounts",
+      "Num_Credit_Card",
+      "Delay_from_due_date",
+      "Num_of_Delayed_Payment",
+      "Num_Credit_Inquiries",
+      "Outstanding_Debt",
+      "Credit_Utilization_Ratio",
+      "Credit_History_Age",
+      "Total_EMI_per_month",
+      "Amount_invested_monthly"
+    ],
+    "Total_EMI_per_month": [
+      "Age",
+      "Annual_Income",
+      "Monthly_Inhand_Salary",
+      "Num_Bank_Accounts",
+      "Num_Credit_Card",
+      "Num_of_Loan",
+      "Delay_from_due_date",
+      "Num_of_Delayed_Payment",
+      "Num_Credit_Inquiries",
+      "Outstanding_Debt",
+      "Credit_Utilization_Ratio",
+      "Credit_History_Age",
+      "Amount_invested_monthly"
+    ]
+  },
+  "Checks": {
+    "Observed_Values_Exact": true,
+    "Targets_Exact": true,
+    "Source_Order_Exact": true,
+    "Holdout_Parquet_Accessed": false,
+    "Prefix_Test": true,
+    "Validation_Fit": false,
+    "Same_Masks": true,
+    "Suspicious_Mask_Exact_On_Train": true,
+    "Model_Reload": true,
+    "Parquet_Reload": true
+  }
+}

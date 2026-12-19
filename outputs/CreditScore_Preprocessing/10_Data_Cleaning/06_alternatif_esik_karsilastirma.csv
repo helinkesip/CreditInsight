@@ -1,0 +1,39 @@
+﻿Feature,Esik_Senaryosu,Etkilenen_Satir,Satir_Orani_Tum70k_Yuzde,Satir_Orani_Gecerli_Yuzde,Etkilenen_Musteri,Musteri_Orani_Yuzde
+Age,Negatif (< 0),634,0.9057,0.9057,614,7.02
+Age,18 altı (0 <= x < 18),3989,5.6986,5.6986,546,6.24
+Age,Kopukluk üstü (> 56),1280,1.8286,1.8286,1205,13.77
+Age,Muhafazakâr (> 100),1276,1.8229,1.8229,1201,13.73
+Age,EDA geçici (> 120),1273,1.8186,1.8186,1198,13.69
+Age,Birleşik kopukluk (< 14 veya > 56),1914,2.7343,2.7343,1746,19.95
+Age,Birleşik EDA (< 0 veya > 120),1907,2.7243,2.7243,1739,19.87
+Num_Bank_Accounts,Negatif (< 0),21,0.03,0.03,4,0.05
+Num_Bank_Accounts,Yalnız > 10 (11 dahil),922,1.3171,1.3171,882,10.08
+Num_Bank_Accounts,Kopukluk üstü (> 11),918,1.3114,1.3114,881,10.07
+Num_Bank_Accounts,Muhafazakâr (> 20),917,1.31,1.31,880,10.06
+Num_Bank_Accounts,EDA geçici (> 50),892,1.2743,1.2743,855,9.77
+Num_Bank_Accounts,Birleşik kopukluk (< 0 veya > 11),939,1.3414,1.3414,885,10.11
+Num_Bank_Accounts,Birleşik EDA (< 0 veya > 50),913,1.3043,1.3043,859,9.82
+Num_Credit_Card,Sıfır (== 0),9,0.0129,0.0129,3,0.03
+Num_Credit_Card,Yalnız > 10 (11 dahil),1569,2.2414,2.2414,1443,16.49
+Num_Credit_Card,Kopukluk üstü (> 11),1543,2.2043,2.2043,1438,16.43
+Num_Credit_Card,Muhafazakâr (> 20),1536,2.1943,2.1943,1432,16.37
+Num_Credit_Card,EDA geçici (> 50),1503,2.1471,2.1471,1402,16.02
+Interest_Rate,Kopukluk üstü (> 34),1442,2.06,2.06,1352,15.45
+Interest_Rate,Ara eşik (> 50),1442,2.06,2.06,1352,15.45
+Interest_Rate,EDA geçici (> 100),1424,2.0343,2.0343,1334,15.25
+Num_of_Loan,"Negatif (< 0, tamamı -100)",2722,3.8886,3.8886,2384,27.25
+Num_of_Loan,Kopukluk üstü (> 9),338,0.4829,0.4829,329,3.76
+Num_of_Loan,Muhafazakâr (> 20),336,0.48,0.48,327,3.74
+Num_of_Loan,EDA geçici (> 100),309,0.4414,0.4414,303,3.46
+Num_of_Loan,Birleşik kopukluk (< 0 veya > 9),3060,4.3714,4.3714,2632,30.08
+Num_of_Loan,Birleşik EDA (< 0 veya > 100),3031,4.33,4.33,2609,29.82
+Num_of_Delayed_Payment,"Negatif (< 0, -3..-1)",455,0.65,0.6989,296,3.38
+Num_of_Delayed_Payment,Kopukluk üstü (> 28),526,0.7514,0.808,512,5.85
+Num_of_Delayed_Payment,Ara eşik (> 50),524,0.7486,0.8049,510,5.83
+Num_of_Delayed_Payment,EDA geçici (> 100),518,0.74,0.7957,504,5.76
+Num_of_Delayed_Payment,Birleşik kopukluk (< 0 veya > 28),981,1.4014,1.5068,796,9.1
+Num_of_Delayed_Payment,Birleşik EDA (< 0 veya > 100),973,1.39,1.4946,789,9.02
+Num_Credit_Inquiries,Kopukluk üstü (> 17),1172,1.6743,1.7076,1106,12.64
+Num_Credit_Inquiries,Ara eşik (> 30),1170,1.6714,1.7047,1104,12.62
+Num_Credit_Inquiries,Muhafazakâr (> 50),1161,1.6586,1.6916,1097,12.54
+Num_Credit_Inquiries,EDA geçici (> 100),1138,1.6257,1.6581,1075,12.29

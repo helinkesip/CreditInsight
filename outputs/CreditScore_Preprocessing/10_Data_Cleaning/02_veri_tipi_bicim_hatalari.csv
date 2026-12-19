@@ -1,0 +1,18 @@
+﻿Feature,Orijinal_Tip,Beklenen_Tip,Eksik_NaN_Sayisi,Bos_Hucre_Sayisi,NA_Metni_Sayisi,Dogrudan_Sayisal,Temiz_Donusturulebilen,Donusturulemeyen_veya_OzelKod,Alt_Cizgi_Iceren,Ozel_Hata_Kodlari,Ornek_Hatali_Degerler
+Age,object,Tamsayı (int),0,0,0,66532,70000,0,3468,Yok,38_ | 29_ | 36_ | 24_
+Annual_Income,object,Ondalıklı (float),0,0,0,65126,70000,0,4874,Yok,14388.79_ | 67845.56_ | 35038.35_ | 9275.95_
+Num_of_Loan,object,Tamsayı (int),0,0,0,66648,70000,0,3352,Yok,2_ | 3_ | 4_ | 0_
+Num_of_Delayed_Payment,object,Tamsayı (int),4897,4897,0,63171,65103,0,1932,Yok,8_ | 20_ | 15_ | 19_
+Changed_Credit_Limit,object,Ondalıklı (float),0,0,0,68501,68501,1499,1499,"_ (1,499)",_
+Outstanding_Debt,object,Ondalıklı (float),0,0,0,69295,70000,0,705,Yok,2598.21_ | 3549.71_ | 1179.95_ | 1287.97_
+Amount_invested_monthly,object,Ondalıklı (float),3139,3139,0,63810,63810,3051,3051,"__10000__ (3,051)",__10000__
+Monthly_Balance,object,Ondalıklı (float),852,852,0,69140,69140,8,8,__-333333333333333333333333333__ (8),__-333333333333333333333333333__
+Monthly_Inhand_Salary,float64,Ondalıklı (float),10506,10506,0,59494,59494,0,0,Yok,—
+Num_Bank_Accounts,int64,Tamsayı (int),0,0,0,70000,70000,0,0,Yok,—
+Num_Credit_Card,int64,Tamsayı (int),0,0,0,70000,70000,0,0,Yok,—
+Interest_Rate,int64,Sayısal (int/float),0,0,0,70000,70000,0,0,Yok,—
+Delay_from_due_date,int64,Tamsayı (int),0,0,0,70000,70000,0,0,Yok,—
+Num_Credit_Inquiries,float64,Tamsayı (int),1366,1366,0,68634,68634,0,0,Yok,—
+Credit_Utilization_Ratio,float64,Ondalıklı (float),0,0,0,70000,70000,0,0,Yok,—
+Total_EMI_per_month,float64,Ondalıklı (float),0,0,0,70000,70000,0,0,Yok,—
+Credit_History_Age,object,Süre -> Toplam Ay (int),6294,0,6294,0,63706,0,0,Yok (NA metni pandas null: 6.294),(Süre biçimine uymayan kayıt yok; yalnızca NA=6.294)

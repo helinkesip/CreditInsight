@@ -1,0 +1,5 @@
+﻿Version,Split,Rows,Source_Columns,Engineered_Columns,Selected_Columns,Encoded_Columns
+tree_based,train,70000,45,61,43,59
+tree_based,val,15000,45,61,43,59
+scaled,train,70000,45,61,43,59
+scaled,val,15000,45,61,43,59
