@@ -1,0 +1,62 @@
+{
+  "Input_SHA256": {
+    "train_cleaned.parquet": "90cd9093d4e62bee56e682e15cb2e17091582436d3ce39b2f112634fa6aedb1a",
+    "holdout_indices.npy": "808eb8f9c5336c5a2f8e10de3e8395d4fd9a99a6a1dd00fd50a098388c5b64cf",
+    "train_indices.npy": "7b40fcb02d64a1583277392cc8647a29ac7a04003a6c1438ab8846650509070e",
+    "val_indices.npy": "52f54020d4b010d45c0358b70f6c0abb7eb7db66e42552e3b859f694aac96407"
+  },
+  "Seeds": [
+    42,
+    123,
+    2026
+  ],
+  "Folds": 5,
+  "Scenarios": {
+    "A": "Rastgele tekil",
+    "B": "İlk ay",
+    "C": "Ardışık 2–3 ay",
+    "D": "Gelir ve maaş birlikte",
+    "E": "Yeni müşteri"
+  },
+  "Packages": {
+    "python": "3.12.10",
+    "pandas": "2.3.3",
+    "numpy": "2.5.5",
+    "scikit_learn": "1.10.0",
+    "pyarrow": "26.0.1",
+    "matplotlib": "3.11.2"
+  },
+  "Train_Rows": 70000,
+  "Missing_Cells": 71657,
+  "Suspicious_Cells": 3550,
+  "KNN_Donors": 768,
+  "Forest_Sample_Max": 3500,
+  "XGBoost_Available": false,
+  "Excluded_Predictors": [
+    "Changed_Credit_Limit",
+    "Credit_Mix",
+    "Credit_Score",
+    "Customer_ID",
+    "ID",
+    "Interest_Rate",
+    "Month",
+    "Monthly_Balance",
+    "Payment_Behaviour",
+    "Payment_of_Min_Amount",
+    "Source_Row"
+  ],
+  "Experimental_Predictions": 5302701,
+  "Masks": 1110,
+  "Total_Seconds": 355.17912060022354,
+  "Checks": {
+    "input_hashes": true,
+    "split_hashes": true,
+    "disjoint_customers": true,
+    "hidden_truth_blinded": true,
+    "target_excluded": true,
+    "past_only": true,
+    "suspicious_excluded": true,
+    "matched_masks": true,
+    "final_imputation_applied": false
+  }
+}

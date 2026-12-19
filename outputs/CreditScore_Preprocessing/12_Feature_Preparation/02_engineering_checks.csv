@@ -1,0 +1,13 @@
+﻿Feature,Zero_Denominator,Invalid_Or_Missing_Source,Suspicious_Source,Imputed_Source,Undefined,Split
+Debt_to_Annual_Income,0.0,0,284.0,413.0,284,train
+EMI_to_Salary,0.0,0,1004.0,11640.0,1004,train
+Investment_to_Salary,0.0,0,0.0,15718.0,0,train
+Balance_to_Salary,0.0,0,0.0,11244.0,0,train
+Total_Accounts,,0,352.0,2115.0,352,train
+Unique_Loan_Types,,338,,,338,train
+Debt_to_Annual_Income,0.0,0,63.0,118.0,63,val
+EMI_to_Salary,0.0,0,235.0,2492.0,235,val
+Investment_to_Salary,0.0,0,0.0,3316.0,0,val
+Balance_to_Salary,0.0,0,0.0,2369.0,0,val
+Total_Accounts,,0,68.0,479.0,68,val
+Unique_Loan_Types,,68,,,68,val

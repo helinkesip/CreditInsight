@@ -1,0 +1,512 @@
+﻿Pattern,Feature,Detail,Count,Only_First,Only_Second,Neither,Jaccard
+Aylık,Credit_Mix,Ocak,1756,,,,
+Aylık,Credit_Mix,Şubat,1811,,,,
+Aylık,Credit_Mix,Mart,1734,,,,
+Aylık,Credit_Mix,Nisan,1743,,,,
+Aylık,Credit_Mix,Mayıs,1824,,,,
+Aylık,Credit_Mix,Haziran,1674,,,,
+Aylık,Credit_Mix,Temmuz,1722,,,,
+Aylık,Credit_Mix,Ağustos,1817,,,,
+Ardışık blok,Credit_Mix,1,9640,,,,
+Ardışık blok,Credit_Mix,2,1703,,,,
+Ardışık blok,Credit_Mix,3,263,,,,
+Ardışık blok,Credit_Mix,4,54,,,,
+Ardışık blok,Credit_Mix,5,6,,,,
+Müşteri başına eksik ay,Credit_Mix,0,1407,,,,
+Müşteri başına eksik ay,Credit_Mix,1,2983,,,,
+Müşteri başına eksik ay,Credit_Mix,2,2546,,,,
+Müşteri başına eksik ay,Credit_Mix,3,1338,,,,
+Müşteri başına eksik ay,Credit_Mix,4,396,,,,
+Müşteri başına eksik ay,Credit_Mix,5,72,,,,
+Müşteri başına eksik ay,Credit_Mix,6,8,,,,
+Müşteri başına eksik ay,Credit_Mix,7,0,,,,
+Müşteri başına eksik ay,Credit_Mix,8,0,,,,
+Aylık,Monthly_Inhand_Salary,Ocak,1314,,,,
+Aylık,Monthly_Inhand_Salary,Şubat,1299,,,,
+Aylık,Monthly_Inhand_Salary,Mart,1370,,,,
+Aylık,Monthly_Inhand_Salary,Nisan,1343,,,,
+Aylık,Monthly_Inhand_Salary,Mayıs,1271,,,,
+Aylık,Monthly_Inhand_Salary,Haziran,1305,,,,
+Aylık,Monthly_Inhand_Salary,Temmuz,1261,,,,
+Aylık,Monthly_Inhand_Salary,Ağustos,1343,,,,
+Ardışık blok,Monthly_Inhand_Salary,1,8048,,,,
+Ardışık blok,Monthly_Inhand_Salary,2,1019,,,,
+Ardışık blok,Monthly_Inhand_Salary,3,111,,,,
+Ardışık blok,Monthly_Inhand_Salary,4,18,,,,
+Ardışık blok,Monthly_Inhand_Salary,5,3,,,,
+Müşteri başına eksik ay,Monthly_Inhand_Salary,0,2369,,,,
+Müşteri başına eksik ay,Monthly_Inhand_Salary,1,3424,,,,
+Müşteri başına eksik ay,Monthly_Inhand_Salary,2,2018,,,,
+Müşteri başına eksik ay,Monthly_Inhand_Salary,3,743,,,,
+Müşteri başına eksik ay,Monthly_Inhand_Salary,4,165,,,,
+Müşteri başına eksik ay,Monthly_Inhand_Salary,5,29,,,,
+Müşteri başına eksik ay,Monthly_Inhand_Salary,6,2,,,,
+Müşteri başına eksik ay,Monthly_Inhand_Salary,7,0,,,,
+Müşteri başına eksik ay,Monthly_Inhand_Salary,8,0,,,,
+Aylık,Type_of_Loan,Ocak,1007,,,,
+Aylık,Type_of_Loan,Şubat,1007,,,,
+Aylık,Type_of_Loan,Mart,1007,,,,
+Aylık,Type_of_Loan,Nisan,1007,,,,
+Aylık,Type_of_Loan,Mayıs,1007,,,,
+Aylık,Type_of_Loan,Haziran,1007,,,,
+Aylık,Type_of_Loan,Temmuz,1007,,,,
+Aylık,Type_of_Loan,Ağustos,1007,,,,
+Ardışık blok,Type_of_Loan,8,1007,,,,
+Müşteri başına eksik ay,Type_of_Loan,0,7743,,,,
+Müşteri başına eksik ay,Type_of_Loan,1,0,,,,
+Müşteri başına eksik ay,Type_of_Loan,2,0,,,,
+Müşteri başına eksik ay,Type_of_Loan,3,0,,,,
+Müşteri başına eksik ay,Type_of_Loan,4,0,,,,
+Müşteri başına eksik ay,Type_of_Loan,5,0,,,,
+Müşteri başına eksik ay,Type_of_Loan,6,0,,,,
+Müşteri başına eksik ay,Type_of_Loan,7,0,,,,
+Müşteri başına eksik ay,Type_of_Loan,8,1007,,,,
+Aylık,Credit_History_Age,Ocak,769,,,,
+Aylık,Credit_History_Age,Şubat,765,,,,
+Aylık,Credit_History_Age,Mart,795,,,,
+Aylık,Credit_History_Age,Nisan,805,,,,
+Aylık,Credit_History_Age,Mayıs,807,,,,
+Aylık,Credit_History_Age,Haziran,777,,,,
+Aylık,Credit_History_Age,Temmuz,813,,,,
+Aylık,Credit_History_Age,Ağustos,763,,,,
+Ardışık blok,Credit_History_Age,1,5326,,,,
+Ardışık blok,Credit_History_Age,2,432,,,,
+Ardışık blok,Credit_History_Age,3,32,,,,
+Ardışık blok,Credit_History_Age,4,2,,,,
+Müşteri başına eksik ay,Credit_History_Age,0,4109,,,,
+Müşteri başına eksik ay,Credit_History_Age,1,3275,,,,
+Müşteri başına eksik ay,Credit_History_Age,2,1108,,,,
+Müşteri başına eksik ay,Credit_History_Age,3,230,,,,
+Müşteri başına eksik ay,Credit_History_Age,4,27,,,,
+Müşteri başına eksik ay,Credit_History_Age,5,1,,,,
+Müşteri başına eksik ay,Credit_History_Age,6,0,,,,
+Müşteri başına eksik ay,Credit_History_Age,7,0,,,,
+Müşteri başına eksik ay,Credit_History_Age,8,0,,,,
+Aylık,Amount_invested_monthly,Ocak,789,,,,
+Aylık,Amount_invested_monthly,Şubat,753,,,,
+Aylık,Amount_invested_monthly,Mart,766,,,,
+Aylık,Amount_invested_monthly,Nisan,773,,,,
+Aylık,Amount_invested_monthly,Mayıs,760,,,,
+Aylık,Amount_invested_monthly,Haziran,810,,,,
+Aylık,Amount_invested_monthly,Temmuz,737,,,,
+Aylık,Amount_invested_monthly,Ağustos,802,,,,
+Ardışık blok,Amount_invested_monthly,1,5251,,,,
+Ardışık blok,Amount_invested_monthly,2,425,,,,
+Ardışık blok,Amount_invested_monthly,3,27,,,,
+Ardışık blok,Amount_invested_monthly,4,2,,,,
+Müşteri başına eksik ay,Amount_invested_monthly,0,4206,,,,
+Müşteri başına eksik ay,Amount_invested_monthly,1,3179,,,,
+Müşteri başına eksik ay,Amount_invested_monthly,2,1112,,,,
+Müşteri başına eksik ay,Amount_invested_monthly,3,227,,,,
+Müşteri başına eksik ay,Amount_invested_monthly,4,24,,,,
+Müşteri başına eksik ay,Amount_invested_monthly,5,2,,,,
+Müşteri başına eksik ay,Amount_invested_monthly,6,0,,,,
+Müşteri başına eksik ay,Amount_invested_monthly,7,0,,,,
+Müşteri başına eksik ay,Amount_invested_monthly,8,0,,,,
+Aylık,Payment_Behaviour,Ocak,645,,,,
+Aylık,Payment_Behaviour,Şubat,649,,,,
+Aylık,Payment_Behaviour,Mart,646,,,,
+Aylık,Payment_Behaviour,Nisan,688,,,,
+Aylık,Payment_Behaviour,Mayıs,695,,,,
+Aylık,Payment_Behaviour,Haziran,678,,,,
+Aylık,Payment_Behaviour,Temmuz,637,,,,
+Aylık,Payment_Behaviour,Ağustos,735,,,,
+Ardışık blok,Payment_Behaviour,1,4697,,,,
+Ardışık blok,Payment_Behaviour,2,301,,,,
+Ardışık blok,Payment_Behaviour,3,23,,,,
+Ardışık blok,Payment_Behaviour,5,1,,,,
+Müşteri başına eksik ay,Payment_Behaviour,0,4582,,,,
+Müşteri başına eksik ay,Payment_Behaviour,1,3162,,,,
+Müşteri başına eksik ay,Payment_Behaviour,2,831,,,,
+Müşteri başına eksik ay,Payment_Behaviour,3,153,,,,
+Müşteri başına eksik ay,Payment_Behaviour,4,20,,,,
+Müşteri başına eksik ay,Payment_Behaviour,5,2,,,,
+Müşteri başına eksik ay,Payment_Behaviour,6,0,,,,
+Müşteri başına eksik ay,Payment_Behaviour,7,0,,,,
+Müşteri başına eksik ay,Payment_Behaviour,8,0,,,,
+Aylık,Num_of_Delayed_Payment,Ocak,642,,,,
+Aylık,Num_of_Delayed_Payment,Şubat,689,,,,
+Aylık,Num_of_Delayed_Payment,Mart,668,,,,
+Aylık,Num_of_Delayed_Payment,Nisan,686,,,,
+Aylık,Num_of_Delayed_Payment,Mayıs,689,,,,
+Aylık,Num_of_Delayed_Payment,Haziran,671,,,,
+Aylık,Num_of_Delayed_Payment,Temmuz,657,,,,
+Aylık,Num_of_Delayed_Payment,Ağustos,650,,,,
+Ardışık blok,Num_of_Delayed_Payment,1,4554,,,,
+Ardışık blok,Num_of_Delayed_Payment,2,333,,,,
+Ardışık blok,Num_of_Delayed_Payment,3,30,,,,
+Ardışık blok,Num_of_Delayed_Payment,4,8,,,,
+Ardışık blok,Num_of_Delayed_Payment,5,2,,,,
+Müşteri başına eksik ay,Num_of_Delayed_Payment,0,4735,,,,
+Müşteri başına eksik ay,Num_of_Delayed_Payment,1,2925,,,,
+Müşteri başına eksik ay,Num_of_Delayed_Payment,2,882,,,,
+Müşteri başına eksik ay,Num_of_Delayed_Payment,3,176,,,,
+Müşteri başına eksik ay,Num_of_Delayed_Payment,4,25,,,,
+Müşteri başına eksik ay,Num_of_Delayed_Payment,5,7,,,,
+Müşteri başına eksik ay,Num_of_Delayed_Payment,6,0,,,,
+Müşteri başına eksik ay,Num_of_Delayed_Payment,7,0,,,,
+Müşteri başına eksik ay,Num_of_Delayed_Payment,8,0,,,,
+Aylık,Occupation,Ocak,569,,,,
+Aylık,Occupation,Şubat,634,,,,
+Aylık,Occupation,Mart,617,,,,
+Aylık,Occupation,Nisan,633,,,,
+Aylık,Occupation,Mayıs,624,,,,
+Aylık,Occupation,Haziran,658,,,,
+Aylık,Occupation,Temmuz,575,,,,
+Aylık,Occupation,Ağustos,611,,,,
+Ardışık blok,Occupation,1,4297,,,,
+Ardışık blok,Occupation,2,291,,,,
+Ardışık blok,Occupation,3,14,,,,
+Müşteri başına eksik ay,Occupation,0,4882,,,,
+Müşteri başına eksik ay,Occupation,1,2959,,,,
+Müşteri başına eksik ay,Occupation,2,777,,,,
+Müşteri başına eksik ay,Occupation,3,120,,,,
+Müşteri başına eksik ay,Occupation,4,12,,,,
+Müşteri başına eksik ay,Occupation,5,0,,,,
+Müşteri başına eksik ay,Occupation,6,0,,,,
+Müşteri başına eksik ay,Occupation,7,0,,,,
+Müşteri başına eksik ay,Occupation,8,0,,,,
+Aylık,Age,Ocak,259,,,,
+Aylık,Age,Şubat,269,,,,
+Aylık,Age,Mart,228,,,,
+Aylık,Age,Nisan,249,,,,
+Aylık,Age,Mayıs,239,,,,
+Aylık,Age,Haziran,212,,,,
+Aylık,Age,Temmuz,231,,,,
+Aylık,Age,Ağustos,225,,,,
+Ardışık blok,Age,1,1833,,,,
+Ardışık blok,Age,2,38,,,,
+Ardışık blok,Age,3,1,,,,
+Müşteri başına eksik ay,Age,0,7006,,,,
+Müşteri başına eksik ay,Age,1,1588,,,,
+Müşteri başına eksik ay,Age,2,144,,,,
+Müşteri başına eksik ay,Age,3,12,,,,
+Müşteri başına eksik ay,Age,4,0,,,,
+Müşteri başına eksik ay,Age,5,0,,,,
+Müşteri başına eksik ay,Age,6,0,,,,
+Müşteri başına eksik ay,Age,7,0,,,,
+Müşteri başına eksik ay,Age,8,0,,,,
+Aylık,Changed_Credit_Limit,Ocak,166,,,,
+Aylık,Changed_Credit_Limit,Şubat,170,,,,
+Aylık,Changed_Credit_Limit,Mart,194,,,,
+Aylık,Changed_Credit_Limit,Nisan,201,,,,
+Aylık,Changed_Credit_Limit,Mayıs,212,,,,
+Aylık,Changed_Credit_Limit,Haziran,175,,,,
+Aylık,Changed_Credit_Limit,Temmuz,194,,,,
+Aylık,Changed_Credit_Limit,Ağustos,187,,,,
+Ardışık blok,Changed_Credit_Limit,1,1435,,,,
+Ardışık blok,Changed_Credit_Limit,2,32,,,,
+Müşteri başına eksik ay,Changed_Credit_Limit,0,7339,,,,
+Müşteri başına eksik ay,Changed_Credit_Limit,1,1327,,,,
+Müşteri başına eksik ay,Changed_Credit_Limit,2,80,,,,
+Müşteri başına eksik ay,Changed_Credit_Limit,3,4,,,,
+Müşteri başına eksik ay,Changed_Credit_Limit,4,0,,,,
+Müşteri başına eksik ay,Changed_Credit_Limit,5,0,,,,
+Müşteri başına eksik ay,Changed_Credit_Limit,6,0,,,,
+Müşteri başına eksik ay,Changed_Credit_Limit,7,0,,,,
+Müşteri başına eksik ay,Changed_Credit_Limit,8,0,,,,
+Aylık,Num_Credit_Inquiries,Ocak,158,,,,
+Aylık,Num_Credit_Inquiries,Şubat,190,,,,
+Aylık,Num_Credit_Inquiries,Mart,166,,,,
+Aylık,Num_Credit_Inquiries,Nisan,158,,,,
+Aylık,Num_Credit_Inquiries,Mayıs,188,,,,
+Aylık,Num_Credit_Inquiries,Haziran,158,,,,
+Aylık,Num_Credit_Inquiries,Temmuz,166,,,,
+Aylık,Num_Credit_Inquiries,Ağustos,182,,,,
+Ardışık blok,Num_Credit_Inquiries,1,1332,,,,
+Ardışık blok,Num_Credit_Inquiries,2,17,,,,
+Müşteri başına eksik ay,Num_Credit_Inquiries,0,7477,,,,
+Müşteri başına eksik ay,Num_Credit_Inquiries,1,1184,,,,
+Müşteri başına eksik ay,Num_Credit_Inquiries,2,85,,,,
+Müşteri başına eksik ay,Num_Credit_Inquiries,3,4,,,,
+Müşteri başına eksik ay,Num_Credit_Inquiries,4,0,,,,
+Müşteri başına eksik ay,Num_Credit_Inquiries,5,0,,,,
+Müşteri başına eksik ay,Num_Credit_Inquiries,6,0,,,,
+Müşteri başına eksik ay,Num_Credit_Inquiries,7,0,,,,
+Müşteri başına eksik ay,Num_Credit_Inquiries,8,0,,,,
+Aylık,Num_Credit_Card,Ocak,0,,,,
+Aylık,Num_Credit_Card,Şubat,176,,,,
+Aylık,Num_Credit_Card,Mart,183,,,,
+Aylık,Num_Credit_Card,Nisan,185,,,,
+Aylık,Num_Credit_Card,Mayıs,187,,,,
+Aylık,Num_Credit_Card,Haziran,171,,,,
+Aylık,Num_Credit_Card,Temmuz,207,,,,
+Aylık,Num_Credit_Card,Ağustos,200,,,,
+Ardışık blok,Num_Credit_Card,1,1309,,,,
+Müşteri başına eksik ay,Num_Credit_Card,0,7492,,,,
+Müşteri başına eksik ay,Num_Credit_Card,1,1207,,,,
+Müşteri başına eksik ay,Num_Credit_Card,2,51,,,,
+Müşteri başına eksik ay,Num_Credit_Card,3,0,,,,
+Müşteri başına eksik ay,Num_Credit_Card,4,0,,,,
+Müşteri başına eksik ay,Num_Credit_Card,5,0,,,,
+Müşteri başına eksik ay,Num_Credit_Card,6,0,,,,
+Müşteri başına eksik ay,Num_Credit_Card,7,0,,,,
+Müşteri başına eksik ay,Num_Credit_Card,8,0,,,,
+Aylık,Interest_Rate,Ocak,0,,,,
+Aylık,Interest_Rate,Şubat,170,,,,
+Aylık,Interest_Rate,Mart,187,,,,
+Aylık,Interest_Rate,Nisan,168,,,,
+Aylık,Interest_Rate,Mayıs,191,,,,
+Aylık,Interest_Rate,Haziran,159,,,,
+Aylık,Interest_Rate,Temmuz,174,,,,
+Aylık,Interest_Rate,Ağustos,185,,,,
+Ardışık blok,Interest_Rate,1,1234,,,,
+Müşteri başına eksik ay,Interest_Rate,0,7565,,,,
+Müşteri başına eksik ay,Interest_Rate,1,1136,,,,
+Müşteri başına eksik ay,Interest_Rate,2,49,,,,
+Müşteri başına eksik ay,Interest_Rate,3,0,,,,
+Müşteri başına eksik ay,Interest_Rate,4,0,,,,
+Müşteri başına eksik ay,Interest_Rate,5,0,,,,
+Müşteri başına eksik ay,Interest_Rate,6,0,,,,
+Müşteri başına eksik ay,Interest_Rate,7,0,,,,
+Müşteri başına eksik ay,Interest_Rate,8,0,,,,
+Aylık,Total_EMI_per_month,Ocak,0,,,,
+Aylık,Total_EMI_per_month,Şubat,180,,,,
+Aylık,Total_EMI_per_month,Mart,167,,,,
+Aylık,Total_EMI_per_month,Nisan,149,,,,
+Aylık,Total_EMI_per_month,Mayıs,146,,,,
+Aylık,Total_EMI_per_month,Haziran,168,,,,
+Aylık,Total_EMI_per_month,Temmuz,157,,,,
+Aylık,Total_EMI_per_month,Ağustos,167,,,,
+Ardışık blok,Total_EMI_per_month,1,1134,,,,
+Müşteri başına eksik ay,Total_EMI_per_month,0,7677,,,,
+Müşteri başına eksik ay,Total_EMI_per_month,1,1012,,,,
+Müşteri başına eksik ay,Total_EMI_per_month,2,61,,,,
+Müşteri başına eksik ay,Total_EMI_per_month,3,0,,,,
+Müşteri başına eksik ay,Total_EMI_per_month,4,0,,,,
+Müşteri başına eksik ay,Total_EMI_per_month,5,0,,,,
+Müşteri başına eksik ay,Total_EMI_per_month,6,0,,,,
+Müşteri başına eksik ay,Total_EMI_per_month,7,0,,,,
+Müşteri başına eksik ay,Total_EMI_per_month,8,0,,,,
+Aylık,Monthly_Balance,Ocak,97,,,,
+Aylık,Monthly_Balance,Şubat,128,,,,
+Aylık,Monthly_Balance,Mart,107,,,,
+Aylık,Monthly_Balance,Nisan,108,,,,
+Aylık,Monthly_Balance,Mayıs,94,,,,
+Aylık,Monthly_Balance,Haziran,105,,,,
+Aylık,Monthly_Balance,Temmuz,109,,,,
+Aylık,Monthly_Balance,Ağustos,112,,,,
+Ardışık blok,Monthly_Balance,1,745,,,,
+Ardışık blok,Monthly_Balance,2,51,,,,
+Ardışık blok,Monthly_Balance,3,3,,,,
+Ardışık blok,Monthly_Balance,4,1,,,,
+Müşteri başına eksik ay,Monthly_Balance,0,8059,,,,
+Müşteri başına eksik ay,Monthly_Balance,1,559,,,,
+Müşteri başına eksik ay,Monthly_Balance,2,104,,,,
+Müşteri başına eksik ay,Monthly_Balance,3,20,,,,
+Müşteri başına eksik ay,Monthly_Balance,4,7,,,,
+Müşteri başına eksik ay,Monthly_Balance,5,1,,,,
+Müşteri başına eksik ay,Monthly_Balance,6,0,,,,
+Müşteri başına eksik ay,Monthly_Balance,7,0,,,,
+Müşteri başına eksik ay,Monthly_Balance,8,0,,,,
+Aylık,Num_Bank_Accounts,Ocak,0,,,,
+Aylık,Num_Bank_Accounts,Şubat,115,,,,
+Aylık,Num_Bank_Accounts,Mart,121,,,,
+Aylık,Num_Bank_Accounts,Nisan,136,,,,
+Aylık,Num_Bank_Accounts,Mayıs,98,,,,
+Aylık,Num_Bank_Accounts,Haziran,114,,,,
+Aylık,Num_Bank_Accounts,Temmuz,109,,,,
+Aylık,Num_Bank_Accounts,Ağustos,126,,,,
+Ardışık blok,Num_Bank_Accounts,1,798,,,,
+Ardışık blok,Num_Bank_Accounts,4,2,,,,
+Ardışık blok,Num_Bank_Accounts,6,1,,,,
+Ardışık blok,Num_Bank_Accounts,7,1,,,,
+Müşteri başına eksik ay,Num_Bank_Accounts,0,7973,,,,
+Müşteri başına eksik ay,Num_Bank_Accounts,1,749,,,,
+Müşteri başına eksik ay,Num_Bank_Accounts,2,23,,,,
+Müşteri başına eksik ay,Num_Bank_Accounts,3,1,,,,
+Müşteri başına eksik ay,Num_Bank_Accounts,4,2,,,,
+Müşteri başına eksik ay,Num_Bank_Accounts,5,0,,,,
+Müşteri başına eksik ay,Num_Bank_Accounts,6,1,,,,
+Müşteri başına eksik ay,Num_Bank_Accounts,7,1,,,,
+Müşteri başına eksik ay,Num_Bank_Accounts,8,0,,,,
+Aylık,Annual_Income,Ocak,0,,,,
+Aylık,Annual_Income,Şubat,47,,,,
+Aylık,Annual_Income,Mart,61,,,,
+Aylık,Annual_Income,Nisan,58,,,,
+Aylık,Annual_Income,Mayıs,67,,,,
+Aylık,Annual_Income,Haziran,64,,,,
+Aylık,Annual_Income,Temmuz,58,,,,
+Aylık,Annual_Income,Ağustos,58,,,,
+Ardışık blok,Annual_Income,1,413,,,,
+Müşteri başına eksik ay,Annual_Income,0,8345,,,,
+Müşteri başına eksik ay,Annual_Income,1,397,,,,
+Müşteri başına eksik ay,Annual_Income,2,8,,,,
+Müşteri başına eksik ay,Annual_Income,3,0,,,,
+Müşteri başına eksik ay,Annual_Income,4,0,,,,
+Müşteri başına eksik ay,Annual_Income,5,0,,,,
+Müşteri başına eksik ay,Annual_Income,6,0,,,,
+Müşteri başına eksik ay,Annual_Income,7,0,,,,
+Müşteri başına eksik ay,Annual_Income,8,0,,,,
+Aylık,Num_of_Loan,Ocak,47,,,,
+Aylık,Num_of_Loan,Şubat,40,,,,
+Aylık,Num_of_Loan,Mart,42,,,,
+Aylık,Num_of_Loan,Nisan,40,,,,
+Aylık,Num_of_Loan,Mayıs,41,,,,
+Aylık,Num_of_Loan,Haziran,41,,,,
+Aylık,Num_of_Loan,Temmuz,39,,,,
+Aylık,Num_of_Loan,Ağustos,48,,,,
+Ardışık blok,Num_of_Loan,1,312,,,,
+Ardışık blok,Num_of_Loan,2,13,,,,
+Müşteri başına eksik ay,Num_of_Loan,0,8453,,,,
+Müşteri başına eksik ay,Num_of_Loan,1,258,,,,
+Müşteri başına eksik ay,Num_of_Loan,2,37,,,,
+Müşteri başına eksik ay,Num_of_Loan,3,2,,,,
+Müşteri başına eksik ay,Num_of_Loan,4,0,,,,
+Müşteri başına eksik ay,Num_of_Loan,5,0,,,,
+Müşteri başına eksik ay,Num_of_Loan,6,0,,,,
+Müşteri başına eksik ay,Num_of_Loan,7,0,,,,
+Müşteri başına eksik ay,Num_of_Loan,8,0,,,,
+Birlikte eksiklik,Credit_Mix,Monthly_Inhand_Salary,2105,11976.0,8401.0,47518.0,0.09363045992349435
+Birlikte eksiklik,Credit_Mix,Type_of_Loan,1702,12379.0,6354.0,49565.0,0.08328847565451432
+Birlikte eksiklik,Credit_Mix,Credit_History_Age,1254,12827.0,5040.0,50879.0,0.06558234401966424
+Birlikte eksiklik,Credit_Mix,Amount_invested_monthly,1175,12906.0,5015.0,50904.0,0.06153121072475911
+Birlikte eksiklik,Credit_Mix,Payment_Behaviour,1065,13016.0,4308.0,51611.0,0.05791505791505792
+Birlikte eksiklik,Credit_Mix,Num_of_Delayed_Payment,1074,13007.0,4278.0,51641.0,0.0584999182962035
+Birlikte eksiklik,Credit_Mix,Occupation,975,13106.0,3946.0,51973.0,0.05408553835912797
+Birlikte eksiklik,Credit_Mix,Age,390,13691.0,1522.0,54397.0,0.024995193232070757
+Birlikte eksiklik,Credit_Mix,Changed_Credit_Limit,283,13798.0,1216.0,54703.0,0.018500359547623718
+Birlikte eksiklik,Credit_Mix,Num_Credit_Inquiries,256,13825.0,1110.0,54809.0,0.01685208347047594
+Birlikte eksiklik,Credit_Mix,Num_Credit_Card,277,13804.0,1032.0,54887.0,0.018328591279031296
+Birlikte eksiklik,Credit_Mix,Interest_Rate,239,13842.0,995.0,54924.0,0.015853011408861768
+Birlikte eksiklik,Credit_Mix,Total_EMI_per_month,242,13839.0,892.0,55027.0,0.0161624256995926
+Birlikte eksiklik,Credit_Mix,Monthly_Balance,169,13912.0,691.0,55228.0,0.011440563227728134
+Birlikte eksiklik,Credit_Mix,Num_Bank_Accounts,175,13906.0,644.0,55275.0,0.011884550084889643
+Birlikte eksiklik,Credit_Mix,Annual_Income,78,14003.0,335.0,55584.0,0.0054106548279689234
+Birlikte eksiklik,Credit_Mix,Num_of_Loan,53,14028.0,285.0,55634.0,0.0036892663232632604
+Birlikte eksiklik,Monthly_Inhand_Salary,Type_of_Loan,1256,9250.0,6800.0,52694.0,0.0725759852074425
+Birlikte eksiklik,Monthly_Inhand_Salary,Credit_History_Age,925,9581.0,5369.0,54125.0,0.05826771653543307
+Birlikte eksiklik,Monthly_Inhand_Salary,Amount_invested_monthly,978,9528.0,5212.0,54282.0,0.06222165669932561
+Birlikte eksiklik,Monthly_Inhand_Salary,Payment_Behaviour,817,9689.0,4556.0,54938.0,0.05424246448014872
+Birlikte eksiklik,Monthly_Inhand_Salary,Num_of_Delayed_Payment,794,9712.0,4558.0,54936.0,0.05270844397238449
+Birlikte eksiklik,Monthly_Inhand_Salary,Occupation,761,9745.0,4160.0,55334.0,0.05188872221464612
+Birlikte eksiklik,Monthly_Inhand_Salary,Age,283,10223.0,1629.0,57865.0,0.023320972393901938
+Birlikte eksiklik,Monthly_Inhand_Salary,Changed_Credit_Limit,227,10279.0,1272.0,58222.0,0.019273221259976228
+Birlikte eksiklik,Monthly_Inhand_Salary,Num_Credit_Inquiries,215,10291.0,1151.0,58343.0,0.01844385347859655
+Birlikte eksiklik,Monthly_Inhand_Salary,Num_Credit_Card,181,10325.0,1128.0,58366.0,0.015557847687811587
+Birlikte eksiklik,Monthly_Inhand_Salary,Interest_Rate,202,10304.0,1032.0,58462.0,0.01750736696134512
+Birlikte eksiklik,Monthly_Inhand_Salary,Total_EMI_per_month,0,10506.0,1134.0,58360.0,0.0
+Birlikte eksiklik,Monthly_Inhand_Salary,Monthly_Balance,122,10384.0,738.0,58756.0,0.010850231234436144
+Birlikte eksiklik,Monthly_Inhand_Salary,Num_Bank_Accounts,118,10388.0,701.0,58793.0,0.010529133577228518
+Birlikte eksiklik,Monthly_Inhand_Salary,Annual_Income,0,10506.0,413.0,59081.0,0.0
+Birlikte eksiklik,Monthly_Inhand_Salary,Num_of_Loan,50,10456.0,288.0,59206.0,0.004632203075782842
+Birlikte eksiklik,Type_of_Loan,Credit_History_Age,687,7369.0,5607.0,56337.0,0.050281782917368074
+Birlikte eksiklik,Type_of_Loan,Amount_invested_monthly,684,7372.0,5506.0,56438.0,0.050435039079781745
+Birlikte eksiklik,Type_of_Loan,Payment_Behaviour,634,7422.0,4739.0,57205.0,0.049550605705353655
+Birlikte eksiklik,Type_of_Loan,Num_of_Delayed_Payment,659,7397.0,4693.0,57251.0,0.0516903286532277
+Birlikte eksiklik,Type_of_Loan,Occupation,608,7448.0,4313.0,57631.0,0.04915514592933948
+Birlikte eksiklik,Type_of_Loan,Age,234,7822.0,1678.0,60266.0,0.024039449352784056
+Birlikte eksiklik,Type_of_Loan,Changed_Credit_Limit,186,7870.0,1313.0,60631.0,0.01985270573166827
+Birlikte eksiklik,Type_of_Loan,Num_Credit_Inquiries,158,7898.0,1208.0,60736.0,0.017055267702936097
+Birlikte eksiklik,Type_of_Loan,Num_Credit_Card,164,7892.0,1145.0,60799.0,0.017824149548962068
+Birlikte eksiklik,Type_of_Loan,Interest_Rate,132,7924.0,1102.0,60842.0,0.014413627429569776
+Birlikte eksiklik,Type_of_Loan,Total_EMI_per_month,0,8056.0,1134.0,60810.0,0.0
+Birlikte eksiklik,Type_of_Loan,Monthly_Balance,13,8043.0,847.0,61097.0,0.0014601819611366955
+Birlikte eksiklik,Type_of_Loan,Num_Bank_Accounts,102,7954.0,717.0,61227.0,0.01162658155705004
+Birlikte eksiklik,Type_of_Loan,Annual_Income,47,8009.0,366.0,61578.0,0.005580622180004749
+Birlikte eksiklik,Type_of_Loan,Num_of_Loan,338,7718.0,0.0,61944.0,0.04195630585898709
+Birlikte eksiklik,Credit_History_Age,Amount_invested_monthly,542,5752.0,5648.0,58058.0,0.04538603249037012
+Birlikte eksiklik,Credit_History_Age,Payment_Behaviour,488,5806.0,4885.0,58821.0,0.04365327846855711
+Birlikte eksiklik,Credit_History_Age,Num_of_Delayed_Payment,497,5797.0,4855.0,58851.0,0.044577989057314554
+Birlikte eksiklik,Credit_History_Age,Occupation,419,5875.0,4502.0,59204.0,0.038810670618747684
+Birlikte eksiklik,Credit_History_Age,Age,170,6124.0,1742.0,61964.0,0.021154803384768543
+Birlikte eksiklik,Credit_History_Age,Changed_Credit_Limit,138,6156.0,1361.0,62345.0,0.018027433050293924
+Birlikte eksiklik,Credit_History_Age,Num_Credit_Inquiries,123,6171.0,1243.0,62463.0,0.016319490513466896
+Birlikte eksiklik,Credit_History_Age,Num_Credit_Card,103,6191.0,1206.0,62500.0,0.013733333333333334
+Birlikte eksiklik,Credit_History_Age,Interest_Rate,129,6165.0,1105.0,62601.0,0.017434788484930398
+Birlikte eksiklik,Credit_History_Age,Total_EMI_per_month,95,6199.0,1039.0,62667.0,0.012955134324287467
+Birlikte eksiklik,Credit_History_Age,Monthly_Balance,89,6205.0,771.0,62935.0,0.012597310686482661
+Birlikte eksiklik,Credit_History_Age,Num_Bank_Accounts,69,6225.0,750.0,62956.0,0.009795570698466781
+Birlikte eksiklik,Credit_History_Age,Annual_Income,38,6256.0,375.0,63331.0,0.005698005698005698
+Birlikte eksiklik,Credit_History_Age,Num_of_Loan,28,6266.0,310.0,63396.0,0.004239854633555421
+Birlikte eksiklik,Amount_invested_monthly,Payment_Behaviour,489,5701.0,4884.0,58926.0,0.04415748600325086
+Birlikte eksiklik,Amount_invested_monthly,Num_of_Delayed_Payment,478,5712.0,4874.0,58936.0,0.043203181489515546
+Birlikte eksiklik,Amount_invested_monthly,Occupation,435,5755.0,4486.0,59324.0,0.040745597602098164
+Birlikte eksiklik,Amount_invested_monthly,Age,186,6004.0,1726.0,62084.0,0.023496715512885295
+Birlikte eksiklik,Amount_invested_monthly,Changed_Credit_Limit,138,6052.0,1361.0,62449.0,0.018275725069527213
+Birlikte eksiklik,Amount_invested_monthly,Num_Credit_Inquiries,117,6073.0,1249.0,62561.0,0.01572792041941121
+Birlikte eksiklik,Amount_invested_monthly,Num_Credit_Card,104,6086.0,1205.0,62605.0,0.014063556457065585
+Birlikte eksiklik,Amount_invested_monthly,Interest_Rate,116,6074.0,1118.0,62692.0,0.015873015873015872
+Birlikte eksiklik,Amount_invested_monthly,Total_EMI_per_month,98,6092.0,1036.0,62774.0,0.013562136728480487
+Birlikte eksiklik,Amount_invested_monthly,Monthly_Balance,98,6092.0,762.0,63048.0,0.014096662830840045
+Birlikte eksiklik,Amount_invested_monthly,Num_Bank_Accounts,75,6115.0,744.0,63066.0,0.010816267666570522
+Birlikte eksiklik,Amount_invested_monthly,Annual_Income,34,6156.0,379.0,63431.0,0.005175825848683209
+Birlikte eksiklik,Amount_invested_monthly,Num_of_Loan,26,6164.0,312.0,63498.0,0.003998769609350969
+Birlikte eksiklik,Payment_Behaviour,Num_of_Delayed_Payment,444,4929.0,4908.0,59719.0,0.04318646046104464
+Birlikte eksiklik,Payment_Behaviour,Occupation,383,4990.0,4538.0,60089.0,0.038643930985773386
+Birlikte eksiklik,Payment_Behaviour,Age,155,5218.0,1757.0,62870.0,0.021739130434782608
+Birlikte eksiklik,Payment_Behaviour,Changed_Credit_Limit,106,5267.0,1393.0,63234.0,0.015666568134791604
+Birlikte eksiklik,Payment_Behaviour,Num_Credit_Inquiries,119,5254.0,1247.0,63380.0,0.01797583081570997
+Birlikte eksiklik,Payment_Behaviour,Num_Credit_Card,100,5273.0,1209.0,63418.0,0.015192950470981464
+Birlikte eksiklik,Payment_Behaviour,Interest_Rate,99,5274.0,1135.0,63492.0,0.015212046711739398
+Birlikte eksiklik,Payment_Behaviour,Total_EMI_per_month,91,5282.0,1043.0,63584.0,0.014183291770573566
+Birlikte eksiklik,Payment_Behaviour,Monthly_Balance,63,5310.0,797.0,63830.0,0.010210696920583469
+Birlikte eksiklik,Payment_Behaviour,Num_Bank_Accounts,74,5299.0,745.0,63882.0,0.012095456031382805
+Birlikte eksiklik,Payment_Behaviour,Annual_Income,42,5331.0,371.0,64256.0,0.007311977715877437
+Birlikte eksiklik,Payment_Behaviour,Num_of_Loan,31,5342.0,307.0,64320.0,0.005457746478873239
+Birlikte eksiklik,Num_of_Delayed_Payment,Occupation,397,4955.0,4524.0,60124.0,0.04019846091535034
+Birlikte eksiklik,Num_of_Delayed_Payment,Age,119,5233.0,1793.0,62855.0,0.016655003498950313
+Birlikte eksiklik,Num_of_Delayed_Payment,Changed_Credit_Limit,117,5235.0,1382.0,63266.0,0.017374517374517374
+Birlikte eksiklik,Num_of_Delayed_Payment,Num_Credit_Inquiries,105,5247.0,1261.0,63387.0,0.0158778164221987
+Birlikte eksiklik,Num_of_Delayed_Payment,Num_Credit_Card,111,5241.0,1198.0,63450.0,0.016946564885496184
+Birlikte eksiklik,Num_of_Delayed_Payment,Interest_Rate,80,5272.0,1154.0,63494.0,0.012296341838303105
+Birlikte eksiklik,Num_of_Delayed_Payment,Total_EMI_per_month,82,5270.0,1052.0,63596.0,0.012804497189256714
+Birlikte eksiklik,Num_of_Delayed_Payment,Monthly_Balance,68,5284.0,792.0,63856.0,0.011067708333333334
+Birlikte eksiklik,Num_of_Delayed_Payment,Num_Bank_Accounts,61,5291.0,758.0,63890.0,0.009983633387888708
+Birlikte eksiklik,Num_of_Delayed_Payment,Annual_Income,34,5318.0,379.0,64269.0,0.005932647007503054
+Birlikte eksiklik,Num_of_Delayed_Payment,Num_of_Loan,30,5322.0,308.0,64340.0,0.00530035335689046
+Birlikte eksiklik,Occupation,Age,131,4790.0,1781.0,63298.0,0.019546404058490004
+Birlikte eksiklik,Occupation,Changed_Credit_Limit,104,4817.0,1395.0,63684.0,0.016466117796073463
+Birlikte eksiklik,Occupation,Num_Credit_Inquiries,89,4832.0,1277.0,63802.0,0.014359470797031301
+Birlikte eksiklik,Occupation,Num_Credit_Card,108,4813.0,1201.0,63878.0,0.017641293694870958
+Birlikte eksiklik,Occupation,Interest_Rate,73,4848.0,1161.0,63918.0,0.012002630713581059
+Birlikte eksiklik,Occupation,Total_EMI_per_month,98,4823.0,1036.0,64043.0,0.01645123384253819
+Birlikte eksiklik,Occupation,Monthly_Balance,51,4870.0,809.0,64270.0,0.008900523560209424
+Birlikte eksiklik,Occupation,Num_Bank_Accounts,73,4848.0,746.0,64333.0,0.012881595200282337
+Birlikte eksiklik,Occupation,Annual_Income,35,4886.0,378.0,64701.0,0.0066050198150594455
+Birlikte eksiklik,Occupation,Num_of_Loan,27,4894.0,311.0,64768.0,0.005160550458715597
+Birlikte eksiklik,Age,Changed_Credit_Limit,37,1875.0,1462.0,66626.0,0.010966212211025488
+Birlikte eksiklik,Age,Num_Credit_Inquiries,41,1871.0,1325.0,66763.0,0.012666048810627124
+Birlikte eksiklik,Age,Num_Credit_Card,33,1879.0,1276.0,66812.0,0.010351317440401506
+Birlikte eksiklik,Age,Interest_Rate,33,1879.0,1201.0,66887.0,0.01060070671378092
+Birlikte eksiklik,Age,Total_EMI_per_month,38,1874.0,1096.0,66992.0,0.012632978723404254
+Birlikte eksiklik,Age,Monthly_Balance,17,1895.0,843.0,67245.0,0.006170598911070781
+Birlikte eksiklik,Age,Num_Bank_Accounts,20,1892.0,799.0,67289.0,0.0073773515308004425
+Birlikte eksiklik,Age,Annual_Income,10,1902.0,403.0,67685.0,0.004319654427645789
+Birlikte eksiklik,Age,Num_of_Loan,11,1901.0,327.0,67761.0,0.004912907548012505
+Birlikte eksiklik,Changed_Credit_Limit,Num_Credit_Inquiries,28,1471.0,1338.0,67163.0,0.00986958054282693
+Birlikte eksiklik,Changed_Credit_Limit,Num_Credit_Card,30,1469.0,1279.0,67222.0,0.01079913606911447
+Birlikte eksiklik,Changed_Credit_Limit,Interest_Rate,34,1465.0,1200.0,67301.0,0.012597258243793997
+Birlikte eksiklik,Changed_Credit_Limit,Total_EMI_per_month,27,1472.0,1107.0,67394.0,0.010360706062931695
+Birlikte eksiklik,Changed_Credit_Limit,Monthly_Balance,13,1486.0,847.0,67654.0,0.005541346973572037
+Birlikte eksiklik,Changed_Credit_Limit,Num_Bank_Accounts,13,1486.0,806.0,67695.0,0.005639913232104121
+Birlikte eksiklik,Changed_Credit_Limit,Annual_Income,8,1491.0,405.0,68096.0,0.004201680672268907
+Birlikte eksiklik,Changed_Credit_Limit,Num_of_Loan,5,1494.0,333.0,68168.0,0.0027292576419213972
+Birlikte eksiklik,Num_Credit_Inquiries,Num_Credit_Card,30,1336.0,1279.0,67355.0,0.011342155009451797
+Birlikte eksiklik,Num_Credit_Inquiries,Interest_Rate,29,1337.0,1205.0,67429.0,0.011279657720731234
+Birlikte eksiklik,Num_Credit_Inquiries,Total_EMI_per_month,22,1344.0,1112.0,67522.0,0.00887812752219532
+Birlikte eksiklik,Num_Credit_Inquiries,Monthly_Balance,22,1344.0,838.0,67796.0,0.009981851179673321
+Birlikte eksiklik,Num_Credit_Inquiries,Num_Bank_Accounts,18,1348.0,801.0,67833.0,0.008306414397784956
+Birlikte eksiklik,Num_Credit_Inquiries,Annual_Income,5,1361.0,408.0,68226.0,0.002818489289740699
+Birlikte eksiklik,Num_Credit_Inquiries,Num_of_Loan,6,1360.0,332.0,68302.0,0.0035335689045936395
+Birlikte eksiklik,Num_Credit_Card,Interest_Rate,22,1287.0,1212.0,67479.0,0.00872669575565252
+Birlikte eksiklik,Num_Credit_Card,Total_EMI_per_month,23,1286.0,1111.0,67580.0,0.009504132231404958
+Birlikte eksiklik,Num_Credit_Card,Monthly_Balance,15,1294.0,845.0,67846.0,0.006963788300835654
+Birlikte eksiklik,Num_Credit_Card,Num_Bank_Accounts,13,1296.0,806.0,67885.0,0.006146572104018913
+Birlikte eksiklik,Num_Credit_Card,Annual_Income,8,1301.0,405.0,68286.0,0.004667444574095682
+Birlikte eksiklik,Num_Credit_Card,Num_of_Loan,8,1301.0,330.0,68361.0,0.004881025015253203
+Birlikte eksiklik,Interest_Rate,Total_EMI_per_month,29,1205.0,1105.0,67661.0,0.012398460880718255
+Birlikte eksiklik,Interest_Rate,Monthly_Balance,14,1220.0,846.0,67920.0,0.006730769230769231
+Birlikte eksiklik,Interest_Rate,Num_Bank_Accounts,11,1223.0,808.0,67958.0,0.0053868756121449556
+Birlikte eksiklik,Interest_Rate,Annual_Income,10,1224.0,403.0,68363.0,0.006108735491753207
+Birlikte eksiklik,Interest_Rate,Num_of_Loan,7,1227.0,331.0,68435.0,0.0044728434504792336
+Birlikte eksiklik,Total_EMI_per_month,Monthly_Balance,11,1123.0,849.0,68017.0,0.005547150781643974
+Birlikte eksiklik,Total_EMI_per_month,Num_Bank_Accounts,18,1116.0,801.0,68065.0,0.009302325581395349
+Birlikte eksiklik,Total_EMI_per_month,Annual_Income,7,1127.0,406.0,68460.0,0.004545454545454545
+Birlikte eksiklik,Total_EMI_per_month,Num_of_Loan,0,1134.0,338.0,68528.0,0.0
+Birlikte eksiklik,Monthly_Balance,Num_Bank_Accounts,9,851.0,810.0,68330.0,0.005389221556886228
+Birlikte eksiklik,Monthly_Balance,Annual_Income,5,855.0,408.0,68732.0,0.003943217665615142
+Birlikte eksiklik,Monthly_Balance,Num_of_Loan,1,859.0,337.0,68803.0,0.000835421888053467
+Birlikte eksiklik,Num_Bank_Accounts,Annual_Income,1,818.0,412.0,68769.0,0.0008123476848090983
+Birlikte eksiklik,Num_Bank_Accounts,Num_of_Loan,3,816.0,335.0,68846.0,0.0025996533795493936
+Birlikte eksiklik,Annual_Income,Num_of_Loan,0,413.0,338.0,69249.0,0.0

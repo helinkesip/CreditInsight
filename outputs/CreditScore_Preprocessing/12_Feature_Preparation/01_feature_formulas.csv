@@ -1,0 +1,17 @@
+﻿Feature,Formula,Baseline_Eligibility
+Debt_to_Annual_Income,Outstanding_Debt / Annual_Income,Aday
+EMI_to_Salary,Total_EMI_per_month / Monthly_Inhand_Salary,Aday
+Investment_to_Salary,Amount_invested_monthly / Monthly_Inhand_Salary,Aday
+Balance_to_Salary,Monthly_Balance / Monthly_Inhand_Salary,Denetim
+Total_Accounts,Num_Bank_Accounts + Num_Credit_Card,Aday
+Unique_Loan_Types,Sırası ve tekrarları korunan listede benzersiz etiket sayısı,Aday
+Loan_List_Status,"Kaynak liste durumu: No_Loan, Unknown veya Known",Aday
+Loan_Type_Auto_Loan,Doğrulanmış listede Auto Loan varsa 1,Aday
+Loan_Type_Credit_Builder_Loan,Doğrulanmış listede Credit-Builder Loan varsa 1,Aday
+Loan_Type_Debt_Consolidation_Loan,Doğrulanmış listede Debt Consolidation Loan varsa 1,Aday
+Loan_Type_Home_Equity_Loan,Doğrulanmış listede Home Equity Loan varsa 1,Aday
+Loan_Type_Mortgage_Loan,Doğrulanmış listede Mortgage Loan varsa 1,Aday
+Loan_Type_Not_Specified,Doğrulanmış listede Not Specified varsa 1,Aday
+Loan_Type_Payday_Loan,Doğrulanmış listede Payday Loan varsa 1,Aday
+Loan_Type_Personal_Loan,Doğrulanmış listede Personal Loan varsa 1,Aday
+Loan_Type_Student_Loan,Doğrulanmış listede Student Loan varsa 1,Aday

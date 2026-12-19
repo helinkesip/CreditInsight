@@ -1,0 +1,5 @@
+﻿Version,Split,Imputed_Source_NaN,Candidate_NaN,Model_NaN,Model_Infinity
+tree_based,train,0,1978,0,0
+tree_based,val,0,434,0,0
+scaled,train,0,1978,0,0
+scaled,val,0,434,0,0

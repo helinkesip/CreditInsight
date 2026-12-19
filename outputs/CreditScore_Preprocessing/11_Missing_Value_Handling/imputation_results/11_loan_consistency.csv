@@ -1,0 +1,5 @@
+﻿Split,Check,Count
+train,No_Loan,7718
+val,No_Loan,1612
+train,Unknown kredi listesi,338
+val,Unknown kredi listesi,68

@@ -1,0 +1,14 @@
+﻿Durum,Satir_Sayisi,Musteri_Sayisi,Analitik_Yorum,Tum_70k_Orani_Yuzde
+Dolu liste & Num_of_Loan in [1..9] -> Tam eşleşme,59222,7743,"Normal aralıkta %100,00 eşleşme",84.6029
+Dolu liste & Num_of_Loan in [1..9] -> Uyumsuzluk,0,0,0 kayıt — gerçek uyumsuzluk yok!,0.0
+Dolu liste & Num_of_Loan == -100 (negatif),2431,2121,Liste uzunluğu [1..9] mevcut; çapraz kontrolle düzeltilebilir aday,3.4729
+Dolu liste & Num_of_Loan in [10..100] (EDA 24 uyumsuz),24,24,EDA'daki 24 uyumsuzun tamamı kopukluk üstü bozuk değerdir,0.0343
+Dolu liste & Num_of_Loan > 100,267,263,Aşırı yüksek bozuk sayı; liste uzunluğu [1..9] mevcut,0.3814
+Boş liste & Num_of_Loan == 0 (Kredi yokluğu),7718,1007,Yapısal eksiklik (0 kredi),11.0257
+Boş liste & Num_of_Loan in [1..9],0,0,0 kayıt — geçerli pozitif kredide liste hiç boş değil!,0.0
+Boş liste & Num_of_Loan == -100,291,263,Aynı müşterinin diğer aylarında 0 kredi olup olmadığı incelenebilir,0.4157
+Boş liste & Num_of_Loan in [10..100] (EDA 5 pozitif),5,5,EDA'daki 5 pozitif boş listenin tamamı kopukluk üstü bozuk değerdir,0.0071
+Boş liste & Num_of_Loan > 100,42,40,Bozuk yüksek kredi sayısı + boş kredi listesi,0.06
+Dolu liste içinde tekrarlanan kredi türü olan satır,30024,3753,Multi-Hot kodlama tekrar sayısını kaybeder,42.8914
+Dolu liste içinde 'Not Specified' içeren satır,22040,2755,Otomatik NaN yapılmaz; bilinmeyen kredi türü olarak ayrılır,31.4857
+Yalnız 'Not Specified' içeren satır,1128,141,Kredi var ancak türü belirtilmemiş (kredi yokluğundan farklı),1.6114

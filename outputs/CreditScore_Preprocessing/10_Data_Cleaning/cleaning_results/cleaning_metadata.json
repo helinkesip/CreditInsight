@@ -1,0 +1,112 @@
+{
+  "version": "v1",
+  "source_sha256": "d2ebcc056a64c48710b1aeb96777155835d372d7ad202529f64666011d214da0",
+  "input_sha256": {
+    "train.csv": "d2ebcc056a64c48710b1aeb96777155835d372d7ad202529f64666011d214da0",
+    "split_metadata.json": "34b544fc7e9091d1de2331f7dda96556f8f1439cfe0c02be49ab59ad299c0dca",
+    "train_indices.npy": "7b40fcb02d64a1583277392cc8647a29ac7a04003a6c1438ab8846650509070e",
+    "val_indices.npy": "52f54020d4b010d45c0358b70f6c0abb7eb7db66e42552e3b859f694aac96407",
+    "holdout_indices.npy": "808eb8f9c5336c5a2f8e10de3e8395d4fd9a99a6a1dd00fd50a098388c5b64cf"
+  },
+  "parquet_sha256": {
+    "train": "90cd9093d4e62bee56e682e15cb2e17091582436d3ce39b2f112634fa6aedb1a",
+    "val": "0aa9045bb4ef2a55097713b1ba3c07ee5c012eb1f7523fa84b77c8d18e7b0994",
+    "holdout": "6ceb484e3e7e921f6e80bc9f748b6f3cef9e4b9fbdd3f8638fe13ff851ffa7cc"
+  },
+  "splits": {
+    "train": {
+      "customers": 8750,
+      "rows": 70000,
+      "ratio": 0.7
+    },
+    "val": {
+      "customers": 1875,
+      "rows": 15000,
+      "ratio": 0.15
+    },
+    "holdout": {
+      "customers": 1875,
+      "rows": 15000,
+      "ratio": 0.15
+    }
+  },
+  "audit_scope": "Yalnız eğitim",
+  "source_row": "CSV başlığı hariç sıfır tabanlı konum",
+  "audit_only": [
+    "Source_Row",
+    "ID",
+    "Customer_ID"
+  ],
+  "excluded": [
+    "Name",
+    "SSN"
+  ],
+  "target": "Credit_Score",
+  "pending": [
+    "Interest_Rate",
+    "Credit_Mix",
+    "Payment_of_Min_Amount",
+    "Payment_Behaviour",
+    "Changed_Credit_Limit",
+    "Monthly_Balance"
+  ],
+  "thresholds": {
+    "Age": 56,
+    "Num_Bank_Accounts": 11,
+    "Num_Credit_Card": 11,
+    "Interest_Rate": 34,
+    "Num_of_Loan": 9,
+    "Num_of_Delayed_Payment": 28,
+    "Num_Credit_Inquiries": 17,
+    "Annual_Income": 180000,
+    "Total_EMI_per_month": 1800
+  },
+  "jumps": {
+    "Num_Bank_Accounts": 2,
+    "Num_Credit_Card": 2,
+    "Interest_Rate": 5
+  },
+  "months": {
+    "January": 1,
+    "February": 2,
+    "March": 3,
+    "April": 4,
+    "May": 5,
+    "June": 6,
+    "July": 7,
+    "August": 8
+  },
+  "loan_types": [
+    "Auto Loan",
+    "Credit-Builder Loan",
+    "Debt Consolidation Loan",
+    "Home Equity Loan",
+    "Mortgage Loan",
+    "Not Specified",
+    "Payday Loan",
+    "Personal Loan",
+    "Student Loan"
+  ],
+  "codes": {
+    "Amount_invested_monthly": "__10000__",
+    "Monthly_Balance": "__-333333333333333333333333333__",
+    "Changed_Credit_Limit": "_",
+    "Occupation": "_______",
+    "Credit_Mix": "_",
+    "Payment_Behaviour": "!@9#%8"
+  },
+  "credit_history_unit": "ay",
+  "rules": "cleaning_rules.csv",
+  "checks": {
+    "prefixes": 7,
+    "target_independence": true,
+    "overlap": 0,
+    "unchanged_inputs": true,
+    "parquet_roundtrip": true
+  },
+  "versions": {
+    "pandas": "2.3.3",
+    "numpy": "2.5.5",
+    "pyarrow": "26.0.1"
+  }
+}

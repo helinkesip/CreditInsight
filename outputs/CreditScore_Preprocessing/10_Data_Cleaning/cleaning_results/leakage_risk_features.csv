@@ -1,0 +1,7 @@
+﻿Feature,Reason,Decision
+Interest_Rate,Faiz skor sonrası belirlenebilir,Kaynak ve erişim zamanı doğrulanana kadar karar bekliyor
+Credit_Mix,Kredi karmasının skordan türetilme olasılığı,Kaynak ve erişim zamanı doğrulanana kadar karar bekliyor
+Payment_of_Min_Amount,Ödeme sonucu karar sonrası öğrenilebilir,Kaynak ve erişim zamanı doğrulanana kadar karar bekliyor
+Payment_Behaviour,Davranış gözlem dönemi belirsiz,Kaynak ve erişim zamanı doğrulanana kadar karar bekliyor
+Changed_Credit_Limit,Limit değişimi skorun sonucu olabilir,Kaynak ve erişim zamanı doğrulanana kadar karar bekliyor
+Monthly_Balance,Ay sonu bakiyesi karar anında bilinmeyebilir,Kaynak ve erişim zamanı doğrulanana kadar karar bekliyor

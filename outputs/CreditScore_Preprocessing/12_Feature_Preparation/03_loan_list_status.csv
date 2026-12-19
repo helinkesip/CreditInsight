@@ -1,0 +1,7 @@
+﻿Loan_List_Status,Rows,Split
+Known,61944,train
+No_Loan,7718,train
+Unknown,338,train
+Known,13320,val
+No_Loan,1612,val
+Unknown,68,val

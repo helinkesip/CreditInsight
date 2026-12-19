@@ -1,0 +1,59 @@
+﻿Feature,Method,Tier,Filled,Split
+Age,Eğitim medyanı,Alternatif,267,train
+Age,Son güvenilir değer,Birincil,1645,train
+Amount_invested_monthly,Random Forest,Birincil,6190,train
+Annual_Income,Maaş × 12,Birincil,413,train
+Changed_Credit_Limit,Eğitim medyanı,Alternatif,171,train
+Changed_Credit_Limit,Geçmiş medyanı,Birincil,1328,train
+Credit_History_Age,Eğitim medyanı,Alternatif,857,train
+Credit_History_Age,Takvim ayı kuralı,Birincil,5437,train
+Credit_Mix,Geçmiş modu,Birincil,11905,train
+Credit_Mix,Unknown,Alternatif,2176,train
+Interest_Rate,Geçmiş medyanı,Birincil,1234,train
+Monthly_Balance,Random Forest,Birincil,860,train
+Monthly_Inhand_Salary,Eğitim medyanı,Alternatif,10,train
+Monthly_Inhand_Salary,Gelir ÷ 12,Birincil,10396,train
+Monthly_Inhand_Salary,Güvenilir finansal geçmiş,Alternatif,100,train
+Num_Bank_Accounts,Son güvenilir değer,Birincil,819,train
+Num_Credit_Card,Son güvenilir değer,Birincil,1309,train
+Num_Credit_Inquiries,Eğitim medyanı,Alternatif,165,train
+Num_Credit_Inquiries,Son güvenilir değer,Birincil,1201,train
+Num_of_Delayed_Payment,Eğitim medyanı,Alternatif,718,train
+Num_of_Delayed_Payment,Geçmiş medyanı,Birincil,4634,train
+Num_of_Loan,Random Forest,Alternatif,49,train
+Num_of_Loan,Son güvenilir değer,Birincil,289,train
+Occupation,Geçmiş modu,Birincil,4308,train
+Occupation,Unknown,Alternatif,613,train
+Payment_Behaviour,Unknown,Birincil,5373,train
+Total_EMI_per_month,Son güvenilir değer,Birincil,1134,train
+Type_of_Loan,Gözlemlenmiş sıfır adet → No_Loan,Birincil,7718,train
+Type_of_Loan,Unknown,Alternatif,338,train
+Age,Eğitim medyanı,Alternatif,52,val
+Age,Son güvenilir değer,Birincil,352,val
+Amount_invested_monthly,Random Forest,Birincil,1270,val
+Annual_Income,Maaş × 12,Birincil,118,val
+Changed_Credit_Limit,Eğitim medyanı,Alternatif,36,val
+Changed_Credit_Limit,Geçmiş medyanı,Birincil,260,val
+Credit_History_Age,Eğitim medyanı,Alternatif,185,val
+Credit_History_Age,Takvim ayı kuralı,Birincil,1133,val
+Credit_Mix,Geçmiş modu,Birincil,2625,val
+Credit_Mix,Unknown,Alternatif,462,val
+Interest_Rate,Geçmiş medyanı,Birincil,269,val
+Monthly_Balance,Random Forest,Birincil,162,val
+Monthly_Inhand_Salary,Eğitim medyanı,Alternatif,3,val
+Monthly_Inhand_Salary,Gelir ÷ 12,Birincil,2216,val
+Monthly_Inhand_Salary,Güvenilir finansal geçmiş,Alternatif,20,val
+Num_Bank_Accounts,Son güvenilir değer,Birincil,176,val
+Num_Credit_Card,Son güvenilir değer,Birincil,305,val
+Num_Credit_Inquiries,Eğitim medyanı,Alternatif,40,val
+Num_Credit_Inquiries,Son güvenilir değer,Birincil,247,val
+Num_of_Delayed_Payment,Eğitim medyanı,Alternatif,165,val
+Num_of_Delayed_Payment,Geçmiş medyanı,Birincil,1017,val
+Num_of_Loan,Random Forest,Alternatif,7,val
+Num_of_Loan,Son güvenilir değer,Birincil,61,val
+Occupation,Geçmiş modu,Birincil,927,val
+Occupation,Unknown,Alternatif,145,val
+Payment_Behaviour,Unknown,Birincil,1141,val
+Total_EMI_per_month,Son güvenilir değer,Birincil,253,val
+Type_of_Loan,Gözlemlenmiş sıfır adet → No_Loan,Birincil,1612,val
+Type_of_Loan,Unknown,Alternatif,68,val

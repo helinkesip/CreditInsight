@@ -1,0 +1,3 @@
+﻿Feature,Previous_Method,Chosen_Method,Previous_MAE,Hybrid_MAE,Previous_RMSE,Hybrid_RMSE
+Num_of_Loan,Random Forest regresyonu,Son güvenilir değer → Random Forest → eğitim medyanı,0.5754901960784314,0.32426470588235295,0.933256465669341,0.6109857041955656
+Total_EMI_per_month,Random Forest regresyonu,Son güvenilir değer → Random Forest → eğitim medyanı,33.252445683696614,19.964616119321825,80.79113203077206,63.59985528109948
