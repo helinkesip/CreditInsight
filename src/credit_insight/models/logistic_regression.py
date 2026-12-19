@@ -14,13 +14,13 @@ from sklearn.linear_model import LogisticRegression
 from credit_insight.data.cv_loader import load_fold
 
 
-EXPERIMENT_NAME = "baseline"
+EXPERIMENT_NAME = "max_iter_5000"
 OUTPUT_DIR = Path(__file__).resolve().parents[3] / "outputs" / "LogisticRegression"
 MODEL_PARAMS = {
     "solver": "lbfgs",
     "alpha": 1.0,
     "l1_ratio": 0.0,
-    "max_iter": 1000,
+    "max_iter": 5000,
     "tol": 1e-4,
     "class_weight": None,
     "random_state": 42,
