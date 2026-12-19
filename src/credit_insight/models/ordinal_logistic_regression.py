@@ -15,7 +15,11 @@ from sklearn.preprocessing import StandardScaler
 from sklearn.utils.validation import check_is_fitted, validate_data
 
 from credit_insight.data.cv_loader import load_fold
-from credit_insight.models.logistic_regression import build_predictions, save_results
+from credit_insight.models.logistic_regression import (
+    build_predictions,
+    compute_fold_weights,
+    save_results,
+)
 from credit_insight.preprocessing.outlier_treatment import (
     METHODS,
     THRESHOLDS,
@@ -24,7 +28,9 @@ from credit_insight.preprocessing.outlier_treatment import (
 )
 
 
-EXPERIMENT_NAME = "ordinal_baseline"
+EXPERIMENT_NAME = "ordinal_partial_weight_0p6"
+USE_CLASS_WEIGHT = True
+CLASS_WEIGHT_LAMBDA = 0.60
 USE_EXTENDED_STANDARDIZATION = True
 USE_OUTLIER_TREATMENT = True
 FEATURE_MODE = "all"
@@ -44,13 +50,20 @@ EXTENDED_FEATURES = [
 
 
 class OrdinalLogisticRegression(ClassifierMixin, BaseEstimator):
-    def __init__(self, alpha: float = 100.0, max_iter: int = 5000, tol: float = 1e-4):
+    def __init__(
+        self,
+        alpha: float = 100.0,
+        max_iter: int = 5000,
+        tol: float = 1e-4,
+        class_weight: dict[int, float] | None = None,
+    ):
         self.alpha = alpha
         self.max_iter = max_iter
         self.tol = tol
+        self.class_weight = class_weight
 
     def _objective(
-        self, params: np.ndarray, X: np.ndarray, y: np.ndarray
+        self, params: np.ndarray, X: np.ndarray, y: np.ndarray, sample_weight: np.ndarray
     ) -> tuple[float, np.ndarray]:
         w = params[:-2]
         theta, gap = params[-2:]
@@ -58,12 +71,14 @@ class OrdinalLogisticRegression(ClassifierMixin, BaseEstimator):
         upper = lower + gap
         poor, standard, good = y == 0, y == 1, y == 2
         separation = -np.expm1(-gap)
+        standard_weights = sample_weight[standard]
+        standard_mass = standard_weights.sum()
         log_likelihood = (
-            log_expit(lower[poor]).sum()
-            + log_expit(-upper[good]).sum()
-            + log_expit(upper[standard]).sum()
-            + log_expit(-lower[standard]).sum()
-            + standard.sum() * np.log(separation)
+            (sample_weight[poor] * log_expit(lower[poor])).sum()
+            + (sample_weight[good] * log_expit(-upper[good])).sum()
+            + (standard_weights * log_expit(upper[standard])).sum()
+            + (standard_weights * log_expit(-lower[standard])).sum()
+            + standard_mass * np.log(separation)
         )
         loss = -log_likelihood + 0.5 * self.alpha * (w @ w)
 
@@ -73,8 +88,8 @@ class OrdinalLogisticRegression(ClassifierMixin, BaseEstimator):
         d_lower[standard] = expit(lower[standard])
         d_upper[standard] = -expit(-upper[standard])
         d_upper[good] = expit(upper[good])
-        d_theta = d_lower + d_upper
-        d_gap = d_upper.sum() - standard.sum() * np.exp(-gap) / separation
+        d_theta = sample_weight * (d_lower + d_upper)
+        d_gap = (sample_weight * d_upper).sum() - standard_mass * np.exp(-gap) / separation
         gradient = np.empty_like(params)
         gradient[:-2] = self.alpha * w - X.T @ d_theta
         gradient[-2:] = d_theta.sum(), d_gap
@@ -86,13 +101,17 @@ class OrdinalLogisticRegression(ClassifierMixin, BaseEstimator):
         if not np.array_equal(classes, [0, 1, 2]):
             raise ValueError("Eğitim etiketleri 0, 1 ve 2 olmalıdır.")
         self.classes_ = np.arange(3)
+        sample_weight = np.ones(len(y))
+        if self.class_weight is not None:
+            weights = np.array([self.class_weight[label] for label in self.classes_])
+            sample_weight = weights[y.astype(int)]
         first, second = logit(counts.cumsum()[:2] / len(y))
         initial = np.zeros(self.n_features_in_ + 2)
         initial[-2:] = first, second - first
         result = minimize(
             self._objective,
             initial,
-            args=(X, y),
+            args=(X, y, sample_weight),
             method="L-BFGS-B",
             jac=True,
             bounds=[(None, None)] * (self.n_features_in_ + 1) + [(1e-8, None)],
@@ -157,7 +176,10 @@ def train_fold(fold_number: int) -> tuple[Pipeline, dict[str, pd.DataFrame], dic
         remainder="passthrough",
         verbose_feature_names_out=False,
     )
-    classifier = OrdinalLogisticRegression()
+    class_weights = (
+        compute_fold_weights(data["y_train"], CLASS_WEIGHT_LAMBDA) if USE_CLASS_WEIGHT else None
+    )
+    classifier = OrdinalLogisticRegression(class_weight=class_weights)
     model = Pipeline([("transformer", transformer), ("classifier", classifier)])
     start = perf_counter()
     model.fit(data["X_train"], data["y_train"])
@@ -183,9 +205,10 @@ def train_fold(fold_number: int) -> tuple[Pipeline, dict[str, pd.DataFrame], dic
         "feature_names": data["X_train"].columns.tolist(),
         "transformed_feature_names": transformer.get_feature_names_out().tolist(),
         "classes": classifier.classes_.tolist(),
-        "model_params": {**classifier.get_params(), "class_weight": None, "solver": "L-BFGS-B"},
-        "class_weight_lambda": None,
-        "class_weights": None,
+        "model_params": {**classifier.get_params(), "solver": "L-BFGS-B"},
+        "use_class_weight": USE_CLASS_WEIGHT,
+        "class_weight_lambda": CLASS_WEIGHT_LAMBDA if USE_CLASS_WEIGHT else None,
+        "class_weights": class_weights,
         "train_samples": len(data["X_train"]),
         "val_samples": len(data["X_val"]),
         "n_iter": classifier.n_iter_,
