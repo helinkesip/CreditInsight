@@ -25,10 +25,17 @@ from sklearn.preprocessing import StandardScaler
 from sklearn.utils.class_weight import compute_class_weight
 
 from credit_insight.data.cv_loader import load_fold
+from credit_insight.preprocessing.outlier_treatment import (
+    METHODS,
+    THRESHOLDS,
+    correct_outliers,
+    reliable_observations,
+)
 
 
-EXPERIMENT_NAME = "ablation_no_ratios_no_total"
-FEATURE_MODE = "no_ratios_no_total"
+EXPERIMENT_NAME = "outlier_treatment"
+USE_OUTLIER_TREATMENT = True
+FEATURE_MODE = "all"
 RATIO_FEATURES = ["Debt_to_Annual_Income", "EMI_to_Salary", "Investment_to_Salary"]
 EXCLUDED_FEATURES = {
     "all": [],
@@ -127,15 +134,38 @@ def build_predictions(
     return predictions
 
 
+def prepare_fold(fold_number: int) -> tuple[FoldData, dict[str, object]]:
+    data = load_fold(fold_number)
+    if not USE_OUTLIER_TREATMENT:
+        return select_features(data), {}
+
+    train = reliable_observations(data["X_train"], data["train_groups"])
+    medians = train[list(THRESHOLDS)].median()
+    if medians.isna().any():
+        raise ValueError(f"F{fold_number}: Güvenilir eğitim medyanı hesaplanamadı.")
+    training_medians = medians.to_dict()
+    val = reliable_observations(data["X_val"], data["val_groups"])
+    counts = {}
+    for split, observations in (("train", train), ("val", val)):
+        key = f"X_{split}"
+        data[key], counts[split] = correct_outliers(data[key], observations, training_medians)
+
+    return select_features(data), {
+        "thresholds": THRESHOLDS,
+        "history_methods": METHODS,
+        "training_medians": training_medians,
+        "counts": counts,
+    }
+
+
 def train_fold(
     fold_number: int,
-    data: FoldData | None = None,
+    prepared: tuple[FoldData, dict[str, object]] | None = None,
     *,
     alpha: float = MODEL_PARAMS["alpha"],
     strength: float | None = None,
 ) -> tuple[Model, dict[str, pd.DataFrame], dict[str, object]]:
-    if data is None:
-        data = select_features(load_fold(fold_number))
+    data, treatment = prepare_fold(fold_number) if prepared is None else prepared
     feature_names = data["X_train"].columns.tolist()
     standardized_features = (
         [name for name in EXTENDED_FEATURES if name in feature_names]
@@ -178,6 +208,8 @@ def train_fold(
 
     training_info = {
         "fold_number": fold_number,
+        "use_outlier_treatment": USE_OUTLIER_TREATMENT,
+        "outlier_treatment": treatment,
         "sklearn_version": sklearn.__version__,
         "use_extended_standardization": USE_EXTENDED_STANDARDIZATION,
         "feature_mode": FEATURE_MODE,
@@ -214,6 +246,11 @@ def save_results(
 ) -> None:
     fold_dir.mkdir(exist_ok=False)
     joblib.dump(model, fold_dir / "model.joblib")
+    if training_info["use_outlier_treatment"]:
+        (fold_dir / "outlier_treatment.json").write_text(
+            json.dumps(training_info["outlier_treatment"], indent=2, default=json_default),
+            encoding="utf-8",
+        )
     for split, frame in predictions.items():
         frame.to_csv(fold_dir / f"{split}_predictions.csv", index=False)
     (fold_dir / "training_info.json").write_text(
@@ -265,9 +302,9 @@ def run_grid_search(run_dir: Path) -> None:
     combinations = list(product(ALPHA_GRID, LAMBDA_GRID))
     rows = []
     for fold in FOLDS:
-        data = select_features(load_fold(fold))
+        prepared = prepare_fold(fold)
         for alpha, strength in combinations:
-            _, predictions, info = train_fold(fold, data, alpha=alpha, strength=strength)
+            _, predictions, info = train_fold(fold, prepared, alpha=alpha, strength=strength)
             rows.append({
                 "alpha": alpha,
                 "lambda": strength,
