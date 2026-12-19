@@ -27,7 +27,14 @@ from sklearn.utils.class_weight import compute_class_weight
 from credit_insight.data.cv_loader import load_fold
 
 
-EXPERIMENT_NAME = "grid_search_best"
+EXPERIMENT_NAME = "ablation_no_ratios"
+FEATURE_MODE = "no_ratios"
+RATIO_FEATURES = ["Debt_to_Annual_Income", "EMI_to_Salary", "Investment_to_Salary"]
+EXCLUDED_FEATURES = {
+    "all": [],
+    "no_ratios": RATIO_FEATURES,
+    "no_ratios_no_total": [*RATIO_FEATURES, "Total_Accounts"],
+}
 CLASS_WEIGHT_LAMBDA = 0.60
 USE_GRID_SEARCH = False
 ALPHA_GRID = [0.01, 0.1, 1.0, 10.0, 100.0]
@@ -59,6 +66,30 @@ MODEL_PARAMS = {
 
 
 Model = LogisticRegression | Pipeline
+FoldData = dict[str, pd.DataFrame | pd.Series]
+
+
+def select_features(data: FoldData) -> FoldData:
+    if FEATURE_MODE not in EXCLUDED_FEATURES:
+        raise ValueError(f"Geçersiz FEATURE_MODE: {FEATURE_MODE}")
+
+    columns = data["X_train"].columns
+    if not columns.equals(data["X_val"].columns):
+        raise ValueError("Eğitim ve doğrulama sütunları veya sıraları farklı.")
+    if len(columns) != 59 or not columns.is_unique:
+        raise ValueError("59 benzersiz giriş özelliği bekleniyor.")
+    missing = set(RATIO_FEATURES + EXTENDED_FEATURES).difference(columns)
+    if missing:
+        raise ValueError(f"Eksik özellikler: {sorted(missing)}")
+
+    excluded = EXCLUDED_FEATURES[FEATURE_MODE]
+    if not excluded:
+        return data
+    return {
+        **data,
+        "X_train": data["X_train"].drop(columns=excluded),
+        "X_val": data["X_val"].drop(columns=excluded),
+    }
 
 
 def compute_fold_weights(y_train: pd.Series, strength: float) -> dict[int, float]:
@@ -68,14 +99,16 @@ def compute_fold_weights(y_train: pd.Series, strength: float) -> dict[int, float
     return dict(zip(classes.tolist(), weights.tolist()))
 
 
-def create_model(class_weight: dict[int, float] | str | None, alpha: float) -> Model:
+def create_model(
+    class_weight: dict[int, float] | str | None, alpha: float, standardized_features: list[str]
+) -> Model:
     params = {**MODEL_PARAMS, "class_weight": class_weight, "alpha": alpha}
     classifier = LogisticRegression(**params)
     if not USE_EXTENDED_STANDARDIZATION:
         return classifier
 
     transformer = ColumnTransformer(
-        [("scale", StandardScaler(), EXTENDED_FEATURES)],
+        [("scale", StandardScaler(), standardized_features)],
         remainder="passthrough",
         verbose_feature_names_out=False,
     )
@@ -96,18 +129,23 @@ def build_predictions(
 
 def train_fold(
     fold_number: int,
-    data: dict[str, pd.DataFrame | pd.Series] | None = None,
+    data: FoldData | None = None,
     *,
     alpha: float = MODEL_PARAMS["alpha"],
     strength: float | None = None,
 ) -> tuple[Model, dict[str, pd.DataFrame], dict[str, object]]:
     if data is None:
-        data = load_fold(fold_number)
+        data = select_features(load_fold(fold_number))
+    feature_names = data["X_train"].columns.tolist()
+    standardized_features = (
+        [name for name in EXTENDED_FEATURES if name in feature_names]
+        if USE_EXTENDED_STANDARDIZATION else []
+    )
     mode = MODEL_PARAMS["class_weight"] if strength is None else "partial"
     if strength is None:
         strength = {"partial": CLASS_WEIGHT_LAMBDA, "balanced": 1.0}.get(mode)
     weights = compute_fold_weights(data["y_train"], strength) if strength is not None else None
-    model = create_model(weights if mode == "partial" else mode, alpha)
+    model = create_model(weights if mode == "partial" else mode, alpha, standardized_features)
 
     with warnings.catch_warnings(record=True) as captured:
         warnings.simplefilter("always", ConvergenceWarning)
@@ -131,7 +169,6 @@ def train_fold(
         for split in ("train", "val")
     }
 
-    feature_names = data["X_train"].columns.tolist()
     if isinstance(model, Pipeline):
         classifier = model.named_steps["classifier"]
         transformed_names = model.named_steps["transformer"].get_feature_names_out().tolist()
@@ -143,7 +180,9 @@ def train_fold(
         "fold_number": fold_number,
         "sklearn_version": sklearn.__version__,
         "use_extended_standardization": USE_EXTENDED_STANDARDIZATION,
-        "standardized_features": EXTENDED_FEATURES if USE_EXTENDED_STANDARDIZATION else [],
+        "feature_mode": FEATURE_MODE,
+        "excluded_features": EXCLUDED_FEATURES[FEATURE_MODE],
+        "standardized_features": standardized_features,
         "feature_count": classifier.n_features_in_,
         "feature_names": feature_names,
         "transformed_feature_names": transformed_names,
@@ -226,7 +265,7 @@ def run_grid_search(run_dir: Path) -> None:
     combinations = list(product(ALPHA_GRID, LAMBDA_GRID))
     rows = []
     for fold in FOLDS:
-        data = load_fold(fold)
+        data = select_features(load_fold(fold))
         for alpha, strength in combinations:
             _, predictions, info = train_fold(fold, data, alpha=alpha, strength=strength)
             rows.append({
@@ -257,7 +296,9 @@ def run_grid_search(run_dir: Path) -> None:
         },
         "class_weight": "partial",
         "use_extended_standardization": USE_EXTENDED_STANDARDIZATION,
-        "standardized_features": EXTENDED_FEATURES if USE_EXTENDED_STANDARDIZATION else [],
+        "feature_mode": FEATURE_MODE,
+        "excluded_features": EXCLUDED_FEATURES[FEATURE_MODE],
+        "standardized_features": info["standardized_features"],
         "selection_metric": "val_macro_f1_mean",
         "tie_breaker": "min_val_macro_f1_std",
         "best_params": None,
