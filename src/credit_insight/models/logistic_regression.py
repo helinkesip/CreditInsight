@@ -8,13 +8,29 @@ import joblib
 import numpy as np
 import pandas as pd
 import sklearn
+from sklearn.compose import ColumnTransformer
 from sklearn.exceptions import ConvergenceWarning
 from sklearn.linear_model import LogisticRegression
+from sklearn.pipeline import Pipeline
+from sklearn.preprocessing import StandardScaler
 
 from credit_insight.data.cv_loader import load_fold
 
 
-EXPERIMENT_NAME = "max_iter_5000"
+EXPERIMENT_NAME = "extended_standardization"
+USE_EXTENDED_STANDARDIZATION = True
+EXTENDED_FEATURES = [
+    "Age",
+    "Num_Bank_Accounts",
+    "Num_Credit_Card",
+    "Num_of_Loan",
+    "Delay_from_due_date",
+    "Num_of_Delayed_Payment",
+    "Num_Credit_Inquiries",
+    "Credit_History_Age",
+    "Total_Accounts",
+    "Unique_Loan_Types",
+]
 OUTPUT_DIR = Path(__file__).resolve().parents[3] / "outputs" / "LogisticRegression"
 MODEL_PARAMS = {
     "solver": "lbfgs",
@@ -27,12 +43,24 @@ MODEL_PARAMS = {
 }
 
 
-def create_model() -> LogisticRegression:
-    return LogisticRegression(**MODEL_PARAMS)
+Model = LogisticRegression | Pipeline
+
+
+def create_model() -> Model:
+    classifier = LogisticRegression(**MODEL_PARAMS)
+    if not USE_EXTENDED_STANDARDIZATION:
+        return classifier
+
+    transformer = ColumnTransformer(
+        [("scale", StandardScaler(), EXTENDED_FEATURES)],
+        remainder="passthrough",
+        verbose_feature_names_out=False,
+    )
+    return Pipeline([("transformer", transformer), ("classifier", classifier)])
 
 
 def build_predictions(
-    model: LogisticRegression, X: pd.DataFrame, y: pd.Series, groups: pd.DataFrame
+    model: Model, X: pd.DataFrame, y: pd.Series, groups: pd.DataFrame
 ) -> pd.DataFrame:
     predictions = groups[["Source_Row", "Customer_ID"]].copy()
     predictions["y_true"] = y.to_numpy()
@@ -45,7 +73,7 @@ def build_predictions(
 
 def train_fold(
     fold_number: int,
-) -> tuple[LogisticRegression, dict[str, pd.DataFrame], dict[str, object]]:
+) -> tuple[Model, dict[str, pd.DataFrame], dict[str, object]]:
     data = load_fold(fold_number)
     model = create_model()
 
@@ -71,16 +99,27 @@ def train_fold(
         for split in ("train", "val")
     }
 
+    feature_names = data["X_train"].columns.tolist()
+    if isinstance(model, Pipeline):
+        classifier = model.named_steps["classifier"]
+        transformed_names = model.named_steps["transformer"].get_feature_names_out().tolist()
+    else:
+        classifier = model
+        transformed_names = feature_names
+
     training_info = {
         "fold_number": fold_number,
         "sklearn_version": sklearn.__version__,
-        "feature_count": model.n_features_in_,
-        "feature_names": data["X_train"].columns.tolist(),
-        "classes": model.classes_.tolist(),
-        "model_params": model.get_params(),
+        "use_extended_standardization": USE_EXTENDED_STANDARDIZATION,
+        "standardized_features": EXTENDED_FEATURES if USE_EXTENDED_STANDARDIZATION else [],
+        "feature_count": classifier.n_features_in_,
+        "feature_names": feature_names,
+        "transformed_feature_names": transformed_names,
+        "classes": classifier.classes_.tolist(),
+        "model_params": classifier.get_params(),
         "train_samples": len(data["X_train"]),
         "val_samples": len(data["X_val"]),
-        "n_iter": int(model.n_iter_[0]),
+        "n_iter": int(classifier.n_iter_[0]),
         "converged": not convergence_warnings,
         "convergence_warnings": convergence_warnings,
         "training_seconds": elapsed,
@@ -96,7 +135,7 @@ def json_default(value: object) -> object:
 
 def save_results(
     fold_dir: Path,
-    model: LogisticRegression,
+    model: Model,
     predictions: dict[str, pd.DataFrame],
     training_info: dict[str, object],
 ) -> None:
