@@ -1,6 +1,7 @@
 import json
 import warnings
 from datetime import datetime
+from itertools import product
 from pathlib import Path
 from time import perf_counter
 
@@ -11,13 +12,27 @@ import sklearn
 from sklearn.compose import ColumnTransformer
 from sklearn.exceptions import ConvergenceWarning
 from sklearn.linear_model import LogisticRegression
+from sklearn.metrics import (
+    accuracy_score,
+    f1_score,
+    log_loss,
+    precision_score,
+    recall_score,
+    roc_auc_score,
+)
 from sklearn.pipeline import Pipeline
 from sklearn.preprocessing import StandardScaler
+from sklearn.utils.class_weight import compute_class_weight
 
 from credit_insight.data.cv_loader import load_fold
 
 
-EXPERIMENT_NAME = "extended_standardization_balanced"
+EXPERIMENT_NAME = "partial_class_weight_0p5"
+CLASS_WEIGHT_LAMBDA = 0.5
+USE_GRID_SEARCH = True
+ALPHA_GRID = [0.01, 0.1, 1.0, 10.0, 100.0]
+LAMBDA_GRID = [0.25, 0.40, 0.50, 0.60, 0.75]
+FOLDS = range(1, 6)
 USE_EXTENDED_STANDARDIZATION = True
 EXTENDED_FEATURES = [
     "Age",
@@ -38,7 +53,7 @@ MODEL_PARAMS = {
     "l1_ratio": 0.0,
     "max_iter": 5000,
     "tol": 1e-4,
-    "class_weight": "balanced",
+    "class_weight": "partial",
     "random_state": 42,
 }
 
@@ -46,8 +61,16 @@ MODEL_PARAMS = {
 Model = LogisticRegression | Pipeline
 
 
-def create_model() -> Model:
-    classifier = LogisticRegression(**MODEL_PARAMS)
+def compute_fold_weights(y_train: pd.Series, strength: float) -> dict[int, float]:
+    classes = np.unique(y_train)
+    balanced = compute_class_weight("balanced", classes=classes, y=y_train.to_numpy())
+    weights = 1 + strength * (balanced - 1)
+    return dict(zip(classes.tolist(), weights.tolist()))
+
+
+def create_model(class_weight: dict[int, float] | str | None, alpha: float) -> Model:
+    params = {**MODEL_PARAMS, "class_weight": class_weight, "alpha": alpha}
+    classifier = LogisticRegression(**params)
     if not USE_EXTENDED_STANDARDIZATION:
         return classifier
 
@@ -73,9 +96,18 @@ def build_predictions(
 
 def train_fold(
     fold_number: int,
+    data: dict[str, pd.DataFrame | pd.Series] | None = None,
+    *,
+    alpha: float = MODEL_PARAMS["alpha"],
+    strength: float | None = None,
 ) -> tuple[Model, dict[str, pd.DataFrame], dict[str, object]]:
-    data = load_fold(fold_number)
-    model = create_model()
+    if data is None:
+        data = load_fold(fold_number)
+    mode = MODEL_PARAMS["class_weight"] if strength is None else "partial"
+    if strength is None:
+        strength = {"partial": CLASS_WEIGHT_LAMBDA, "balanced": 1.0}.get(mode)
+    weights = compute_fold_weights(data["y_train"], strength) if strength is not None else None
+    model = create_model(weights if mode == "partial" else mode, alpha)
 
     with warnings.catch_warnings(record=True) as captured:
         warnings.simplefilter("always", ConvergenceWarning)
@@ -117,6 +149,8 @@ def train_fold(
         "transformed_feature_names": transformed_names,
         "classes": classifier.classes_.tolist(),
         "model_params": classifier.get_params(),
+        "class_weight_lambda": strength,
+        "class_weights": weights,
         "train_samples": len(data["X_train"]),
         "val_samples": len(data["X_val"]),
         "n_iter": int(classifier.n_iter_[0]),
@@ -149,12 +183,110 @@ def save_results(
     )
 
 
+def evaluate_predictions(predictions: dict[str, pd.DataFrame]) -> dict[str, float]:
+    train = predictions["train"]
+    val = predictions["val"]
+    y_true, y_pred = val["y_true"], val["y_pred"]
+    labels = [0, 1, 2]
+    probabilities = val[[f"proba_{label}" for label in labels]].to_numpy()
+    train_f1 = f1_score(train["y_true"], train["y_pred"], average="macro")
+    val_f1 = f1_score(y_true, y_pred, average="macro")
+    recalls = recall_score(y_true, y_pred, labels=labels, average=None)
+    return {
+        "train_macro_f1": train_f1,
+        "val_macro_f1": val_f1,
+        "f1_gap": train_f1 - val_f1,
+        "accuracy": accuracy_score(y_true, y_pred),
+        "weighted_f1": f1_score(y_true, y_pred, average="weighted"),
+        "macro_precision": precision_score(y_true, y_pred, average="macro", zero_division=0),
+        "macro_recall": recalls.mean(),
+        "roc_auc_ovr_macro": roc_auc_score(
+            y_true, probabilities, labels=labels, multi_class="ovr", average="macro"
+        ),
+        "log_loss": log_loss(y_true, probabilities, labels=labels),
+        "poor_recall": recalls[0],
+        "standard_recall": recalls[1],
+        "good_recall": recalls[2],
+        "poor_to_good_rate": (y_pred[y_true == 0] == 2).mean(),
+    }
+
+
+def summarize_grid(results: pd.DataFrame) -> pd.DataFrame:
+    grouped = results.groupby(["alpha", "lambda"])
+    columns = results.columns.drop(["alpha", "lambda", "fold", "converged"])
+    metrics = grouped[columns.tolist()]
+    summary = metrics.mean().add_suffix("_mean").join(metrics.std(ddof=1).add_suffix("_std"))
+    summary["converged_folds"] = grouped["converged"].sum()
+    return summary.reset_index().sort_values(
+        ["val_macro_f1_mean", "val_macro_f1_std"], ascending=[False, True]
+    )
+
+
+def run_grid_search(run_dir: Path) -> None:
+    combinations = list(product(ALPHA_GRID, LAMBDA_GRID))
+    rows = []
+    for fold in FOLDS:
+        data = load_fold(fold)
+        for alpha, strength in combinations:
+            _, predictions, info = train_fold(fold, data, alpha=alpha, strength=strength)
+            rows.append({
+                "alpha": alpha,
+                "lambda": strength,
+                "fold": fold,
+                **evaluate_predictions(predictions),
+                "n_iter": info["n_iter"],
+                "converged": info["converged"],
+                "training_seconds": info["training_seconds"],
+            })
+        print(f"F{fold} tamamlandı ({len(rows)}/{len(FOLDS) * len(combinations)})")
+
+    results = pd.DataFrame(rows)
+    summary = summarize_grid(results)
+    results.to_csv(run_dir / "fold_results.csv", index=False)
+    summary.to_csv(run_dir / "grid_results.csv", index=False)
+
+    eligible = summary[summary["converged_folds"] == len(FOLDS)]
+    report = {
+        "timestamp": run_dir.name,
+        "sklearn_version": sklearn.__version__,
+        "alpha_grid": ALPHA_GRID,
+        "lambda_grid": LAMBDA_GRID,
+        "folds": list(FOLDS),
+        "fixed_params": {
+            key: value for key, value in MODEL_PARAMS.items() if key not in ("alpha", "class_weight")
+        },
+        "class_weight": "partial",
+        "use_extended_standardization": USE_EXTENDED_STANDARDIZATION,
+        "standardized_features": EXTENDED_FEATURES if USE_EXTENDED_STANDARDIZATION else [],
+        "selection_metric": "val_macro_f1_mean",
+        "tie_breaker": "min_val_macro_f1_std",
+        "best_params": None,
+        "performance": None,
+    }
+    if eligible.empty:
+        report["warning"] = "Tüm fold'larda yakınsayan kombinasyon yok. Seçim yapılmadı."
+        warnings.warn(report["warning"], RuntimeWarning)
+    else:
+        best = eligible.head(1).to_dict(orient="records")[0]
+        report["best_params"] = {key: best.pop(key) for key in ("alpha", "lambda")}
+        report["performance"] = best
+        print(f"En iyi kombinasyon: {report['best_params']}, Macro F1={best['val_macro_f1_mean']:.6f}")
+
+    (run_dir / "best_params.json").write_text(
+        json.dumps(report, indent=2, ensure_ascii=False, default=json_default), encoding="utf-8"
+    )
+
+
 def main() -> None:
     timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
-    run_dir = OUTPUT_DIR / EXPERIMENT_NAME / timestamp
+    run_dir = OUTPUT_DIR / ("grid_search" if USE_GRID_SEARCH else EXPERIMENT_NAME) / timestamp
     run_dir.mkdir(parents=True, exist_ok=False)
 
-    for fold_number in range(1, 6):
+    if USE_GRID_SEARCH:
+        run_grid_search(run_dir)
+        return
+
+    for fold_number in FOLDS:
         model, predictions, info = train_fold(fold_number)
         info.update(experiment_name=EXPERIMENT_NAME, timestamp=timestamp)
         save_results(run_dir / f"F{fold_number}", model, predictions, info)
