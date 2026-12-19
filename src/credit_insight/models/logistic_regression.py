@@ -27,9 +27,9 @@ from sklearn.utils.class_weight import compute_class_weight
 from credit_insight.data.cv_loader import load_fold
 
 
-EXPERIMENT_NAME = "partial_class_weight_0p5"
-CLASS_WEIGHT_LAMBDA = 0.5
-USE_GRID_SEARCH = True
+EXPERIMENT_NAME = "grid_search_best"
+CLASS_WEIGHT_LAMBDA = 0.60
+USE_GRID_SEARCH = False
 ALPHA_GRID = [0.01, 0.1, 1.0, 10.0, 100.0]
 LAMBDA_GRID = [0.25, 0.40, 0.50, 0.60, 0.75]
 FOLDS = range(1, 6)
@@ -49,7 +49,7 @@ EXTENDED_FEATURES = [
 OUTPUT_DIR = Path(__file__).resolve().parents[3] / "outputs" / "LogisticRegression"
 MODEL_PARAMS = {
     "solver": "lbfgs",
-    "alpha": 1.0,
+    "alpha": 100.0,
     "l1_ratio": 0.0,
     "max_iter": 5000,
     "tol": 1e-4,
