@@ -1,0 +1,76 @@
+{
+  "split_version": "v1",
+  "algorithm": "GroupShuffleSplit",
+  "random_state": 42,
+  "group_column": "Customer_ID",
+  "target_column": "Credit_Score",
+  "target_used": false,
+  "stages": [
+    {
+      "input": "full",
+      "reserved": "holdout",
+      "groups": "Customer_ID",
+      "n_splits": 1,
+      "test_size": 1875,
+      "random_state": 42
+    },
+    {
+      "input": "development",
+      "reserved": "val",
+      "groups": "Customer_ID",
+      "n_splits": 1,
+      "test_size": 1875,
+      "random_state": 42
+    }
+  ],
+  "splits": {
+    "train": {
+      "customers": 8750,
+      "rows": 70000,
+      "ratio": 0.7
+    },
+    "val": {
+      "customers": 1875,
+      "rows": 15000,
+      "ratio": 0.15
+    },
+    "holdout": {
+      "customers": 1875,
+      "rows": 15000,
+      "ratio": 0.15
+    }
+  },
+  "total_rows": 100000,
+  "total_customers": 12500,
+  "source_file_sha256": "d2ebcc056a64c48710b1aeb96777155835d372d7ad202529f64666011d214da0",
+  "versions": {
+    "python": "3.12.12",
+    "pandas": "3.1.2",
+    "numpy": "2.5.5",
+    "scikit-learn": "1.10.0"
+  },
+  "integrity_checks": {
+    "overlaps": {
+      "train / val": {
+        "customers": 0,
+        "rows": 0
+      },
+      "train / holdout": {
+        "customers": 0,
+        "rows": 0
+      },
+      "val / holdout": {
+        "customers": 0,
+        "rows": 0
+      }
+    },
+    "unassigned_rows": 0,
+    "multiply_assigned_rows": 0,
+    "eight_rows_per_customer": true,
+    "expected_sizes": true,
+    "complete_coverage": true,
+    "missing_customer_ids": 0,
+    "all_passed": true,
+    "source_unchanged": true
+  }
+}
