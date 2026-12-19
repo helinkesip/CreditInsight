@@ -159,10 +159,14 @@ class FeaturePreprocessor(TransformerMixin, BaseEstimator):
         return self.fit_imputed(imputer.transform(X)[0],fitted_imputer=imputer)
 
     def fit_imputed(self, X, fitted_imputer=None):
+        prepared,_ = feature_frame(X,self.metadata)
+        return self.fit_engineered(prepared,fitted_imputer=fitted_imputer)
+
+    def fit_engineered(self, prepared, fitted_imputer=None):
+        """Ortak mühendislik çıktısında bu sürümün encoder ve scaler'ını fit eder."""
         if self.version not in {"tree_based","scaled"}:
             raise ValueError("Bilinmeyen özellik sürümü.")
         self.imputer_ = fitted_imputer
-        prepared,_ = feature_frame(X,self.metadata)
         risk = set(self.metadata["pending"])
         excluded = {**dict.fromkeys(IDENTIFIERS,"Kimlik / denetim bilgisi"),
                     "Credit_Score":"Yalnız hedef", "Month":"Kronoloji ve denetim",
@@ -254,8 +258,12 @@ class FeaturePreprocessor(TransformerMixin, BaseEstimator):
 
     def transform_imputed(self, X):
         prepared,_ = feature_frame(X,self.metadata)
+        return self.transform_engineered(prepared)
+
+    def transform_engineered(self, prepared):
+        """Bu sürümün fit edilmiş dönüşümlerini ortak özellik tablosuna uygular."""
         matrix = pd.DataFrame(self.encoder_.transform(self._as_inputs(prepared)),
-                              columns=self.encoded_names_,index=X.index)
+                              columns=self.encoded_names_,index=prepared.index)
         return matrix.loc[:,self.feature_names_]
 
     def get_feature_names_out(self, input_features=None):

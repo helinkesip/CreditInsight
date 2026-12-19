@@ -1,0 +1,631 @@
+﻿Feature,Decision,Reason,Duplicate_Of,Fold,Version
+Source_Row,Çıkar,Kimlik / denetim bilgisi,,F1,tree_based
+ID,Çıkar,Kimlik / denetim bilgisi,,F1,tree_based
+Customer_ID,Çıkar,Kimlik / denetim bilgisi,,F1,tree_based
+Month,Çıkar,Kronoloji ve denetim,,F1,tree_based
+Age,Koru,Eğitimde değişken ve ayrı girdi; yüksek korelasyonla otomatik eleme uygulanmadı,,F1,tree_based
+Occupation,Koru,Eğitimde değişken ve ayrı girdi; yüksek korelasyonla otomatik eleme uygulanmadı,,F1,tree_based
+Annual_Income,Koru,Eğitimde değişken ve ayrı girdi; yüksek korelasyonla otomatik eleme uygulanmadı,,F1,tree_based
+Monthly_Inhand_Salary,Koru,Eğitimde değişken ve ayrı girdi; yüksek korelasyonla otomatik eleme uygulanmadı,,F1,tree_based
+Num_Bank_Accounts,Koru,Eğitimde değişken ve ayrı girdi; yüksek korelasyonla otomatik eleme uygulanmadı,,F1,tree_based
+Num_Credit_Card,Koru,Eğitimde değişken ve ayrı girdi; yüksek korelasyonla otomatik eleme uygulanmadı,,F1,tree_based
+Interest_Rate,Çıkar,Karar anında erişim doğrulanmadı,,F1,tree_based
+Num_of_Loan,Koru,Eğitimde değişken ve ayrı girdi; yüksek korelasyonla otomatik eleme uygulanmadı,,F1,tree_based
+Type_of_Loan,Çıkar,"Liste durumuna, benzersiz sayıya ve tür göstergelerine dönüştürüldü",,F1,tree_based
+Delay_from_due_date,Koru,Eğitimde değişken ve ayrı girdi; yüksek korelasyonla otomatik eleme uygulanmadı,,F1,tree_based
+Num_of_Delayed_Payment,Koru,Eğitimde değişken ve ayrı girdi; yüksek korelasyonla otomatik eleme uygulanmadı,,F1,tree_based
+Changed_Credit_Limit,Çıkar,Karar anında erişim doğrulanmadı,,F1,tree_based
+Num_Credit_Inquiries,Koru,Eğitimde değişken ve ayrı girdi; yüksek korelasyonla otomatik eleme uygulanmadı,,F1,tree_based
+Credit_Mix,Çıkar,Karar anında erişim doğrulanmadı,,F1,tree_based
+Outstanding_Debt,Koru,Eğitimde değişken ve ayrı girdi; yüksek korelasyonla otomatik eleme uygulanmadı,,F1,tree_based
+Credit_Utilization_Ratio,Koru,Eğitimde değişken ve ayrı girdi; yüksek korelasyonla otomatik eleme uygulanmadı,,F1,tree_based
+Credit_History_Age,Koru,Eğitimde değişken ve ayrı girdi; yüksek korelasyonla otomatik eleme uygulanmadı,,F1,tree_based
+Payment_of_Min_Amount,Çıkar,Karar anında erişim doğrulanmadı,,F1,tree_based
+Total_EMI_per_month,Koru,Eğitimde değişken ve ayrı girdi; yüksek korelasyonla otomatik eleme uygulanmadı,,F1,tree_based
+Amount_invested_monthly,Koru,Eğitimde değişken ve ayrı girdi; yüksek korelasyonla otomatik eleme uygulanmadı,,F1,tree_based
+Payment_Behaviour,Çıkar,Karar anında erişim doğrulanmadı,,F1,tree_based
+Monthly_Balance,Çıkar,Karar anında erişim doğrulanmadı,,F1,tree_based
+Age_was_missing,Koru,Eğitimde değişken ve ayrı girdi; yüksek korelasyonla otomatik eleme uygulanmadı,,F1,tree_based
+Amount_invested_monthly_was_missing,Koru,Eğitimde değişken ve ayrı girdi; yüksek korelasyonla otomatik eleme uygulanmadı,,F1,tree_based
+Annual_Income_was_missing,Koru,Eğitimde değişken ve ayrı girdi; yüksek korelasyonla otomatik eleme uygulanmadı,,F1,tree_based
+Changed_Credit_Limit_was_missing,Çıkar,Riskli kaynak alanın eksiklik göstergesi,,F1,tree_based
+Credit_History_Age_was_missing,Koru,Eğitimde değişken ve ayrı girdi; yüksek korelasyonla otomatik eleme uygulanmadı,,F1,tree_based
+Credit_Mix_was_missing,Çıkar,Riskli kaynak alanın eksiklik göstergesi,,F1,tree_based
+Interest_Rate_was_missing,Çıkar,Riskli kaynak alanın eksiklik göstergesi,,F1,tree_based
+Monthly_Balance_was_missing,Çıkar,Riskli kaynak alanın eksiklik göstergesi,,F1,tree_based
+Monthly_Inhand_Salary_was_missing,Koru,Eğitimde değişken ve ayrı girdi; yüksek korelasyonla otomatik eleme uygulanmadı,,F1,tree_based
+Num_Bank_Accounts_was_missing,Koru,Eğitimde değişken ve ayrı girdi; yüksek korelasyonla otomatik eleme uygulanmadı,,F1,tree_based
+Num_Credit_Card_was_missing,Koru,Eğitimde değişken ve ayrı girdi; yüksek korelasyonla otomatik eleme uygulanmadı,,F1,tree_based
+Num_Credit_Inquiries_was_missing,Koru,Eğitimde değişken ve ayrı girdi; yüksek korelasyonla otomatik eleme uygulanmadı,,F1,tree_based
+Num_of_Delayed_Payment_was_missing,Koru,Eğitimde değişken ve ayrı girdi; yüksek korelasyonla otomatik eleme uygulanmadı,,F1,tree_based
+Num_of_Loan_was_missing,Çıkar,Kodlama sonrası eğitimde birebir tekrar,Loan_List_Status_Unknown,F1,tree_based
+Occupation_was_missing,Koru,Eğitimde değişken ve ayrı girdi; yüksek korelasyonla otomatik eleme uygulanmadı,,F1,tree_based
+Payment_Behaviour_was_missing,Çıkar,Riskli kaynak alanın eksiklik göstergesi,,F1,tree_based
+Total_EMI_per_month_was_missing,Koru,Eğitimde değişken ve ayrı girdi; yüksek korelasyonla otomatik eleme uygulanmadı,,F1,tree_based
+Type_of_Loan_was_missing,Koru,Eğitimde değişken ve ayrı girdi; yüksek korelasyonla otomatik eleme uygulanmadı,,F1,tree_based
+Debt_to_Annual_Income,Koru,Eğitimde değişken ve ayrı girdi; yüksek korelasyonla otomatik eleme uygulanmadı,,F1,tree_based
+EMI_to_Salary,Koru,Eğitimde değişken ve ayrı girdi; yüksek korelasyonla otomatik eleme uygulanmadı,,F1,tree_based
+Investment_to_Salary,Koru,Eğitimde değişken ve ayrı girdi; yüksek korelasyonla otomatik eleme uygulanmadı,,F1,tree_based
+Balance_to_Salary,Çıkar,Riskli kaynak alandan türetiliyor,,F1,tree_based
+Total_Accounts,Koru,Eğitimde değişken ve ayrı girdi; yüksek korelasyonla otomatik eleme uygulanmadı,,F1,tree_based
+Loan_List_Status,Koru,Eğitimde değişken ve ayrı girdi; yüksek korelasyonla otomatik eleme uygulanmadı,,F1,tree_based
+Unique_Loan_Types,Koru,Eğitimde değişken ve ayrı girdi; yüksek korelasyonla otomatik eleme uygulanmadı,,F1,tree_based
+Loan_Type_Auto_Loan,Koru,Eğitimde değişken ve ayrı girdi; yüksek korelasyonla otomatik eleme uygulanmadı,,F1,tree_based
+Loan_Type_Credit_Builder_Loan,Koru,Eğitimde değişken ve ayrı girdi; yüksek korelasyonla otomatik eleme uygulanmadı,,F1,tree_based
+Loan_Type_Debt_Consolidation_Loan,Koru,Eğitimde değişken ve ayrı girdi; yüksek korelasyonla otomatik eleme uygulanmadı,,F1,tree_based
+Loan_Type_Home_Equity_Loan,Koru,Eğitimde değişken ve ayrı girdi; yüksek korelasyonla otomatik eleme uygulanmadı,,F1,tree_based
+Loan_Type_Mortgage_Loan,Koru,Eğitimde değişken ve ayrı girdi; yüksek korelasyonla otomatik eleme uygulanmadı,,F1,tree_based
+Loan_Type_Not_Specified,Koru,Eğitimde değişken ve ayrı girdi; yüksek korelasyonla otomatik eleme uygulanmadı,,F1,tree_based
+Loan_Type_Payday_Loan,Koru,Eğitimde değişken ve ayrı girdi; yüksek korelasyonla otomatik eleme uygulanmadı,,F1,tree_based
+Loan_Type_Personal_Loan,Koru,Eğitimde değişken ve ayrı girdi; yüksek korelasyonla otomatik eleme uygulanmadı,,F1,tree_based
+Loan_Type_Student_Loan,Koru,Eğitimde değişken ve ayrı girdi; yüksek korelasyonla otomatik eleme uygulanmadı,,F1,tree_based
+Name,Çıkar,Kimlik / denetim bilgisi,,F1,tree_based
+SSN,Çıkar,Kimlik / denetim bilgisi,,F1,tree_based
+Delayed_Payment_per_Loan,Çıkar,Eğitimde 8.056 sıfır payda ve 8.517 tanımsız değer vardı. Tanımsız değerlerin önceki sürümde eğitim medyanıyla doldurulması nedeniyle oran çıkarıldı.,,F1,tree_based
+Source_Row,Çıkar,Kimlik / denetim bilgisi,,F1,scaled
+ID,Çıkar,Kimlik / denetim bilgisi,,F1,scaled
+Customer_ID,Çıkar,Kimlik / denetim bilgisi,,F1,scaled
+Month,Çıkar,Kronoloji ve denetim,,F1,scaled
+Age,Koru,Eğitimde değişken ve ayrı girdi; yüksek korelasyonla otomatik eleme uygulanmadı,,F1,scaled
+Occupation,Koru,Eğitimde değişken ve ayrı girdi; yüksek korelasyonla otomatik eleme uygulanmadı,,F1,scaled
+Annual_Income,Koru,Eğitimde değişken ve ayrı girdi; yüksek korelasyonla otomatik eleme uygulanmadı,,F1,scaled
+Monthly_Inhand_Salary,Koru,Eğitimde değişken ve ayrı girdi; yüksek korelasyonla otomatik eleme uygulanmadı,,F1,scaled
+Num_Bank_Accounts,Koru,Eğitimde değişken ve ayrı girdi; yüksek korelasyonla otomatik eleme uygulanmadı,,F1,scaled
+Num_Credit_Card,Koru,Eğitimde değişken ve ayrı girdi; yüksek korelasyonla otomatik eleme uygulanmadı,,F1,scaled
+Interest_Rate,Çıkar,Karar anında erişim doğrulanmadı,,F1,scaled
+Num_of_Loan,Koru,Eğitimde değişken ve ayrı girdi; yüksek korelasyonla otomatik eleme uygulanmadı,,F1,scaled
+Type_of_Loan,Çıkar,"Liste durumuna, benzersiz sayıya ve tür göstergelerine dönüştürüldü",,F1,scaled
+Delay_from_due_date,Koru,Eğitimde değişken ve ayrı girdi; yüksek korelasyonla otomatik eleme uygulanmadı,,F1,scaled
+Num_of_Delayed_Payment,Koru,Eğitimde değişken ve ayrı girdi; yüksek korelasyonla otomatik eleme uygulanmadı,,F1,scaled
+Changed_Credit_Limit,Çıkar,Karar anında erişim doğrulanmadı,,F1,scaled
+Num_Credit_Inquiries,Koru,Eğitimde değişken ve ayrı girdi; yüksek korelasyonla otomatik eleme uygulanmadı,,F1,scaled
+Credit_Mix,Çıkar,Karar anında erişim doğrulanmadı,,F1,scaled
+Outstanding_Debt,Koru,Eğitimde değişken ve ayrı girdi; yüksek korelasyonla otomatik eleme uygulanmadı,,F1,scaled
+Credit_Utilization_Ratio,Koru,Eğitimde değişken ve ayrı girdi; yüksek korelasyonla otomatik eleme uygulanmadı,,F1,scaled
+Credit_History_Age,Koru,Eğitimde değişken ve ayrı girdi; yüksek korelasyonla otomatik eleme uygulanmadı,,F1,scaled
+Payment_of_Min_Amount,Çıkar,Karar anında erişim doğrulanmadı,,F1,scaled
+Total_EMI_per_month,Koru,Eğitimde değişken ve ayrı girdi; yüksek korelasyonla otomatik eleme uygulanmadı,,F1,scaled
+Amount_invested_monthly,Koru,Eğitimde değişken ve ayrı girdi; yüksek korelasyonla otomatik eleme uygulanmadı,,F1,scaled
+Payment_Behaviour,Çıkar,Karar anında erişim doğrulanmadı,,F1,scaled
+Monthly_Balance,Çıkar,Karar anında erişim doğrulanmadı,,F1,scaled
+Age_was_missing,Koru,Eğitimde değişken ve ayrı girdi; yüksek korelasyonla otomatik eleme uygulanmadı,,F1,scaled
+Amount_invested_monthly_was_missing,Koru,Eğitimde değişken ve ayrı girdi; yüksek korelasyonla otomatik eleme uygulanmadı,,F1,scaled
+Annual_Income_was_missing,Koru,Eğitimde değişken ve ayrı girdi; yüksek korelasyonla otomatik eleme uygulanmadı,,F1,scaled
+Changed_Credit_Limit_was_missing,Çıkar,Riskli kaynak alanın eksiklik göstergesi,,F1,scaled
+Credit_History_Age_was_missing,Koru,Eğitimde değişken ve ayrı girdi; yüksek korelasyonla otomatik eleme uygulanmadı,,F1,scaled
+Credit_Mix_was_missing,Çıkar,Riskli kaynak alanın eksiklik göstergesi,,F1,scaled
+Interest_Rate_was_missing,Çıkar,Riskli kaynak alanın eksiklik göstergesi,,F1,scaled
+Monthly_Balance_was_missing,Çıkar,Riskli kaynak alanın eksiklik göstergesi,,F1,scaled
+Monthly_Inhand_Salary_was_missing,Koru,Eğitimde değişken ve ayrı girdi; yüksek korelasyonla otomatik eleme uygulanmadı,,F1,scaled
+Num_Bank_Accounts_was_missing,Koru,Eğitimde değişken ve ayrı girdi; yüksek korelasyonla otomatik eleme uygulanmadı,,F1,scaled
+Num_Credit_Card_was_missing,Koru,Eğitimde değişken ve ayrı girdi; yüksek korelasyonla otomatik eleme uygulanmadı,,F1,scaled
+Num_Credit_Inquiries_was_missing,Koru,Eğitimde değişken ve ayrı girdi; yüksek korelasyonla otomatik eleme uygulanmadı,,F1,scaled
+Num_of_Delayed_Payment_was_missing,Koru,Eğitimde değişken ve ayrı girdi; yüksek korelasyonla otomatik eleme uygulanmadı,,F1,scaled
+Num_of_Loan_was_missing,Çıkar,Kodlama sonrası eğitimde birebir tekrar,Loan_List_Status_Unknown,F1,scaled
+Occupation_was_missing,Koru,Eğitimde değişken ve ayrı girdi; yüksek korelasyonla otomatik eleme uygulanmadı,,F1,scaled
+Payment_Behaviour_was_missing,Çıkar,Riskli kaynak alanın eksiklik göstergesi,,F1,scaled
+Total_EMI_per_month_was_missing,Koru,Eğitimde değişken ve ayrı girdi; yüksek korelasyonla otomatik eleme uygulanmadı,,F1,scaled
+Type_of_Loan_was_missing,Koru,Eğitimde değişken ve ayrı girdi; yüksek korelasyonla otomatik eleme uygulanmadı,,F1,scaled
+Debt_to_Annual_Income,Koru,Eğitimde değişken ve ayrı girdi; yüksek korelasyonla otomatik eleme uygulanmadı,,F1,scaled
+EMI_to_Salary,Koru,Eğitimde değişken ve ayrı girdi; yüksek korelasyonla otomatik eleme uygulanmadı,,F1,scaled
+Investment_to_Salary,Koru,Eğitimde değişken ve ayrı girdi; yüksek korelasyonla otomatik eleme uygulanmadı,,F1,scaled
+Balance_to_Salary,Çıkar,Riskli kaynak alandan türetiliyor,,F1,scaled
+Total_Accounts,Koru,Eğitimde değişken ve ayrı girdi; yüksek korelasyonla otomatik eleme uygulanmadı,,F1,scaled
+Loan_List_Status,Koru,Eğitimde değişken ve ayrı girdi; yüksek korelasyonla otomatik eleme uygulanmadı,,F1,scaled
+Unique_Loan_Types,Koru,Eğitimde değişken ve ayrı girdi; yüksek korelasyonla otomatik eleme uygulanmadı,,F1,scaled
+Loan_Type_Auto_Loan,Koru,Eğitimde değişken ve ayrı girdi; yüksek korelasyonla otomatik eleme uygulanmadı,,F1,scaled
+Loan_Type_Credit_Builder_Loan,Koru,Eğitimde değişken ve ayrı girdi; yüksek korelasyonla otomatik eleme uygulanmadı,,F1,scaled
+Loan_Type_Debt_Consolidation_Loan,Koru,Eğitimde değişken ve ayrı girdi; yüksek korelasyonla otomatik eleme uygulanmadı,,F1,scaled
+Loan_Type_Home_Equity_Loan,Koru,Eğitimde değişken ve ayrı girdi; yüksek korelasyonla otomatik eleme uygulanmadı,,F1,scaled
+Loan_Type_Mortgage_Loan,Koru,Eğitimde değişken ve ayrı girdi; yüksek korelasyonla otomatik eleme uygulanmadı,,F1,scaled
+Loan_Type_Not_Specified,Koru,Eğitimde değişken ve ayrı girdi; yüksek korelasyonla otomatik eleme uygulanmadı,,F1,scaled
+Loan_Type_Payday_Loan,Koru,Eğitimde değişken ve ayrı girdi; yüksek korelasyonla otomatik eleme uygulanmadı,,F1,scaled
+Loan_Type_Personal_Loan,Koru,Eğitimde değişken ve ayrı girdi; yüksek korelasyonla otomatik eleme uygulanmadı,,F1,scaled
+Loan_Type_Student_Loan,Koru,Eğitimde değişken ve ayrı girdi; yüksek korelasyonla otomatik eleme uygulanmadı,,F1,scaled
+Name,Çıkar,Kimlik / denetim bilgisi,,F1,scaled
+SSN,Çıkar,Kimlik / denetim bilgisi,,F1,scaled
+Delayed_Payment_per_Loan,Çıkar,Eğitimde 8.056 sıfır payda ve 8.517 tanımsız değer vardı. Tanımsız değerlerin önceki sürümde eğitim medyanıyla doldurulması nedeniyle oran çıkarıldı.,,F1,scaled
+Source_Row,Çıkar,Kimlik / denetim bilgisi,,F2,tree_based
+ID,Çıkar,Kimlik / denetim bilgisi,,F2,tree_based
+Customer_ID,Çıkar,Kimlik / denetim bilgisi,,F2,tree_based
+Month,Çıkar,Kronoloji ve denetim,,F2,tree_based
+Age,Koru,Eğitimde değişken ve ayrı girdi; yüksek korelasyonla otomatik eleme uygulanmadı,,F2,tree_based
+Occupation,Koru,Eğitimde değişken ve ayrı girdi; yüksek korelasyonla otomatik eleme uygulanmadı,,F2,tree_based
+Annual_Income,Koru,Eğitimde değişken ve ayrı girdi; yüksek korelasyonla otomatik eleme uygulanmadı,,F2,tree_based
+Monthly_Inhand_Salary,Koru,Eğitimde değişken ve ayrı girdi; yüksek korelasyonla otomatik eleme uygulanmadı,,F2,tree_based
+Num_Bank_Accounts,Koru,Eğitimde değişken ve ayrı girdi; yüksek korelasyonla otomatik eleme uygulanmadı,,F2,tree_based
+Num_Credit_Card,Koru,Eğitimde değişken ve ayrı girdi; yüksek korelasyonla otomatik eleme uygulanmadı,,F2,tree_based
+Interest_Rate,Çıkar,Karar anında erişim doğrulanmadı,,F2,tree_based
+Num_of_Loan,Koru,Eğitimde değişken ve ayrı girdi; yüksek korelasyonla otomatik eleme uygulanmadı,,F2,tree_based
+Type_of_Loan,Çıkar,"Liste durumuna, benzersiz sayıya ve tür göstergelerine dönüştürüldü",,F2,tree_based
+Delay_from_due_date,Koru,Eğitimde değişken ve ayrı girdi; yüksek korelasyonla otomatik eleme uygulanmadı,,F2,tree_based
+Num_of_Delayed_Payment,Koru,Eğitimde değişken ve ayrı girdi; yüksek korelasyonla otomatik eleme uygulanmadı,,F2,tree_based
+Changed_Credit_Limit,Çıkar,Karar anında erişim doğrulanmadı,,F2,tree_based
+Num_Credit_Inquiries,Koru,Eğitimde değişken ve ayrı girdi; yüksek korelasyonla otomatik eleme uygulanmadı,,F2,tree_based
+Credit_Mix,Çıkar,Karar anında erişim doğrulanmadı,,F2,tree_based
+Outstanding_Debt,Koru,Eğitimde değişken ve ayrı girdi; yüksek korelasyonla otomatik eleme uygulanmadı,,F2,tree_based
+Credit_Utilization_Ratio,Koru,Eğitimde değişken ve ayrı girdi; yüksek korelasyonla otomatik eleme uygulanmadı,,F2,tree_based
+Credit_History_Age,Koru,Eğitimde değişken ve ayrı girdi; yüksek korelasyonla otomatik eleme uygulanmadı,,F2,tree_based
+Payment_of_Min_Amount,Çıkar,Karar anında erişim doğrulanmadı,,F2,tree_based
+Total_EMI_per_month,Koru,Eğitimde değişken ve ayrı girdi; yüksek korelasyonla otomatik eleme uygulanmadı,,F2,tree_based
+Amount_invested_monthly,Koru,Eğitimde değişken ve ayrı girdi; yüksek korelasyonla otomatik eleme uygulanmadı,,F2,tree_based
+Payment_Behaviour,Çıkar,Karar anında erişim doğrulanmadı,,F2,tree_based
+Monthly_Balance,Çıkar,Karar anında erişim doğrulanmadı,,F2,tree_based
+Age_was_missing,Koru,Eğitimde değişken ve ayrı girdi; yüksek korelasyonla otomatik eleme uygulanmadı,,F2,tree_based
+Amount_invested_monthly_was_missing,Koru,Eğitimde değişken ve ayrı girdi; yüksek korelasyonla otomatik eleme uygulanmadı,,F2,tree_based
+Annual_Income_was_missing,Koru,Eğitimde değişken ve ayrı girdi; yüksek korelasyonla otomatik eleme uygulanmadı,,F2,tree_based
+Changed_Credit_Limit_was_missing,Çıkar,Riskli kaynak alanın eksiklik göstergesi,,F2,tree_based
+Credit_History_Age_was_missing,Koru,Eğitimde değişken ve ayrı girdi; yüksek korelasyonla otomatik eleme uygulanmadı,,F2,tree_based
+Credit_Mix_was_missing,Çıkar,Riskli kaynak alanın eksiklik göstergesi,,F2,tree_based
+Interest_Rate_was_missing,Çıkar,Riskli kaynak alanın eksiklik göstergesi,,F2,tree_based
+Monthly_Balance_was_missing,Çıkar,Riskli kaynak alanın eksiklik göstergesi,,F2,tree_based
+Monthly_Inhand_Salary_was_missing,Koru,Eğitimde değişken ve ayrı girdi; yüksek korelasyonla otomatik eleme uygulanmadı,,F2,tree_based
+Num_Bank_Accounts_was_missing,Koru,Eğitimde değişken ve ayrı girdi; yüksek korelasyonla otomatik eleme uygulanmadı,,F2,tree_based
+Num_Credit_Card_was_missing,Koru,Eğitimde değişken ve ayrı girdi; yüksek korelasyonla otomatik eleme uygulanmadı,,F2,tree_based
+Num_Credit_Inquiries_was_missing,Koru,Eğitimde değişken ve ayrı girdi; yüksek korelasyonla otomatik eleme uygulanmadı,,F2,tree_based
+Num_of_Delayed_Payment_was_missing,Koru,Eğitimde değişken ve ayrı girdi; yüksek korelasyonla otomatik eleme uygulanmadı,,F2,tree_based
+Num_of_Loan_was_missing,Çıkar,Kodlama sonrası eğitimde birebir tekrar,Loan_List_Status_Unknown,F2,tree_based
+Occupation_was_missing,Koru,Eğitimde değişken ve ayrı girdi; yüksek korelasyonla otomatik eleme uygulanmadı,,F2,tree_based
+Payment_Behaviour_was_missing,Çıkar,Riskli kaynak alanın eksiklik göstergesi,,F2,tree_based
+Total_EMI_per_month_was_missing,Koru,Eğitimde değişken ve ayrı girdi; yüksek korelasyonla otomatik eleme uygulanmadı,,F2,tree_based
+Type_of_Loan_was_missing,Koru,Eğitimde değişken ve ayrı girdi; yüksek korelasyonla otomatik eleme uygulanmadı,,F2,tree_based
+Debt_to_Annual_Income,Koru,Eğitimde değişken ve ayrı girdi; yüksek korelasyonla otomatik eleme uygulanmadı,,F2,tree_based
+EMI_to_Salary,Koru,Eğitimde değişken ve ayrı girdi; yüksek korelasyonla otomatik eleme uygulanmadı,,F2,tree_based
+Investment_to_Salary,Koru,Eğitimde değişken ve ayrı girdi; yüksek korelasyonla otomatik eleme uygulanmadı,,F2,tree_based
+Balance_to_Salary,Çıkar,Riskli kaynak alandan türetiliyor,,F2,tree_based
+Total_Accounts,Koru,Eğitimde değişken ve ayrı girdi; yüksek korelasyonla otomatik eleme uygulanmadı,,F2,tree_based
+Loan_List_Status,Koru,Eğitimde değişken ve ayrı girdi; yüksek korelasyonla otomatik eleme uygulanmadı,,F2,tree_based
+Unique_Loan_Types,Koru,Eğitimde değişken ve ayrı girdi; yüksek korelasyonla otomatik eleme uygulanmadı,,F2,tree_based
+Loan_Type_Auto_Loan,Koru,Eğitimde değişken ve ayrı girdi; yüksek korelasyonla otomatik eleme uygulanmadı,,F2,tree_based
+Loan_Type_Credit_Builder_Loan,Koru,Eğitimde değişken ve ayrı girdi; yüksek korelasyonla otomatik eleme uygulanmadı,,F2,tree_based
+Loan_Type_Debt_Consolidation_Loan,Koru,Eğitimde değişken ve ayrı girdi; yüksek korelasyonla otomatik eleme uygulanmadı,,F2,tree_based
+Loan_Type_Home_Equity_Loan,Koru,Eğitimde değişken ve ayrı girdi; yüksek korelasyonla otomatik eleme uygulanmadı,,F2,tree_based
+Loan_Type_Mortgage_Loan,Koru,Eğitimde değişken ve ayrı girdi; yüksek korelasyonla otomatik eleme uygulanmadı,,F2,tree_based
+Loan_Type_Not_Specified,Koru,Eğitimde değişken ve ayrı girdi; yüksek korelasyonla otomatik eleme uygulanmadı,,F2,tree_based
+Loan_Type_Payday_Loan,Koru,Eğitimde değişken ve ayrı girdi; yüksek korelasyonla otomatik eleme uygulanmadı,,F2,tree_based
+Loan_Type_Personal_Loan,Koru,Eğitimde değişken ve ayrı girdi; yüksek korelasyonla otomatik eleme uygulanmadı,,F2,tree_based
+Loan_Type_Student_Loan,Koru,Eğitimde değişken ve ayrı girdi; yüksek korelasyonla otomatik eleme uygulanmadı,,F2,tree_based
+Name,Çıkar,Kimlik / denetim bilgisi,,F2,tree_based
+SSN,Çıkar,Kimlik / denetim bilgisi,,F2,tree_based
+Delayed_Payment_per_Loan,Çıkar,Eğitimde 8.056 sıfır payda ve 8.517 tanımsız değer vardı. Tanımsız değerlerin önceki sürümde eğitim medyanıyla doldurulması nedeniyle oran çıkarıldı.,,F2,tree_based
+Source_Row,Çıkar,Kimlik / denetim bilgisi,,F2,scaled
+ID,Çıkar,Kimlik / denetim bilgisi,,F2,scaled
+Customer_ID,Çıkar,Kimlik / denetim bilgisi,,F2,scaled
+Month,Çıkar,Kronoloji ve denetim,,F2,scaled
+Age,Koru,Eğitimde değişken ve ayrı girdi; yüksek korelasyonla otomatik eleme uygulanmadı,,F2,scaled
+Occupation,Koru,Eğitimde değişken ve ayrı girdi; yüksek korelasyonla otomatik eleme uygulanmadı,,F2,scaled
+Annual_Income,Koru,Eğitimde değişken ve ayrı girdi; yüksek korelasyonla otomatik eleme uygulanmadı,,F2,scaled
+Monthly_Inhand_Salary,Koru,Eğitimde değişken ve ayrı girdi; yüksek korelasyonla otomatik eleme uygulanmadı,,F2,scaled
+Num_Bank_Accounts,Koru,Eğitimde değişken ve ayrı girdi; yüksek korelasyonla otomatik eleme uygulanmadı,,F2,scaled
+Num_Credit_Card,Koru,Eğitimde değişken ve ayrı girdi; yüksek korelasyonla otomatik eleme uygulanmadı,,F2,scaled
+Interest_Rate,Çıkar,Karar anında erişim doğrulanmadı,,F2,scaled
+Num_of_Loan,Koru,Eğitimde değişken ve ayrı girdi; yüksek korelasyonla otomatik eleme uygulanmadı,,F2,scaled
+Type_of_Loan,Çıkar,"Liste durumuna, benzersiz sayıya ve tür göstergelerine dönüştürüldü",,F2,scaled
+Delay_from_due_date,Koru,Eğitimde değişken ve ayrı girdi; yüksek korelasyonla otomatik eleme uygulanmadı,,F2,scaled
+Num_of_Delayed_Payment,Koru,Eğitimde değişken ve ayrı girdi; yüksek korelasyonla otomatik eleme uygulanmadı,,F2,scaled
+Changed_Credit_Limit,Çıkar,Karar anında erişim doğrulanmadı,,F2,scaled
+Num_Credit_Inquiries,Koru,Eğitimde değişken ve ayrı girdi; yüksek korelasyonla otomatik eleme uygulanmadı,,F2,scaled
+Credit_Mix,Çıkar,Karar anında erişim doğrulanmadı,,F2,scaled
+Outstanding_Debt,Koru,Eğitimde değişken ve ayrı girdi; yüksek korelasyonla otomatik eleme uygulanmadı,,F2,scaled
+Credit_Utilization_Ratio,Koru,Eğitimde değişken ve ayrı girdi; yüksek korelasyonla otomatik eleme uygulanmadı,,F2,scaled
+Credit_History_Age,Koru,Eğitimde değişken ve ayrı girdi; yüksek korelasyonla otomatik eleme uygulanmadı,,F2,scaled
+Payment_of_Min_Amount,Çıkar,Karar anında erişim doğrulanmadı,,F2,scaled
+Total_EMI_per_month,Koru,Eğitimde değişken ve ayrı girdi; yüksek korelasyonla otomatik eleme uygulanmadı,,F2,scaled
+Amount_invested_monthly,Koru,Eğitimde değişken ve ayrı girdi; yüksek korelasyonla otomatik eleme uygulanmadı,,F2,scaled
+Payment_Behaviour,Çıkar,Karar anında erişim doğrulanmadı,,F2,scaled
+Monthly_Balance,Çıkar,Karar anında erişim doğrulanmadı,,F2,scaled
+Age_was_missing,Koru,Eğitimde değişken ve ayrı girdi; yüksek korelasyonla otomatik eleme uygulanmadı,,F2,scaled
+Amount_invested_monthly_was_missing,Koru,Eğitimde değişken ve ayrı girdi; yüksek korelasyonla otomatik eleme uygulanmadı,,F2,scaled
+Annual_Income_was_missing,Koru,Eğitimde değişken ve ayrı girdi; yüksek korelasyonla otomatik eleme uygulanmadı,,F2,scaled
+Changed_Credit_Limit_was_missing,Çıkar,Riskli kaynak alanın eksiklik göstergesi,,F2,scaled
+Credit_History_Age_was_missing,Koru,Eğitimde değişken ve ayrı girdi; yüksek korelasyonla otomatik eleme uygulanmadı,,F2,scaled
+Credit_Mix_was_missing,Çıkar,Riskli kaynak alanın eksiklik göstergesi,,F2,scaled
+Interest_Rate_was_missing,Çıkar,Riskli kaynak alanın eksiklik göstergesi,,F2,scaled
+Monthly_Balance_was_missing,Çıkar,Riskli kaynak alanın eksiklik göstergesi,,F2,scaled
+Monthly_Inhand_Salary_was_missing,Koru,Eğitimde değişken ve ayrı girdi; yüksek korelasyonla otomatik eleme uygulanmadı,,F2,scaled
+Num_Bank_Accounts_was_missing,Koru,Eğitimde değişken ve ayrı girdi; yüksek korelasyonla otomatik eleme uygulanmadı,,F2,scaled
+Num_Credit_Card_was_missing,Koru,Eğitimde değişken ve ayrı girdi; yüksek korelasyonla otomatik eleme uygulanmadı,,F2,scaled
+Num_Credit_Inquiries_was_missing,Koru,Eğitimde değişken ve ayrı girdi; yüksek korelasyonla otomatik eleme uygulanmadı,,F2,scaled
+Num_of_Delayed_Payment_was_missing,Koru,Eğitimde değişken ve ayrı girdi; yüksek korelasyonla otomatik eleme uygulanmadı,,F2,scaled
+Num_of_Loan_was_missing,Çıkar,Kodlama sonrası eğitimde birebir tekrar,Loan_List_Status_Unknown,F2,scaled
+Occupation_was_missing,Koru,Eğitimde değişken ve ayrı girdi; yüksek korelasyonla otomatik eleme uygulanmadı,,F2,scaled
+Payment_Behaviour_was_missing,Çıkar,Riskli kaynak alanın eksiklik göstergesi,,F2,scaled
+Total_EMI_per_month_was_missing,Koru,Eğitimde değişken ve ayrı girdi; yüksek korelasyonla otomatik eleme uygulanmadı,,F2,scaled
+Type_of_Loan_was_missing,Koru,Eğitimde değişken ve ayrı girdi; yüksek korelasyonla otomatik eleme uygulanmadı,,F2,scaled
+Debt_to_Annual_Income,Koru,Eğitimde değişken ve ayrı girdi; yüksek korelasyonla otomatik eleme uygulanmadı,,F2,scaled
+EMI_to_Salary,Koru,Eğitimde değişken ve ayrı girdi; yüksek korelasyonla otomatik eleme uygulanmadı,,F2,scaled
+Investment_to_Salary,Koru,Eğitimde değişken ve ayrı girdi; yüksek korelasyonla otomatik eleme uygulanmadı,,F2,scaled
+Balance_to_Salary,Çıkar,Riskli kaynak alandan türetiliyor,,F2,scaled
+Total_Accounts,Koru,Eğitimde değişken ve ayrı girdi; yüksek korelasyonla otomatik eleme uygulanmadı,,F2,scaled
+Loan_List_Status,Koru,Eğitimde değişken ve ayrı girdi; yüksek korelasyonla otomatik eleme uygulanmadı,,F2,scaled
+Unique_Loan_Types,Koru,Eğitimde değişken ve ayrı girdi; yüksek korelasyonla otomatik eleme uygulanmadı,,F2,scaled
+Loan_Type_Auto_Loan,Koru,Eğitimde değişken ve ayrı girdi; yüksek korelasyonla otomatik eleme uygulanmadı,,F2,scaled
+Loan_Type_Credit_Builder_Loan,Koru,Eğitimde değişken ve ayrı girdi; yüksek korelasyonla otomatik eleme uygulanmadı,,F2,scaled
+Loan_Type_Debt_Consolidation_Loan,Koru,Eğitimde değişken ve ayrı girdi; yüksek korelasyonla otomatik eleme uygulanmadı,,F2,scaled
+Loan_Type_Home_Equity_Loan,Koru,Eğitimde değişken ve ayrı girdi; yüksek korelasyonla otomatik eleme uygulanmadı,,F2,scaled
+Loan_Type_Mortgage_Loan,Koru,Eğitimde değişken ve ayrı girdi; yüksek korelasyonla otomatik eleme uygulanmadı,,F2,scaled
+Loan_Type_Not_Specified,Koru,Eğitimde değişken ve ayrı girdi; yüksek korelasyonla otomatik eleme uygulanmadı,,F2,scaled
+Loan_Type_Payday_Loan,Koru,Eğitimde değişken ve ayrı girdi; yüksek korelasyonla otomatik eleme uygulanmadı,,F2,scaled
+Loan_Type_Personal_Loan,Koru,Eğitimde değişken ve ayrı girdi; yüksek korelasyonla otomatik eleme uygulanmadı,,F2,scaled
+Loan_Type_Student_Loan,Koru,Eğitimde değişken ve ayrı girdi; yüksek korelasyonla otomatik eleme uygulanmadı,,F2,scaled
+Name,Çıkar,Kimlik / denetim bilgisi,,F2,scaled
+SSN,Çıkar,Kimlik / denetim bilgisi,,F2,scaled
+Delayed_Payment_per_Loan,Çıkar,Eğitimde 8.056 sıfır payda ve 8.517 tanımsız değer vardı. Tanımsız değerlerin önceki sürümde eğitim medyanıyla doldurulması nedeniyle oran çıkarıldı.,,F2,scaled
+Source_Row,Çıkar,Kimlik / denetim bilgisi,,F3,tree_based
+ID,Çıkar,Kimlik / denetim bilgisi,,F3,tree_based
+Customer_ID,Çıkar,Kimlik / denetim bilgisi,,F3,tree_based
+Month,Çıkar,Kronoloji ve denetim,,F3,tree_based
+Age,Koru,Eğitimde değişken ve ayrı girdi; yüksek korelasyonla otomatik eleme uygulanmadı,,F3,tree_based
+Occupation,Koru,Eğitimde değişken ve ayrı girdi; yüksek korelasyonla otomatik eleme uygulanmadı,,F3,tree_based
+Annual_Income,Koru,Eğitimde değişken ve ayrı girdi; yüksek korelasyonla otomatik eleme uygulanmadı,,F3,tree_based
+Monthly_Inhand_Salary,Koru,Eğitimde değişken ve ayrı girdi; yüksek korelasyonla otomatik eleme uygulanmadı,,F3,tree_based
+Num_Bank_Accounts,Koru,Eğitimde değişken ve ayrı girdi; yüksek korelasyonla otomatik eleme uygulanmadı,,F3,tree_based
+Num_Credit_Card,Koru,Eğitimde değişken ve ayrı girdi; yüksek korelasyonla otomatik eleme uygulanmadı,,F3,tree_based
+Interest_Rate,Çıkar,Karar anında erişim doğrulanmadı,,F3,tree_based
+Num_of_Loan,Koru,Eğitimde değişken ve ayrı girdi; yüksek korelasyonla otomatik eleme uygulanmadı,,F3,tree_based
+Type_of_Loan,Çıkar,"Liste durumuna, benzersiz sayıya ve tür göstergelerine dönüştürüldü",,F3,tree_based
+Delay_from_due_date,Koru,Eğitimde değişken ve ayrı girdi; yüksek korelasyonla otomatik eleme uygulanmadı,,F3,tree_based
+Num_of_Delayed_Payment,Koru,Eğitimde değişken ve ayrı girdi; yüksek korelasyonla otomatik eleme uygulanmadı,,F3,tree_based
+Changed_Credit_Limit,Çıkar,Karar anında erişim doğrulanmadı,,F3,tree_based
+Num_Credit_Inquiries,Koru,Eğitimde değişken ve ayrı girdi; yüksek korelasyonla otomatik eleme uygulanmadı,,F3,tree_based
+Credit_Mix,Çıkar,Karar anında erişim doğrulanmadı,,F3,tree_based
+Outstanding_Debt,Koru,Eğitimde değişken ve ayrı girdi; yüksek korelasyonla otomatik eleme uygulanmadı,,F3,tree_based
+Credit_Utilization_Ratio,Koru,Eğitimde değişken ve ayrı girdi; yüksek korelasyonla otomatik eleme uygulanmadı,,F3,tree_based
+Credit_History_Age,Koru,Eğitimde değişken ve ayrı girdi; yüksek korelasyonla otomatik eleme uygulanmadı,,F3,tree_based
+Payment_of_Min_Amount,Çıkar,Karar anında erişim doğrulanmadı,,F3,tree_based
+Total_EMI_per_month,Koru,Eğitimde değişken ve ayrı girdi; yüksek korelasyonla otomatik eleme uygulanmadı,,F3,tree_based
+Amount_invested_monthly,Koru,Eğitimde değişken ve ayrı girdi; yüksek korelasyonla otomatik eleme uygulanmadı,,F3,tree_based
+Payment_Behaviour,Çıkar,Karar anında erişim doğrulanmadı,,F3,tree_based
+Monthly_Balance,Çıkar,Karar anında erişim doğrulanmadı,,F3,tree_based
+Age_was_missing,Koru,Eğitimde değişken ve ayrı girdi; yüksek korelasyonla otomatik eleme uygulanmadı,,F3,tree_based
+Amount_invested_monthly_was_missing,Koru,Eğitimde değişken ve ayrı girdi; yüksek korelasyonla otomatik eleme uygulanmadı,,F3,tree_based
+Annual_Income_was_missing,Koru,Eğitimde değişken ve ayrı girdi; yüksek korelasyonla otomatik eleme uygulanmadı,,F3,tree_based
+Changed_Credit_Limit_was_missing,Çıkar,Riskli kaynak alanın eksiklik göstergesi,,F3,tree_based
+Credit_History_Age_was_missing,Koru,Eğitimde değişken ve ayrı girdi; yüksek korelasyonla otomatik eleme uygulanmadı,,F3,tree_based
+Credit_Mix_was_missing,Çıkar,Riskli kaynak alanın eksiklik göstergesi,,F3,tree_based
+Interest_Rate_was_missing,Çıkar,Riskli kaynak alanın eksiklik göstergesi,,F3,tree_based
+Monthly_Balance_was_missing,Çıkar,Riskli kaynak alanın eksiklik göstergesi,,F3,tree_based
+Monthly_Inhand_Salary_was_missing,Koru,Eğitimde değişken ve ayrı girdi; yüksek korelasyonla otomatik eleme uygulanmadı,,F3,tree_based
+Num_Bank_Accounts_was_missing,Koru,Eğitimde değişken ve ayrı girdi; yüksek korelasyonla otomatik eleme uygulanmadı,,F3,tree_based
+Num_Credit_Card_was_missing,Koru,Eğitimde değişken ve ayrı girdi; yüksek korelasyonla otomatik eleme uygulanmadı,,F3,tree_based
+Num_Credit_Inquiries_was_missing,Koru,Eğitimde değişken ve ayrı girdi; yüksek korelasyonla otomatik eleme uygulanmadı,,F3,tree_based
+Num_of_Delayed_Payment_was_missing,Koru,Eğitimde değişken ve ayrı girdi; yüksek korelasyonla otomatik eleme uygulanmadı,,F3,tree_based
+Num_of_Loan_was_missing,Çıkar,Kodlama sonrası eğitimde birebir tekrar,Loan_List_Status_Unknown,F3,tree_based
+Occupation_was_missing,Koru,Eğitimde değişken ve ayrı girdi; yüksek korelasyonla otomatik eleme uygulanmadı,,F3,tree_based
+Payment_Behaviour_was_missing,Çıkar,Riskli kaynak alanın eksiklik göstergesi,,F3,tree_based
+Total_EMI_per_month_was_missing,Koru,Eğitimde değişken ve ayrı girdi; yüksek korelasyonla otomatik eleme uygulanmadı,,F3,tree_based
+Type_of_Loan_was_missing,Koru,Eğitimde değişken ve ayrı girdi; yüksek korelasyonla otomatik eleme uygulanmadı,,F3,tree_based
+Debt_to_Annual_Income,Koru,Eğitimde değişken ve ayrı girdi; yüksek korelasyonla otomatik eleme uygulanmadı,,F3,tree_based
+EMI_to_Salary,Koru,Eğitimde değişken ve ayrı girdi; yüksek korelasyonla otomatik eleme uygulanmadı,,F3,tree_based
+Investment_to_Salary,Koru,Eğitimde değişken ve ayrı girdi; yüksek korelasyonla otomatik eleme uygulanmadı,,F3,tree_based
+Balance_to_Salary,Çıkar,Riskli kaynak alandan türetiliyor,,F3,tree_based
+Total_Accounts,Koru,Eğitimde değişken ve ayrı girdi; yüksek korelasyonla otomatik eleme uygulanmadı,,F3,tree_based
+Loan_List_Status,Koru,Eğitimde değişken ve ayrı girdi; yüksek korelasyonla otomatik eleme uygulanmadı,,F3,tree_based
+Unique_Loan_Types,Koru,Eğitimde değişken ve ayrı girdi; yüksek korelasyonla otomatik eleme uygulanmadı,,F3,tree_based
+Loan_Type_Auto_Loan,Koru,Eğitimde değişken ve ayrı girdi; yüksek korelasyonla otomatik eleme uygulanmadı,,F3,tree_based
+Loan_Type_Credit_Builder_Loan,Koru,Eğitimde değişken ve ayrı girdi; yüksek korelasyonla otomatik eleme uygulanmadı,,F3,tree_based
+Loan_Type_Debt_Consolidation_Loan,Koru,Eğitimde değişken ve ayrı girdi; yüksek korelasyonla otomatik eleme uygulanmadı,,F3,tree_based
+Loan_Type_Home_Equity_Loan,Koru,Eğitimde değişken ve ayrı girdi; yüksek korelasyonla otomatik eleme uygulanmadı,,F3,tree_based
+Loan_Type_Mortgage_Loan,Koru,Eğitimde değişken ve ayrı girdi; yüksek korelasyonla otomatik eleme uygulanmadı,,F3,tree_based
+Loan_Type_Not_Specified,Koru,Eğitimde değişken ve ayrı girdi; yüksek korelasyonla otomatik eleme uygulanmadı,,F3,tree_based
+Loan_Type_Payday_Loan,Koru,Eğitimde değişken ve ayrı girdi; yüksek korelasyonla otomatik eleme uygulanmadı,,F3,tree_based
+Loan_Type_Personal_Loan,Koru,Eğitimde değişken ve ayrı girdi; yüksek korelasyonla otomatik eleme uygulanmadı,,F3,tree_based
+Loan_Type_Student_Loan,Koru,Eğitimde değişken ve ayrı girdi; yüksek korelasyonla otomatik eleme uygulanmadı,,F3,tree_based
+Name,Çıkar,Kimlik / denetim bilgisi,,F3,tree_based
+SSN,Çıkar,Kimlik / denetim bilgisi,,F3,tree_based
+Delayed_Payment_per_Loan,Çıkar,Eğitimde 8.056 sıfır payda ve 8.517 tanımsız değer vardı. Tanımsız değerlerin önceki sürümde eğitim medyanıyla doldurulması nedeniyle oran çıkarıldı.,,F3,tree_based
+Source_Row,Çıkar,Kimlik / denetim bilgisi,,F3,scaled
+ID,Çıkar,Kimlik / denetim bilgisi,,F3,scaled
+Customer_ID,Çıkar,Kimlik / denetim bilgisi,,F3,scaled
+Month,Çıkar,Kronoloji ve denetim,,F3,scaled
+Age,Koru,Eğitimde değişken ve ayrı girdi; yüksek korelasyonla otomatik eleme uygulanmadı,,F3,scaled
+Occupation,Koru,Eğitimde değişken ve ayrı girdi; yüksek korelasyonla otomatik eleme uygulanmadı,,F3,scaled
+Annual_Income,Koru,Eğitimde değişken ve ayrı girdi; yüksek korelasyonla otomatik eleme uygulanmadı,,F3,scaled
+Monthly_Inhand_Salary,Koru,Eğitimde değişken ve ayrı girdi; yüksek korelasyonla otomatik eleme uygulanmadı,,F3,scaled
+Num_Bank_Accounts,Koru,Eğitimde değişken ve ayrı girdi; yüksek korelasyonla otomatik eleme uygulanmadı,,F3,scaled
+Num_Credit_Card,Koru,Eğitimde değişken ve ayrı girdi; yüksek korelasyonla otomatik eleme uygulanmadı,,F3,scaled
+Interest_Rate,Çıkar,Karar anında erişim doğrulanmadı,,F3,scaled
+Num_of_Loan,Koru,Eğitimde değişken ve ayrı girdi; yüksek korelasyonla otomatik eleme uygulanmadı,,F3,scaled
+Type_of_Loan,Çıkar,"Liste durumuna, benzersiz sayıya ve tür göstergelerine dönüştürüldü",,F3,scaled
+Delay_from_due_date,Koru,Eğitimde değişken ve ayrı girdi; yüksek korelasyonla otomatik eleme uygulanmadı,,F3,scaled
+Num_of_Delayed_Payment,Koru,Eğitimde değişken ve ayrı girdi; yüksek korelasyonla otomatik eleme uygulanmadı,,F3,scaled
+Changed_Credit_Limit,Çıkar,Karar anında erişim doğrulanmadı,,F3,scaled
+Num_Credit_Inquiries,Koru,Eğitimde değişken ve ayrı girdi; yüksek korelasyonla otomatik eleme uygulanmadı,,F3,scaled
+Credit_Mix,Çıkar,Karar anında erişim doğrulanmadı,,F3,scaled
+Outstanding_Debt,Koru,Eğitimde değişken ve ayrı girdi; yüksek korelasyonla otomatik eleme uygulanmadı,,F3,scaled
+Credit_Utilization_Ratio,Koru,Eğitimde değişken ve ayrı girdi; yüksek korelasyonla otomatik eleme uygulanmadı,,F3,scaled
+Credit_History_Age,Koru,Eğitimde değişken ve ayrı girdi; yüksek korelasyonla otomatik eleme uygulanmadı,,F3,scaled
+Payment_of_Min_Amount,Çıkar,Karar anında erişim doğrulanmadı,,F3,scaled
+Total_EMI_per_month,Koru,Eğitimde değişken ve ayrı girdi; yüksek korelasyonla otomatik eleme uygulanmadı,,F3,scaled
+Amount_invested_monthly,Koru,Eğitimde değişken ve ayrı girdi; yüksek korelasyonla otomatik eleme uygulanmadı,,F3,scaled
+Payment_Behaviour,Çıkar,Karar anında erişim doğrulanmadı,,F3,scaled
+Monthly_Balance,Çıkar,Karar anında erişim doğrulanmadı,,F3,scaled
+Age_was_missing,Koru,Eğitimde değişken ve ayrı girdi; yüksek korelasyonla otomatik eleme uygulanmadı,,F3,scaled
+Amount_invested_monthly_was_missing,Koru,Eğitimde değişken ve ayrı girdi; yüksek korelasyonla otomatik eleme uygulanmadı,,F3,scaled
+Annual_Income_was_missing,Koru,Eğitimde değişken ve ayrı girdi; yüksek korelasyonla otomatik eleme uygulanmadı,,F3,scaled
+Changed_Credit_Limit_was_missing,Çıkar,Riskli kaynak alanın eksiklik göstergesi,,F3,scaled
+Credit_History_Age_was_missing,Koru,Eğitimde değişken ve ayrı girdi; yüksek korelasyonla otomatik eleme uygulanmadı,,F3,scaled
+Credit_Mix_was_missing,Çıkar,Riskli kaynak alanın eksiklik göstergesi,,F3,scaled
+Interest_Rate_was_missing,Çıkar,Riskli kaynak alanın eksiklik göstergesi,,F3,scaled
+Monthly_Balance_was_missing,Çıkar,Riskli kaynak alanın eksiklik göstergesi,,F3,scaled
+Monthly_Inhand_Salary_was_missing,Koru,Eğitimde değişken ve ayrı girdi; yüksek korelasyonla otomatik eleme uygulanmadı,,F3,scaled
+Num_Bank_Accounts_was_missing,Koru,Eğitimde değişken ve ayrı girdi; yüksek korelasyonla otomatik eleme uygulanmadı,,F3,scaled
+Num_Credit_Card_was_missing,Koru,Eğitimde değişken ve ayrı girdi; yüksek korelasyonla otomatik eleme uygulanmadı,,F3,scaled
+Num_Credit_Inquiries_was_missing,Koru,Eğitimde değişken ve ayrı girdi; yüksek korelasyonla otomatik eleme uygulanmadı,,F3,scaled
+Num_of_Delayed_Payment_was_missing,Koru,Eğitimde değişken ve ayrı girdi; yüksek korelasyonla otomatik eleme uygulanmadı,,F3,scaled
+Num_of_Loan_was_missing,Çıkar,Kodlama sonrası eğitimde birebir tekrar,Loan_List_Status_Unknown,F3,scaled
+Occupation_was_missing,Koru,Eğitimde değişken ve ayrı girdi; yüksek korelasyonla otomatik eleme uygulanmadı,,F3,scaled
+Payment_Behaviour_was_missing,Çıkar,Riskli kaynak alanın eksiklik göstergesi,,F3,scaled
+Total_EMI_per_month_was_missing,Koru,Eğitimde değişken ve ayrı girdi; yüksek korelasyonla otomatik eleme uygulanmadı,,F3,scaled
+Type_of_Loan_was_missing,Koru,Eğitimde değişken ve ayrı girdi; yüksek korelasyonla otomatik eleme uygulanmadı,,F3,scaled
+Debt_to_Annual_Income,Koru,Eğitimde değişken ve ayrı girdi; yüksek korelasyonla otomatik eleme uygulanmadı,,F3,scaled
+EMI_to_Salary,Koru,Eğitimde değişken ve ayrı girdi; yüksek korelasyonla otomatik eleme uygulanmadı,,F3,scaled
+Investment_to_Salary,Koru,Eğitimde değişken ve ayrı girdi; yüksek korelasyonla otomatik eleme uygulanmadı,,F3,scaled
+Balance_to_Salary,Çıkar,Riskli kaynak alandan türetiliyor,,F3,scaled
+Total_Accounts,Koru,Eğitimde değişken ve ayrı girdi; yüksek korelasyonla otomatik eleme uygulanmadı,,F3,scaled
+Loan_List_Status,Koru,Eğitimde değişken ve ayrı girdi; yüksek korelasyonla otomatik eleme uygulanmadı,,F3,scaled
+Unique_Loan_Types,Koru,Eğitimde değişken ve ayrı girdi; yüksek korelasyonla otomatik eleme uygulanmadı,,F3,scaled
+Loan_Type_Auto_Loan,Koru,Eğitimde değişken ve ayrı girdi; yüksek korelasyonla otomatik eleme uygulanmadı,,F3,scaled
+Loan_Type_Credit_Builder_Loan,Koru,Eğitimde değişken ve ayrı girdi; yüksek korelasyonla otomatik eleme uygulanmadı,,F3,scaled
+Loan_Type_Debt_Consolidation_Loan,Koru,Eğitimde değişken ve ayrı girdi; yüksek korelasyonla otomatik eleme uygulanmadı,,F3,scaled
+Loan_Type_Home_Equity_Loan,Koru,Eğitimde değişken ve ayrı girdi; yüksek korelasyonla otomatik eleme uygulanmadı,,F3,scaled
+Loan_Type_Mortgage_Loan,Koru,Eğitimde değişken ve ayrı girdi; yüksek korelasyonla otomatik eleme uygulanmadı,,F3,scaled
+Loan_Type_Not_Specified,Koru,Eğitimde değişken ve ayrı girdi; yüksek korelasyonla otomatik eleme uygulanmadı,,F3,scaled
+Loan_Type_Payday_Loan,Koru,Eğitimde değişken ve ayrı girdi; yüksek korelasyonla otomatik eleme uygulanmadı,,F3,scaled
+Loan_Type_Personal_Loan,Koru,Eğitimde değişken ve ayrı girdi; yüksek korelasyonla otomatik eleme uygulanmadı,,F3,scaled
+Loan_Type_Student_Loan,Koru,Eğitimde değişken ve ayrı girdi; yüksek korelasyonla otomatik eleme uygulanmadı,,F3,scaled
+Name,Çıkar,Kimlik / denetim bilgisi,,F3,scaled
+SSN,Çıkar,Kimlik / denetim bilgisi,,F3,scaled
+Delayed_Payment_per_Loan,Çıkar,Eğitimde 8.056 sıfır payda ve 8.517 tanımsız değer vardı. Tanımsız değerlerin önceki sürümde eğitim medyanıyla doldurulması nedeniyle oran çıkarıldı.,,F3,scaled
+Source_Row,Çıkar,Kimlik / denetim bilgisi,,F4,tree_based
+ID,Çıkar,Kimlik / denetim bilgisi,,F4,tree_based
+Customer_ID,Çıkar,Kimlik / denetim bilgisi,,F4,tree_based
+Month,Çıkar,Kronoloji ve denetim,,F4,tree_based
+Age,Koru,Eğitimde değişken ve ayrı girdi; yüksek korelasyonla otomatik eleme uygulanmadı,,F4,tree_based
+Occupation,Koru,Eğitimde değişken ve ayrı girdi; yüksek korelasyonla otomatik eleme uygulanmadı,,F4,tree_based
+Annual_Income,Koru,Eğitimde değişken ve ayrı girdi; yüksek korelasyonla otomatik eleme uygulanmadı,,F4,tree_based
+Monthly_Inhand_Salary,Koru,Eğitimde değişken ve ayrı girdi; yüksek korelasyonla otomatik eleme uygulanmadı,,F4,tree_based
+Num_Bank_Accounts,Koru,Eğitimde değişken ve ayrı girdi; yüksek korelasyonla otomatik eleme uygulanmadı,,F4,tree_based
+Num_Credit_Card,Koru,Eğitimde değişken ve ayrı girdi; yüksek korelasyonla otomatik eleme uygulanmadı,,F4,tree_based
+Interest_Rate,Çıkar,Karar anında erişim doğrulanmadı,,F4,tree_based
+Num_of_Loan,Koru,Eğitimde değişken ve ayrı girdi; yüksek korelasyonla otomatik eleme uygulanmadı,,F4,tree_based
+Type_of_Loan,Çıkar,"Liste durumuna, benzersiz sayıya ve tür göstergelerine dönüştürüldü",,F4,tree_based
+Delay_from_due_date,Koru,Eğitimde değişken ve ayrı girdi; yüksek korelasyonla otomatik eleme uygulanmadı,,F4,tree_based
+Num_of_Delayed_Payment,Koru,Eğitimde değişken ve ayrı girdi; yüksek korelasyonla otomatik eleme uygulanmadı,,F4,tree_based
+Changed_Credit_Limit,Çıkar,Karar anında erişim doğrulanmadı,,F4,tree_based
+Num_Credit_Inquiries,Koru,Eğitimde değişken ve ayrı girdi; yüksek korelasyonla otomatik eleme uygulanmadı,,F4,tree_based
+Credit_Mix,Çıkar,Karar anında erişim doğrulanmadı,,F4,tree_based
+Outstanding_Debt,Koru,Eğitimde değişken ve ayrı girdi; yüksek korelasyonla otomatik eleme uygulanmadı,,F4,tree_based
+Credit_Utilization_Ratio,Koru,Eğitimde değişken ve ayrı girdi; yüksek korelasyonla otomatik eleme uygulanmadı,,F4,tree_based
+Credit_History_Age,Koru,Eğitimde değişken ve ayrı girdi; yüksek korelasyonla otomatik eleme uygulanmadı,,F4,tree_based
+Payment_of_Min_Amount,Çıkar,Karar anında erişim doğrulanmadı,,F4,tree_based
+Total_EMI_per_month,Koru,Eğitimde değişken ve ayrı girdi; yüksek korelasyonla otomatik eleme uygulanmadı,,F4,tree_based
+Amount_invested_monthly,Koru,Eğitimde değişken ve ayrı girdi; yüksek korelasyonla otomatik eleme uygulanmadı,,F4,tree_based
+Payment_Behaviour,Çıkar,Karar anında erişim doğrulanmadı,,F4,tree_based
+Monthly_Balance,Çıkar,Karar anında erişim doğrulanmadı,,F4,tree_based
+Age_was_missing,Koru,Eğitimde değişken ve ayrı girdi; yüksek korelasyonla otomatik eleme uygulanmadı,,F4,tree_based
+Amount_invested_monthly_was_missing,Koru,Eğitimde değişken ve ayrı girdi; yüksek korelasyonla otomatik eleme uygulanmadı,,F4,tree_based
+Annual_Income_was_missing,Koru,Eğitimde değişken ve ayrı girdi; yüksek korelasyonla otomatik eleme uygulanmadı,,F4,tree_based
+Changed_Credit_Limit_was_missing,Çıkar,Riskli kaynak alanın eksiklik göstergesi,,F4,tree_based
+Credit_History_Age_was_missing,Koru,Eğitimde değişken ve ayrı girdi; yüksek korelasyonla otomatik eleme uygulanmadı,,F4,tree_based
+Credit_Mix_was_missing,Çıkar,Riskli kaynak alanın eksiklik göstergesi,,F4,tree_based
+Interest_Rate_was_missing,Çıkar,Riskli kaynak alanın eksiklik göstergesi,,F4,tree_based
+Monthly_Balance_was_missing,Çıkar,Riskli kaynak alanın eksiklik göstergesi,,F4,tree_based
+Monthly_Inhand_Salary_was_missing,Koru,Eğitimde değişken ve ayrı girdi; yüksek korelasyonla otomatik eleme uygulanmadı,,F4,tree_based
+Num_Bank_Accounts_was_missing,Koru,Eğitimde değişken ve ayrı girdi; yüksek korelasyonla otomatik eleme uygulanmadı,,F4,tree_based
+Num_Credit_Card_was_missing,Koru,Eğitimde değişken ve ayrı girdi; yüksek korelasyonla otomatik eleme uygulanmadı,,F4,tree_based
+Num_Credit_Inquiries_was_missing,Koru,Eğitimde değişken ve ayrı girdi; yüksek korelasyonla otomatik eleme uygulanmadı,,F4,tree_based
+Num_of_Delayed_Payment_was_missing,Koru,Eğitimde değişken ve ayrı girdi; yüksek korelasyonla otomatik eleme uygulanmadı,,F4,tree_based
+Num_of_Loan_was_missing,Çıkar,Kodlama sonrası eğitimde birebir tekrar,Loan_List_Status_Unknown,F4,tree_based
+Occupation_was_missing,Koru,Eğitimde değişken ve ayrı girdi; yüksek korelasyonla otomatik eleme uygulanmadı,,F4,tree_based
+Payment_Behaviour_was_missing,Çıkar,Riskli kaynak alanın eksiklik göstergesi,,F4,tree_based
+Total_EMI_per_month_was_missing,Koru,Eğitimde değişken ve ayrı girdi; yüksek korelasyonla otomatik eleme uygulanmadı,,F4,tree_based
+Type_of_Loan_was_missing,Koru,Eğitimde değişken ve ayrı girdi; yüksek korelasyonla otomatik eleme uygulanmadı,,F4,tree_based
+Debt_to_Annual_Income,Koru,Eğitimde değişken ve ayrı girdi; yüksek korelasyonla otomatik eleme uygulanmadı,,F4,tree_based
+EMI_to_Salary,Koru,Eğitimde değişken ve ayrı girdi; yüksek korelasyonla otomatik eleme uygulanmadı,,F4,tree_based
+Investment_to_Salary,Koru,Eğitimde değişken ve ayrı girdi; yüksek korelasyonla otomatik eleme uygulanmadı,,F4,tree_based
+Balance_to_Salary,Çıkar,Riskli kaynak alandan türetiliyor,,F4,tree_based
+Total_Accounts,Koru,Eğitimde değişken ve ayrı girdi; yüksek korelasyonla otomatik eleme uygulanmadı,,F4,tree_based
+Loan_List_Status,Koru,Eğitimde değişken ve ayrı girdi; yüksek korelasyonla otomatik eleme uygulanmadı,,F4,tree_based
+Unique_Loan_Types,Koru,Eğitimde değişken ve ayrı girdi; yüksek korelasyonla otomatik eleme uygulanmadı,,F4,tree_based
+Loan_Type_Auto_Loan,Koru,Eğitimde değişken ve ayrı girdi; yüksek korelasyonla otomatik eleme uygulanmadı,,F4,tree_based
+Loan_Type_Credit_Builder_Loan,Koru,Eğitimde değişken ve ayrı girdi; yüksek korelasyonla otomatik eleme uygulanmadı,,F4,tree_based
+Loan_Type_Debt_Consolidation_Loan,Koru,Eğitimde değişken ve ayrı girdi; yüksek korelasyonla otomatik eleme uygulanmadı,,F4,tree_based
+Loan_Type_Home_Equity_Loan,Koru,Eğitimde değişken ve ayrı girdi; yüksek korelasyonla otomatik eleme uygulanmadı,,F4,tree_based
+Loan_Type_Mortgage_Loan,Koru,Eğitimde değişken ve ayrı girdi; yüksek korelasyonla otomatik eleme uygulanmadı,,F4,tree_based
+Loan_Type_Not_Specified,Koru,Eğitimde değişken ve ayrı girdi; yüksek korelasyonla otomatik eleme uygulanmadı,,F4,tree_based
+Loan_Type_Payday_Loan,Koru,Eğitimde değişken ve ayrı girdi; yüksek korelasyonla otomatik eleme uygulanmadı,,F4,tree_based
+Loan_Type_Personal_Loan,Koru,Eğitimde değişken ve ayrı girdi; yüksek korelasyonla otomatik eleme uygulanmadı,,F4,tree_based
+Loan_Type_Student_Loan,Koru,Eğitimde değişken ve ayrı girdi; yüksek korelasyonla otomatik eleme uygulanmadı,,F4,tree_based
+Name,Çıkar,Kimlik / denetim bilgisi,,F4,tree_based
+SSN,Çıkar,Kimlik / denetim bilgisi,,F4,tree_based
+Delayed_Payment_per_Loan,Çıkar,Eğitimde 8.056 sıfır payda ve 8.517 tanımsız değer vardı. Tanımsız değerlerin önceki sürümde eğitim medyanıyla doldurulması nedeniyle oran çıkarıldı.,,F4,tree_based
+Source_Row,Çıkar,Kimlik / denetim bilgisi,,F4,scaled
+ID,Çıkar,Kimlik / denetim bilgisi,,F4,scaled
+Customer_ID,Çıkar,Kimlik / denetim bilgisi,,F4,scaled
+Month,Çıkar,Kronoloji ve denetim,,F4,scaled
+Age,Koru,Eğitimde değişken ve ayrı girdi; yüksek korelasyonla otomatik eleme uygulanmadı,,F4,scaled
+Occupation,Koru,Eğitimde değişken ve ayrı girdi; yüksek korelasyonla otomatik eleme uygulanmadı,,F4,scaled
+Annual_Income,Koru,Eğitimde değişken ve ayrı girdi; yüksek korelasyonla otomatik eleme uygulanmadı,,F4,scaled
+Monthly_Inhand_Salary,Koru,Eğitimde değişken ve ayrı girdi; yüksek korelasyonla otomatik eleme uygulanmadı,,F4,scaled
+Num_Bank_Accounts,Koru,Eğitimde değişken ve ayrı girdi; yüksek korelasyonla otomatik eleme uygulanmadı,,F4,scaled
+Num_Credit_Card,Koru,Eğitimde değişken ve ayrı girdi; yüksek korelasyonla otomatik eleme uygulanmadı,,F4,scaled
+Interest_Rate,Çıkar,Karar anında erişim doğrulanmadı,,F4,scaled
+Num_of_Loan,Koru,Eğitimde değişken ve ayrı girdi; yüksek korelasyonla otomatik eleme uygulanmadı,,F4,scaled
+Type_of_Loan,Çıkar,"Liste durumuna, benzersiz sayıya ve tür göstergelerine dönüştürüldü",,F4,scaled
+Delay_from_due_date,Koru,Eğitimde değişken ve ayrı girdi; yüksek korelasyonla otomatik eleme uygulanmadı,,F4,scaled
+Num_of_Delayed_Payment,Koru,Eğitimde değişken ve ayrı girdi; yüksek korelasyonla otomatik eleme uygulanmadı,,F4,scaled
+Changed_Credit_Limit,Çıkar,Karar anında erişim doğrulanmadı,,F4,scaled
+Num_Credit_Inquiries,Koru,Eğitimde değişken ve ayrı girdi; yüksek korelasyonla otomatik eleme uygulanmadı,,F4,scaled
+Credit_Mix,Çıkar,Karar anında erişim doğrulanmadı,,F4,scaled
+Outstanding_Debt,Koru,Eğitimde değişken ve ayrı girdi; yüksek korelasyonla otomatik eleme uygulanmadı,,F4,scaled
+Credit_Utilization_Ratio,Koru,Eğitimde değişken ve ayrı girdi; yüksek korelasyonla otomatik eleme uygulanmadı,,F4,scaled
+Credit_History_Age,Koru,Eğitimde değişken ve ayrı girdi; yüksek korelasyonla otomatik eleme uygulanmadı,,F4,scaled
+Payment_of_Min_Amount,Çıkar,Karar anında erişim doğrulanmadı,,F4,scaled
+Total_EMI_per_month,Koru,Eğitimde değişken ve ayrı girdi; yüksek korelasyonla otomatik eleme uygulanmadı,,F4,scaled
+Amount_invested_monthly,Koru,Eğitimde değişken ve ayrı girdi; yüksek korelasyonla otomatik eleme uygulanmadı,,F4,scaled
+Payment_Behaviour,Çıkar,Karar anında erişim doğrulanmadı,,F4,scaled
+Monthly_Balance,Çıkar,Karar anında erişim doğrulanmadı,,F4,scaled
+Age_was_missing,Koru,Eğitimde değişken ve ayrı girdi; yüksek korelasyonla otomatik eleme uygulanmadı,,F4,scaled
+Amount_invested_monthly_was_missing,Koru,Eğitimde değişken ve ayrı girdi; yüksek korelasyonla otomatik eleme uygulanmadı,,F4,scaled
+Annual_Income_was_missing,Koru,Eğitimde değişken ve ayrı girdi; yüksek korelasyonla otomatik eleme uygulanmadı,,F4,scaled
+Changed_Credit_Limit_was_missing,Çıkar,Riskli kaynak alanın eksiklik göstergesi,,F4,scaled
+Credit_History_Age_was_missing,Koru,Eğitimde değişken ve ayrı girdi; yüksek korelasyonla otomatik eleme uygulanmadı,,F4,scaled
+Credit_Mix_was_missing,Çıkar,Riskli kaynak alanın eksiklik göstergesi,,F4,scaled
+Interest_Rate_was_missing,Çıkar,Riskli kaynak alanın eksiklik göstergesi,,F4,scaled
+Monthly_Balance_was_missing,Çıkar,Riskli kaynak alanın eksiklik göstergesi,,F4,scaled
+Monthly_Inhand_Salary_was_missing,Koru,Eğitimde değişken ve ayrı girdi; yüksek korelasyonla otomatik eleme uygulanmadı,,F4,scaled
+Num_Bank_Accounts_was_missing,Koru,Eğitimde değişken ve ayrı girdi; yüksek korelasyonla otomatik eleme uygulanmadı,,F4,scaled
+Num_Credit_Card_was_missing,Koru,Eğitimde değişken ve ayrı girdi; yüksek korelasyonla otomatik eleme uygulanmadı,,F4,scaled
+Num_Credit_Inquiries_was_missing,Koru,Eğitimde değişken ve ayrı girdi; yüksek korelasyonla otomatik eleme uygulanmadı,,F4,scaled
+Num_of_Delayed_Payment_was_missing,Koru,Eğitimde değişken ve ayrı girdi; yüksek korelasyonla otomatik eleme uygulanmadı,,F4,scaled
+Num_of_Loan_was_missing,Çıkar,Kodlama sonrası eğitimde birebir tekrar,Loan_List_Status_Unknown,F4,scaled
+Occupation_was_missing,Koru,Eğitimde değişken ve ayrı girdi; yüksek korelasyonla otomatik eleme uygulanmadı,,F4,scaled
+Payment_Behaviour_was_missing,Çıkar,Riskli kaynak alanın eksiklik göstergesi,,F4,scaled
+Total_EMI_per_month_was_missing,Koru,Eğitimde değişken ve ayrı girdi; yüksek korelasyonla otomatik eleme uygulanmadı,,F4,scaled
+Type_of_Loan_was_missing,Koru,Eğitimde değişken ve ayrı girdi; yüksek korelasyonla otomatik eleme uygulanmadı,,F4,scaled
+Debt_to_Annual_Income,Koru,Eğitimde değişken ve ayrı girdi; yüksek korelasyonla otomatik eleme uygulanmadı,,F4,scaled
+EMI_to_Salary,Koru,Eğitimde değişken ve ayrı girdi; yüksek korelasyonla otomatik eleme uygulanmadı,,F4,scaled
+Investment_to_Salary,Koru,Eğitimde değişken ve ayrı girdi; yüksek korelasyonla otomatik eleme uygulanmadı,,F4,scaled
+Balance_to_Salary,Çıkar,Riskli kaynak alandan türetiliyor,,F4,scaled
+Total_Accounts,Koru,Eğitimde değişken ve ayrı girdi; yüksek korelasyonla otomatik eleme uygulanmadı,,F4,scaled
+Loan_List_Status,Koru,Eğitimde değişken ve ayrı girdi; yüksek korelasyonla otomatik eleme uygulanmadı,,F4,scaled
+Unique_Loan_Types,Koru,Eğitimde değişken ve ayrı girdi; yüksek korelasyonla otomatik eleme uygulanmadı,,F4,scaled
+Loan_Type_Auto_Loan,Koru,Eğitimde değişken ve ayrı girdi; yüksek korelasyonla otomatik eleme uygulanmadı,,F4,scaled
+Loan_Type_Credit_Builder_Loan,Koru,Eğitimde değişken ve ayrı girdi; yüksek korelasyonla otomatik eleme uygulanmadı,,F4,scaled
+Loan_Type_Debt_Consolidation_Loan,Koru,Eğitimde değişken ve ayrı girdi; yüksek korelasyonla otomatik eleme uygulanmadı,,F4,scaled
+Loan_Type_Home_Equity_Loan,Koru,Eğitimde değişken ve ayrı girdi; yüksek korelasyonla otomatik eleme uygulanmadı,,F4,scaled
+Loan_Type_Mortgage_Loan,Koru,Eğitimde değişken ve ayrı girdi; yüksek korelasyonla otomatik eleme uygulanmadı,,F4,scaled
+Loan_Type_Not_Specified,Koru,Eğitimde değişken ve ayrı girdi; yüksek korelasyonla otomatik eleme uygulanmadı,,F4,scaled
+Loan_Type_Payday_Loan,Koru,Eğitimde değişken ve ayrı girdi; yüksek korelasyonla otomatik eleme uygulanmadı,,F4,scaled
+Loan_Type_Personal_Loan,Koru,Eğitimde değişken ve ayrı girdi; yüksek korelasyonla otomatik eleme uygulanmadı,,F4,scaled
+Loan_Type_Student_Loan,Koru,Eğitimde değişken ve ayrı girdi; yüksek korelasyonla otomatik eleme uygulanmadı,,F4,scaled
+Name,Çıkar,Kimlik / denetim bilgisi,,F4,scaled
+SSN,Çıkar,Kimlik / denetim bilgisi,,F4,scaled
+Delayed_Payment_per_Loan,Çıkar,Eğitimde 8.056 sıfır payda ve 8.517 tanımsız değer vardı. Tanımsız değerlerin önceki sürümde eğitim medyanıyla doldurulması nedeniyle oran çıkarıldı.,,F4,scaled
+Source_Row,Çıkar,Kimlik / denetim bilgisi,,F5,tree_based
+ID,Çıkar,Kimlik / denetim bilgisi,,F5,tree_based
+Customer_ID,Çıkar,Kimlik / denetim bilgisi,,F5,tree_based
+Month,Çıkar,Kronoloji ve denetim,,F5,tree_based
+Age,Koru,Eğitimde değişken ve ayrı girdi; yüksek korelasyonla otomatik eleme uygulanmadı,,F5,tree_based
+Occupation,Koru,Eğitimde değişken ve ayrı girdi; yüksek korelasyonla otomatik eleme uygulanmadı,,F5,tree_based
+Annual_Income,Koru,Eğitimde değişken ve ayrı girdi; yüksek korelasyonla otomatik eleme uygulanmadı,,F5,tree_based
+Monthly_Inhand_Salary,Koru,Eğitimde değişken ve ayrı girdi; yüksek korelasyonla otomatik eleme uygulanmadı,,F5,tree_based
+Num_Bank_Accounts,Koru,Eğitimde değişken ve ayrı girdi; yüksek korelasyonla otomatik eleme uygulanmadı,,F5,tree_based
+Num_Credit_Card,Koru,Eğitimde değişken ve ayrı girdi; yüksek korelasyonla otomatik eleme uygulanmadı,,F5,tree_based
+Interest_Rate,Çıkar,Karar anında erişim doğrulanmadı,,F5,tree_based
+Num_of_Loan,Koru,Eğitimde değişken ve ayrı girdi; yüksek korelasyonla otomatik eleme uygulanmadı,,F5,tree_based
+Type_of_Loan,Çıkar,"Liste durumuna, benzersiz sayıya ve tür göstergelerine dönüştürüldü",,F5,tree_based
+Delay_from_due_date,Koru,Eğitimde değişken ve ayrı girdi; yüksek korelasyonla otomatik eleme uygulanmadı,,F5,tree_based
+Num_of_Delayed_Payment,Koru,Eğitimde değişken ve ayrı girdi; yüksek korelasyonla otomatik eleme uygulanmadı,,F5,tree_based
+Changed_Credit_Limit,Çıkar,Karar anında erişim doğrulanmadı,,F5,tree_based
+Num_Credit_Inquiries,Koru,Eğitimde değişken ve ayrı girdi; yüksek korelasyonla otomatik eleme uygulanmadı,,F5,tree_based
+Credit_Mix,Çıkar,Karar anında erişim doğrulanmadı,,F5,tree_based
+Outstanding_Debt,Koru,Eğitimde değişken ve ayrı girdi; yüksek korelasyonla otomatik eleme uygulanmadı,,F5,tree_based
+Credit_Utilization_Ratio,Koru,Eğitimde değişken ve ayrı girdi; yüksek korelasyonla otomatik eleme uygulanmadı,,F5,tree_based
+Credit_History_Age,Koru,Eğitimde değişken ve ayrı girdi; yüksek korelasyonla otomatik eleme uygulanmadı,,F5,tree_based
+Payment_of_Min_Amount,Çıkar,Karar anında erişim doğrulanmadı,,F5,tree_based
+Total_EMI_per_month,Koru,Eğitimde değişken ve ayrı girdi; yüksek korelasyonla otomatik eleme uygulanmadı,,F5,tree_based
+Amount_invested_monthly,Koru,Eğitimde değişken ve ayrı girdi; yüksek korelasyonla otomatik eleme uygulanmadı,,F5,tree_based
+Payment_Behaviour,Çıkar,Karar anında erişim doğrulanmadı,,F5,tree_based
+Monthly_Balance,Çıkar,Karar anında erişim doğrulanmadı,,F5,tree_based
+Age_was_missing,Koru,Eğitimde değişken ve ayrı girdi; yüksek korelasyonla otomatik eleme uygulanmadı,,F5,tree_based
+Amount_invested_monthly_was_missing,Koru,Eğitimde değişken ve ayrı girdi; yüksek korelasyonla otomatik eleme uygulanmadı,,F5,tree_based
+Annual_Income_was_missing,Koru,Eğitimde değişken ve ayrı girdi; yüksek korelasyonla otomatik eleme uygulanmadı,,F5,tree_based
+Changed_Credit_Limit_was_missing,Çıkar,Riskli kaynak alanın eksiklik göstergesi,,F5,tree_based
+Credit_History_Age_was_missing,Koru,Eğitimde değişken ve ayrı girdi; yüksek korelasyonla otomatik eleme uygulanmadı,,F5,tree_based
+Credit_Mix_was_missing,Çıkar,Riskli kaynak alanın eksiklik göstergesi,,F5,tree_based
+Interest_Rate_was_missing,Çıkar,Riskli kaynak alanın eksiklik göstergesi,,F5,tree_based
+Monthly_Balance_was_missing,Çıkar,Riskli kaynak alanın eksiklik göstergesi,,F5,tree_based
+Monthly_Inhand_Salary_was_missing,Koru,Eğitimde değişken ve ayrı girdi; yüksek korelasyonla otomatik eleme uygulanmadı,,F5,tree_based
+Num_Bank_Accounts_was_missing,Koru,Eğitimde değişken ve ayrı girdi; yüksek korelasyonla otomatik eleme uygulanmadı,,F5,tree_based
+Num_Credit_Card_was_missing,Koru,Eğitimde değişken ve ayrı girdi; yüksek korelasyonla otomatik eleme uygulanmadı,,F5,tree_based
+Num_Credit_Inquiries_was_missing,Koru,Eğitimde değişken ve ayrı girdi; yüksek korelasyonla otomatik eleme uygulanmadı,,F5,tree_based
+Num_of_Delayed_Payment_was_missing,Koru,Eğitimde değişken ve ayrı girdi; yüksek korelasyonla otomatik eleme uygulanmadı,,F5,tree_based
+Num_of_Loan_was_missing,Çıkar,Kodlama sonrası eğitimde birebir tekrar,Loan_List_Status_Unknown,F5,tree_based
+Occupation_was_missing,Koru,Eğitimde değişken ve ayrı girdi; yüksek korelasyonla otomatik eleme uygulanmadı,,F5,tree_based
+Payment_Behaviour_was_missing,Çıkar,Riskli kaynak alanın eksiklik göstergesi,,F5,tree_based
+Total_EMI_per_month_was_missing,Koru,Eğitimde değişken ve ayrı girdi; yüksek korelasyonla otomatik eleme uygulanmadı,,F5,tree_based
+Type_of_Loan_was_missing,Koru,Eğitimde değişken ve ayrı girdi; yüksek korelasyonla otomatik eleme uygulanmadı,,F5,tree_based
+Debt_to_Annual_Income,Koru,Eğitimde değişken ve ayrı girdi; yüksek korelasyonla otomatik eleme uygulanmadı,,F5,tree_based
+EMI_to_Salary,Koru,Eğitimde değişken ve ayrı girdi; yüksek korelasyonla otomatik eleme uygulanmadı,,F5,tree_based
+Investment_to_Salary,Koru,Eğitimde değişken ve ayrı girdi; yüksek korelasyonla otomatik eleme uygulanmadı,,F5,tree_based
+Balance_to_Salary,Çıkar,Riskli kaynak alandan türetiliyor,,F5,tree_based
+Total_Accounts,Koru,Eğitimde değişken ve ayrı girdi; yüksek korelasyonla otomatik eleme uygulanmadı,,F5,tree_based
+Loan_List_Status,Koru,Eğitimde değişken ve ayrı girdi; yüksek korelasyonla otomatik eleme uygulanmadı,,F5,tree_based
+Unique_Loan_Types,Koru,Eğitimde değişken ve ayrı girdi; yüksek korelasyonla otomatik eleme uygulanmadı,,F5,tree_based
+Loan_Type_Auto_Loan,Koru,Eğitimde değişken ve ayrı girdi; yüksek korelasyonla otomatik eleme uygulanmadı,,F5,tree_based
+Loan_Type_Credit_Builder_Loan,Koru,Eğitimde değişken ve ayrı girdi; yüksek korelasyonla otomatik eleme uygulanmadı,,F5,tree_based
+Loan_Type_Debt_Consolidation_Loan,Koru,Eğitimde değişken ve ayrı girdi; yüksek korelasyonla otomatik eleme uygulanmadı,,F5,tree_based
+Loan_Type_Home_Equity_Loan,Koru,Eğitimde değişken ve ayrı girdi; yüksek korelasyonla otomatik eleme uygulanmadı,,F5,tree_based
+Loan_Type_Mortgage_Loan,Koru,Eğitimde değişken ve ayrı girdi; yüksek korelasyonla otomatik eleme uygulanmadı,,F5,tree_based
+Loan_Type_Not_Specified,Koru,Eğitimde değişken ve ayrı girdi; yüksek korelasyonla otomatik eleme uygulanmadı,,F5,tree_based
+Loan_Type_Payday_Loan,Koru,Eğitimde değişken ve ayrı girdi; yüksek korelasyonla otomatik eleme uygulanmadı,,F5,tree_based
+Loan_Type_Personal_Loan,Koru,Eğitimde değişken ve ayrı girdi; yüksek korelasyonla otomatik eleme uygulanmadı,,F5,tree_based
+Loan_Type_Student_Loan,Koru,Eğitimde değişken ve ayrı girdi; yüksek korelasyonla otomatik eleme uygulanmadı,,F5,tree_based
+Name,Çıkar,Kimlik / denetim bilgisi,,F5,tree_based
+SSN,Çıkar,Kimlik / denetim bilgisi,,F5,tree_based
+Delayed_Payment_per_Loan,Çıkar,Eğitimde 8.056 sıfır payda ve 8.517 tanımsız değer vardı. Tanımsız değerlerin önceki sürümde eğitim medyanıyla doldurulması nedeniyle oran çıkarıldı.,,F5,tree_based
+Source_Row,Çıkar,Kimlik / denetim bilgisi,,F5,scaled
+ID,Çıkar,Kimlik / denetim bilgisi,,F5,scaled
+Customer_ID,Çıkar,Kimlik / denetim bilgisi,,F5,scaled
+Month,Çıkar,Kronoloji ve denetim,,F5,scaled
+Age,Koru,Eğitimde değişken ve ayrı girdi; yüksek korelasyonla otomatik eleme uygulanmadı,,F5,scaled
+Occupation,Koru,Eğitimde değişken ve ayrı girdi; yüksek korelasyonla otomatik eleme uygulanmadı,,F5,scaled
+Annual_Income,Koru,Eğitimde değişken ve ayrı girdi; yüksek korelasyonla otomatik eleme uygulanmadı,,F5,scaled
+Monthly_Inhand_Salary,Koru,Eğitimde değişken ve ayrı girdi; yüksek korelasyonla otomatik eleme uygulanmadı,,F5,scaled
+Num_Bank_Accounts,Koru,Eğitimde değişken ve ayrı girdi; yüksek korelasyonla otomatik eleme uygulanmadı,,F5,scaled
+Num_Credit_Card,Koru,Eğitimde değişken ve ayrı girdi; yüksek korelasyonla otomatik eleme uygulanmadı,,F5,scaled
+Interest_Rate,Çıkar,Karar anında erişim doğrulanmadı,,F5,scaled
+Num_of_Loan,Koru,Eğitimde değişken ve ayrı girdi; yüksek korelasyonla otomatik eleme uygulanmadı,,F5,scaled
+Type_of_Loan,Çıkar,"Liste durumuna, benzersiz sayıya ve tür göstergelerine dönüştürüldü",,F5,scaled
+Delay_from_due_date,Koru,Eğitimde değişken ve ayrı girdi; yüksek korelasyonla otomatik eleme uygulanmadı,,F5,scaled
+Num_of_Delayed_Payment,Koru,Eğitimde değişken ve ayrı girdi; yüksek korelasyonla otomatik eleme uygulanmadı,,F5,scaled
+Changed_Credit_Limit,Çıkar,Karar anında erişim doğrulanmadı,,F5,scaled
+Num_Credit_Inquiries,Koru,Eğitimde değişken ve ayrı girdi; yüksek korelasyonla otomatik eleme uygulanmadı,,F5,scaled
+Credit_Mix,Çıkar,Karar anında erişim doğrulanmadı,,F5,scaled
+Outstanding_Debt,Koru,Eğitimde değişken ve ayrı girdi; yüksek korelasyonla otomatik eleme uygulanmadı,,F5,scaled
+Credit_Utilization_Ratio,Koru,Eğitimde değişken ve ayrı girdi; yüksek korelasyonla otomatik eleme uygulanmadı,,F5,scaled
+Credit_History_Age,Koru,Eğitimde değişken ve ayrı girdi; yüksek korelasyonla otomatik eleme uygulanmadı,,F5,scaled
+Payment_of_Min_Amount,Çıkar,Karar anında erişim doğrulanmadı,,F5,scaled
+Total_EMI_per_month,Koru,Eğitimde değişken ve ayrı girdi; yüksek korelasyonla otomatik eleme uygulanmadı,,F5,scaled
+Amount_invested_monthly,Koru,Eğitimde değişken ve ayrı girdi; yüksek korelasyonla otomatik eleme uygulanmadı,,F5,scaled
+Payment_Behaviour,Çıkar,Karar anında erişim doğrulanmadı,,F5,scaled
+Monthly_Balance,Çıkar,Karar anında erişim doğrulanmadı,,F5,scaled
+Age_was_missing,Koru,Eğitimde değişken ve ayrı girdi; yüksek korelasyonla otomatik eleme uygulanmadı,,F5,scaled
+Amount_invested_monthly_was_missing,Koru,Eğitimde değişken ve ayrı girdi; yüksek korelasyonla otomatik eleme uygulanmadı,,F5,scaled
+Annual_Income_was_missing,Koru,Eğitimde değişken ve ayrı girdi; yüksek korelasyonla otomatik eleme uygulanmadı,,F5,scaled
+Changed_Credit_Limit_was_missing,Çıkar,Riskli kaynak alanın eksiklik göstergesi,,F5,scaled
+Credit_History_Age_was_missing,Koru,Eğitimde değişken ve ayrı girdi; yüksek korelasyonla otomatik eleme uygulanmadı,,F5,scaled
+Credit_Mix_was_missing,Çıkar,Riskli kaynak alanın eksiklik göstergesi,,F5,scaled
+Interest_Rate_was_missing,Çıkar,Riskli kaynak alanın eksiklik göstergesi,,F5,scaled
+Monthly_Balance_was_missing,Çıkar,Riskli kaynak alanın eksiklik göstergesi,,F5,scaled
+Monthly_Inhand_Salary_was_missing,Koru,Eğitimde değişken ve ayrı girdi; yüksek korelasyonla otomatik eleme uygulanmadı,,F5,scaled
+Num_Bank_Accounts_was_missing,Koru,Eğitimde değişken ve ayrı girdi; yüksek korelasyonla otomatik eleme uygulanmadı,,F5,scaled
+Num_Credit_Card_was_missing,Koru,Eğitimde değişken ve ayrı girdi; yüksek korelasyonla otomatik eleme uygulanmadı,,F5,scaled
+Num_Credit_Inquiries_was_missing,Koru,Eğitimde değişken ve ayrı girdi; yüksek korelasyonla otomatik eleme uygulanmadı,,F5,scaled
+Num_of_Delayed_Payment_was_missing,Koru,Eğitimde değişken ve ayrı girdi; yüksek korelasyonla otomatik eleme uygulanmadı,,F5,scaled
+Num_of_Loan_was_missing,Çıkar,Kodlama sonrası eğitimde birebir tekrar,Loan_List_Status_Unknown,F5,scaled
+Occupation_was_missing,Koru,Eğitimde değişken ve ayrı girdi; yüksek korelasyonla otomatik eleme uygulanmadı,,F5,scaled
+Payment_Behaviour_was_missing,Çıkar,Riskli kaynak alanın eksiklik göstergesi,,F5,scaled
+Total_EMI_per_month_was_missing,Koru,Eğitimde değişken ve ayrı girdi; yüksek korelasyonla otomatik eleme uygulanmadı,,F5,scaled
+Type_of_Loan_was_missing,Koru,Eğitimde değişken ve ayrı girdi; yüksek korelasyonla otomatik eleme uygulanmadı,,F5,scaled
+Debt_to_Annual_Income,Koru,Eğitimde değişken ve ayrı girdi; yüksek korelasyonla otomatik eleme uygulanmadı,,F5,scaled
+EMI_to_Salary,Koru,Eğitimde değişken ve ayrı girdi; yüksek korelasyonla otomatik eleme uygulanmadı,,F5,scaled
+Investment_to_Salary,Koru,Eğitimde değişken ve ayrı girdi; yüksek korelasyonla otomatik eleme uygulanmadı,,F5,scaled
+Balance_to_Salary,Çıkar,Riskli kaynak alandan türetiliyor,,F5,scaled
+Total_Accounts,Koru,Eğitimde değişken ve ayrı girdi; yüksek korelasyonla otomatik eleme uygulanmadı,,F5,scaled
+Loan_List_Status,Koru,Eğitimde değişken ve ayrı girdi; yüksek korelasyonla otomatik eleme uygulanmadı,,F5,scaled
+Unique_Loan_Types,Koru,Eğitimde değişken ve ayrı girdi; yüksek korelasyonla otomatik eleme uygulanmadı,,F5,scaled
+Loan_Type_Auto_Loan,Koru,Eğitimde değişken ve ayrı girdi; yüksek korelasyonla otomatik eleme uygulanmadı,,F5,scaled
+Loan_Type_Credit_Builder_Loan,Koru,Eğitimde değişken ve ayrı girdi; yüksek korelasyonla otomatik eleme uygulanmadı,,F5,scaled
+Loan_Type_Debt_Consolidation_Loan,Koru,Eğitimde değişken ve ayrı girdi; yüksek korelasyonla otomatik eleme uygulanmadı,,F5,scaled
+Loan_Type_Home_Equity_Loan,Koru,Eğitimde değişken ve ayrı girdi; yüksek korelasyonla otomatik eleme uygulanmadı,,F5,scaled
+Loan_Type_Mortgage_Loan,Koru,Eğitimde değişken ve ayrı girdi; yüksek korelasyonla otomatik eleme uygulanmadı,,F5,scaled
+Loan_Type_Not_Specified,Koru,Eğitimde değişken ve ayrı girdi; yüksek korelasyonla otomatik eleme uygulanmadı,,F5,scaled
+Loan_Type_Payday_Loan,Koru,Eğitimde değişken ve ayrı girdi; yüksek korelasyonla otomatik eleme uygulanmadı,,F5,scaled
+Loan_Type_Personal_Loan,Koru,Eğitimde değişken ve ayrı girdi; yüksek korelasyonla otomatik eleme uygulanmadı,,F5,scaled
+Loan_Type_Student_Loan,Koru,Eğitimde değişken ve ayrı girdi; yüksek korelasyonla otomatik eleme uygulanmadı,,F5,scaled
+Name,Çıkar,Kimlik / denetim bilgisi,,F5,scaled
+SSN,Çıkar,Kimlik / denetim bilgisi,,F5,scaled
+Delayed_Payment_per_Loan,Çıkar,Eğitimde 8.056 sıfır payda ve 8.517 tanımsız değer vardı. Tanımsız değerlerin önceki sürümde eğitim medyanıyla doldurulması nedeniyle oran çıkarıldı.,,F5,scaled
