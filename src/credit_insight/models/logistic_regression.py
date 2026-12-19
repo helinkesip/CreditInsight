@@ -27,8 +27,8 @@ from sklearn.utils.class_weight import compute_class_weight
 from credit_insight.data.cv_loader import load_fold
 
 
-EXPERIMENT_NAME = "ablation_no_ratios"
-FEATURE_MODE = "no_ratios"
+EXPERIMENT_NAME = "ablation_no_ratios_no_total"
+FEATURE_MODE = "no_ratios_no_total"
 RATIO_FEATURES = ["Debt_to_Annual_Income", "EMI_to_Salary", "Investment_to_Salary"]
 EXCLUDED_FEATURES = {
     "all": [],
