@@ -19,7 +19,8 @@ from credit_insight.models.logistic_regression import EXTENDED_FEATURES
 from credit_insight.models.mlp import MLP
 
 
-EXPERIMENT_NAME = "epochs_10"
+EXPERIMENT_NAME = "dropout_0p2"
+DROPOUT = 0.2
 EPOCHS = 10
 BATCH_SIZE = 128
 LEARNING_RATE = 0.001
@@ -104,7 +105,7 @@ def train_fold(fold: int, run_dir: Path, device: torch.device) -> None:
     data = load_fold(fold)
     scaler = StandardScaler().fit(data["X_train"][EXTENDED_FEATURES])
     train = make_dataset(data["X_train"], data["y_train"], scaler)
-    model = MLP().to(device)
+    model = MLP(dropout=DROPOUT).to(device)
     start = perf_counter()
     history, train_logits = train_model(model, train, device, fold)
     elapsed = perf_counter() - start
@@ -122,6 +123,7 @@ def train_fold(fold: int, run_dir: Path, device: torch.device) -> None:
         "fold_number": fold,
         "architecture": [str(layer) for layer in model],
         "epochs": EPOCHS,
+        "dropout": DROPOUT,
         "batch_size": BATCH_SIZE,
         "learning_rate": LEARNING_RATE,
         "optimizer": "Adam",
