@@ -33,7 +33,7 @@ from credit_insight.preprocessing.outlier_treatment import (
 )
 
 
-EXPERIMENT_NAME = "polynomial_both"
+EXPERIMENT_NAME = "polynomial_both_grid_search"
 USE_POLYNOMIAL_FEATURES = True
 POLYNOMIAL_MODE = "both"
 USE_OUTLIER_TREATMENT = True
@@ -54,9 +54,9 @@ EXCLUDED_FEATURES = {
     "no_ratios_no_total": [*RATIO_FEATURES, "Total_Accounts"],
 }
 CLASS_WEIGHT_LAMBDA = 0.60
-USE_GRID_SEARCH = False
-ALPHA_GRID = [0.01, 0.1, 1.0, 10.0, 100.0]
-LAMBDA_GRID = [0.25, 0.40, 0.50, 0.60, 0.75]
+USE_GRID_SEARCH = True
+ALPHA_GRID = [0.1, 1.0, 10.0, 100.0, 1000.0]
+LAMBDA_GRID = [0.40, 0.50, 0.55, 0.60, 0.65, 0.70, 0.75]
 FOLDS = range(1, 6)
 USE_EXTENDED_STANDARDIZATION = True
 EXTENDED_FEATURES = [
@@ -365,6 +365,15 @@ def run_grid_search(run_dir: Path) -> None:
         prepared = prepare_fold(fold)
         for alpha, strength in combinations:
             _, predictions, info = train_fold(fold, prepared, alpha=alpha, strength=strength)
+            if USE_POLYNOMIAL_FEATURES and POLYNOMIAL_MODE == "both" and FEATURE_MODE == "all":
+                names = info["polynomial_feature_names"]
+                if (
+                    info["feature_count"] != 249
+                    or len(set(names)) != 190
+                    or sum(name.endswith("_squared") for name in names) != 19
+                    or sum("_x_" in name for name in names) != 171
+                ):
+                    raise ValueError(f"F{fold}: 59 orijinal, 19 kare ve 171 etkileşim bekleniyor.")
             rows.append({
                 "alpha": alpha,
                 "lambda": strength,
@@ -383,6 +392,9 @@ def run_grid_search(run_dir: Path) -> None:
 
     eligible = summary[summary["converged_folds"] == len(FOLDS)]
     report = {
+        "experiment_name": EXPERIMENT_NAME,
+        "feature_count": info["feature_count"],
+        "use_outlier_treatment": USE_OUTLIER_TREATMENT,
         "timestamp": run_dir.name,
         "sklearn_version": sklearn.__version__,
         "alpha_grid": ALPHA_GRID,
@@ -421,7 +433,7 @@ def run_grid_search(run_dir: Path) -> None:
 
 def main() -> None:
     timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
-    run_dir = OUTPUT_DIR / ("grid_search" if USE_GRID_SEARCH else EXPERIMENT_NAME) / timestamp
+    run_dir = OUTPUT_DIR / EXPERIMENT_NAME / timestamp
     run_dir.mkdir(parents=True, exist_ok=False)
 
     if USE_GRID_SEARCH:
