@@ -33,9 +33,9 @@ from credit_insight.preprocessing.outlier_treatment import (
 )
 
 
-EXPERIMENT_NAME = "polynomial_interactions"
+EXPERIMENT_NAME = "polynomial_both"
 USE_POLYNOMIAL_FEATURES = True
-POLYNOMIAL_MODE = "interactions"
+POLYNOMIAL_MODE = "both"
 USE_OUTLIER_TREATMENT = True
 FEATURE_MODE = "all"
 RATIO_FEATURES = ["Debt_to_Annual_Income", "EMI_to_Salary", "Investment_to_Salary"]
