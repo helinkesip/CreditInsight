@@ -19,7 +19,8 @@ from credit_insight.models.logistic_regression import EXTENDED_FEATURES, compute
 from credit_insight.models.mlp import MLP
 
 
-EXPERIMENT_NAME = "hidden_32_16"
+EXPERIMENT_NAME = "batch_norm"
+USE_BATCH_NORM = True
 WEIGHT_DECAY = 0.0
 USE_CLASS_WEIGHT = True
 CLASS_WEIGHT_LAMBDA = 0.40
@@ -117,7 +118,7 @@ def train_fold(fold: int, run_dir: Path, device: torch.device) -> None:
     data = load_fold(fold)
     scaler = StandardScaler().fit(data["X_train"][EXTENDED_FEATURES])
     train = make_dataset(data["X_train"], data["y_train"], scaler)
-    model = MLP(dropout=DROPOUT).to(device)
+    model = MLP(dropout=DROPOUT, use_batch_norm=USE_BATCH_NORM).to(device)
     class_weights = (
         compute_fold_weights(data["y_train"], CLASS_WEIGHT_LAMBDA) if USE_CLASS_WEIGHT else None
     )
@@ -139,6 +140,7 @@ def train_fold(fold: int, run_dir: Path, device: torch.device) -> None:
         "architecture": [str(layer) for layer in model],
         "epochs": EPOCHS,
         "dropout": DROPOUT,
+        "use_batch_norm": USE_BATCH_NORM,
         "batch_size": BATCH_SIZE,
         "learning_rate": LEARNING_RATE,
         "optimizer": "Adam",
