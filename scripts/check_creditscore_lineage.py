@@ -56,8 +56,6 @@ def verify_partitions(index_path):
         require(np.issubdtype(index.dtype, np.integer) and index.ndim == 1, f"{split}: geçersiz indeks.")
         actual = hashlib.sha256(np.asarray(index, dtype="<i8").tobytes()).hexdigest()
         require(actual == expected, f"{split}: v1 üyeliği veya sırası değişmiş.")
-    anchor = TEMPORAL / "cv_fold_indices.npz"
-    require(sha(anchor) == FROZEN_ARCHIVE_HASH, "V06'daki dondurulmuş fold arşivi doğrulanamadı.")
     require(sha(index_path) == FROZEN_ARCHIVE_HASH, "Ortak fold arşivi dondurulmuş v1 arşiviyle aynı değil.")
 
 
@@ -87,6 +85,8 @@ def current_cv(cv, archive):
 
 
 def verify_temporal(live, clean_hash):
+    anchor = TEMPORAL / "cv_fold_indices.npz"
+    require(sha(anchor) == FROZEN_ARCHIVE_HASH, "V06'daki dondurulmuş fold arşivi doğrulanamadı.")
     cached = read_json(TEMPORAL / "feature_sets_manifest.json")
     verify_mapping(cached["CV_SHA256"], live, "V06 temporal önbellek")
     require(cached["Observed_Train_SHA256"] == clean_hash,

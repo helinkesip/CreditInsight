@@ -3,9 +3,9 @@
   "Source_Rows": 70000,
   "Source_Customers": 8750,
   "Source_Files_SHA256": {
-    "data\\processed\\cleaned\\v1\\train_cleaned.parquet": "90cd9093d4e62bee56e682e15cb2e17091582436d3ce39b2f112634fa6aedb1a",
-    "data\\processed\\splits\\v1\\train_indices.npy": "7b40fcb02d64a1583277392cc8647a29ac7a04003a6c1438ab8846650509070e",
-    "outputs\\CreditScore_EDA\\split_metadata.json": "34b544fc7e9091d1de2331f7dda96556f8f1439cfe0c02be49ab59ad299c0dca"
+    "data/processed/cleaned/v1/train_cleaned.parquet": "d26212bf092a722c56e01e10910680512ceba777877cef08637277c1f7b6e441",
+    "data/processed/splits/v1/train_indices.npy": "7b40fcb02d64a1583277392cc8647a29ac7a04003a6c1438ab8846650509070e",
+    "outputs/CreditScore_EDA/split_metadata.json": "ed96b75815cf02c5ec18d44eff7997cccbfa21707d03d9e6b0a397b985c800a3"
   },
   "Splitter": {
     "Class": "StratifiedGroupKFold",
@@ -16,6 +16,8 @@
     "Stratification": "Credit_Score"
   },
   "Index_Coordinate": "train_cleaned.parquet dosya sırasına göre sıfır tabanlı satır konumu",
+  "Index_Reuse": "Mevcut v1 arşivi salt okunur kullanıldı",
+  "Outlier_Treatment_Application": "İmputation sonrası, özellik mühendisliği öncesi; yalnız fold-train fit",
   "Index_File": "cv_fold_indices.npz",
   "Index_SHA256": "8842eadbaf00524d6f40bc16405d2bcd7ea47ba44ed7afcb1d59bd9216195709",
   "Target_Mapping": {
@@ -34,7 +36,7 @@
     ]
   },
   "Packages": {
-    "python": "3.12.10",
+    "python": "3.12.12",
     "pandas": "2.3.3",
     "numpy": "2.5.5",
     "scikit_learn": "1.10.0",
@@ -106,141 +108,371 @@
     "tree_based/F1": {
       "Features": 59,
       "Fit_Row_SHA256": "4f8c731583f8aa1046e4fc5ef4372eee37333d048bae51cba3a7338ce6dd0808",
+      "Outlier_Treatment": {
+        "Policy": "credit-score-chronological-outliers-v1",
+        "Function_SHA256": "b9bb317e67ccdd63e440f1c6f888d8a3fbd3e67110979a30395fbaf1e0bfcfa4",
+        "Thresholds": {
+          "Num_Bank_Accounts": 11,
+          "Num_Credit_Card": 11,
+          "Num_of_Delayed_Payment": 28,
+          "Num_Credit_Inquiries": 17
+        },
+        "History_Methods": {
+          "Num_Bank_Accounts": "last",
+          "Num_Credit_Card": "last",
+          "Num_of_Delayed_Payment": "median",
+          "Num_Credit_Inquiries": "last"
+        },
+        "Training_Medians": {
+          "Num_Bank_Accounts": 6.0,
+          "Num_Credit_Card": 5.0,
+          "Num_of_Delayed_Payment": 14.0,
+          "Num_Credit_Inquiries": 5.0
+        },
+        "Fit_Source_SHA256": "4f8c731583f8aa1046e4fc5ef4372eee37333d048bae51cba3a7338ce6dd0808"
+      },
       "Output_SHA256": {
-        "train_X.parquet": "9a78fd9ee441e15de9bed86e5a608b6f149b99860b05fbac7ac1f89bb0b2be70",
+        "train_X.parquet": "894b35d57220b04e7a2b93c25f9ae37a6eb907e79f0319216f703543385506c5",
         "train_y.parquet": "557da3aa168e0143a9a9350c7b9caf54e28cb0af4036e258655978deb6921849",
         "train_groups.parquet": "f95936151c53850d91cb2788d347df7a626c2fb316205528061c668f5c7451ca",
-        "val_X.parquet": "f5f2ff8829ec1d7124c08db2fec2e70fd4bcfeb02433098ce3907becf2fc78fc",
+        "val_X.parquet": "ff4ae6e0366373dc75c3b81ea76a764e0a057ffd03598a687332aed4b77a67f0",
         "val_y.parquet": "f94a53d7014d880440f4aa8169566664efc67063547e86fcd2f11aebddf9c17d",
         "val_groups.parquet": "a96c710077fb1c869763b1663f49f01bd22a267d20ee39c2659cc3725575e638",
-        "feature_names.csv": "61ca6c958339946bd8c7b31afc9226550e5198ade60f8c57f588113be65db855",
-        "preprocessing_pipeline.joblib": "e5b1e1c077c829cc070c7eed3ef6391adca6c7595f5379e92d751fdd94d2c6b2"
+        "feature_names.csv": "3d6155cc70247cbbb9d9aeda186b1bfb12efd1c86b9ac5a295cfaeedb97bc13b",
+        "preprocessing_pipeline.joblib": "f30b1b3c2572afbda31f4dad76e8969941b4463328d31ac01e012e1cc2896896"
       }
     },
     "scaled/F1": {
       "Features": 59,
       "Fit_Row_SHA256": "4f8c731583f8aa1046e4fc5ef4372eee37333d048bae51cba3a7338ce6dd0808",
+      "Outlier_Treatment": {
+        "Policy": "credit-score-chronological-outliers-v1",
+        "Function_SHA256": "b9bb317e67ccdd63e440f1c6f888d8a3fbd3e67110979a30395fbaf1e0bfcfa4",
+        "Thresholds": {
+          "Num_Bank_Accounts": 11,
+          "Num_Credit_Card": 11,
+          "Num_of_Delayed_Payment": 28,
+          "Num_Credit_Inquiries": 17
+        },
+        "History_Methods": {
+          "Num_Bank_Accounts": "last",
+          "Num_Credit_Card": "last",
+          "Num_of_Delayed_Payment": "median",
+          "Num_Credit_Inquiries": "last"
+        },
+        "Training_Medians": {
+          "Num_Bank_Accounts": 6.0,
+          "Num_Credit_Card": 5.0,
+          "Num_of_Delayed_Payment": 14.0,
+          "Num_Credit_Inquiries": 5.0
+        },
+        "Fit_Source_SHA256": "4f8c731583f8aa1046e4fc5ef4372eee37333d048bae51cba3a7338ce6dd0808"
+      },
       "Output_SHA256": {
-        "train_X.parquet": "4e7f73c75bd332f5f017424fedab784ed88c3f5b38a4b431b7a7b0f4fe0a8646",
+        "train_X.parquet": "dc16d92bc25219f4210dce2ea8eabce533d31fbf64c86898d0dbb827cb4c43fa",
         "train_y.parquet": "557da3aa168e0143a9a9350c7b9caf54e28cb0af4036e258655978deb6921849",
         "train_groups.parquet": "f95936151c53850d91cb2788d347df7a626c2fb316205528061c668f5c7451ca",
-        "val_X.parquet": "9081900d50963396a75528e19aa6e71c0deaf0fcbd5790b35313b3a0ea8e4eb4",
+        "val_X.parquet": "4366f2b91fe0bd97f9aa417339701c2368897ceaeb06e90b5e8396c9547ccd0d",
         "val_y.parquet": "f94a53d7014d880440f4aa8169566664efc67063547e86fcd2f11aebddf9c17d",
         "val_groups.parquet": "a96c710077fb1c869763b1663f49f01bd22a267d20ee39c2659cc3725575e638",
-        "feature_names.csv": "61ca6c958339946bd8c7b31afc9226550e5198ade60f8c57f588113be65db855",
-        "preprocessing_pipeline.joblib": "fc4a20455a9ee669eeaeaf69481865be0873c7620cbe8e63d6559289dbefa8d9"
+        "feature_names.csv": "3d6155cc70247cbbb9d9aeda186b1bfb12efd1c86b9ac5a295cfaeedb97bc13b",
+        "preprocessing_pipeline.joblib": "f65d76259eb20a74af8ce306843dfbf8c2a4557ef9286198cf2fb3553c9ffcae"
       }
     },
     "tree_based/F2": {
       "Features": 59,
       "Fit_Row_SHA256": "977e681e9426d31f7735f1262a808d319ce2a60470d2e3eb41e88d53567a02a9",
+      "Outlier_Treatment": {
+        "Policy": "credit-score-chronological-outliers-v1",
+        "Function_SHA256": "b9bb317e67ccdd63e440f1c6f888d8a3fbd3e67110979a30395fbaf1e0bfcfa4",
+        "Thresholds": {
+          "Num_Bank_Accounts": 11,
+          "Num_Credit_Card": 11,
+          "Num_of_Delayed_Payment": 28,
+          "Num_Credit_Inquiries": 17
+        },
+        "History_Methods": {
+          "Num_Bank_Accounts": "last",
+          "Num_Credit_Card": "last",
+          "Num_of_Delayed_Payment": "median",
+          "Num_Credit_Inquiries": "last"
+        },
+        "Training_Medians": {
+          "Num_Bank_Accounts": 5.0,
+          "Num_Credit_Card": 5.0,
+          "Num_of_Delayed_Payment": 14.0,
+          "Num_Credit_Inquiries": 5.0
+        },
+        "Fit_Source_SHA256": "977e681e9426d31f7735f1262a808d319ce2a60470d2e3eb41e88d53567a02a9"
+      },
       "Output_SHA256": {
-        "train_X.parquet": "9461e8a735e22fa583c0cf92a78bd5cfa2d27431ceb9c74fe6141b42076ee6b0",
+        "train_X.parquet": "7e3827c43e80f2a1d95f3c5cc33f5ae555603695ea69097deb685fec263769dd",
         "train_y.parquet": "fb99bea1514f4fd6df12a43e1e0889304d4cfa6170b446529300ad21906cfe45",
         "train_groups.parquet": "7bc9d01059ddf8dd4a37ef3607cf1ea69c446e0996b5fff54aeca7400126bff6",
-        "val_X.parquet": "1ebbcc796b9bd1bacaa51cdd5a937ccc3dd295aedfd006bb042a1f2c1c900ec5",
+        "val_X.parquet": "bd85938947352be673c51d3b8c3c8e595832ac725d73e709ffc89c332d103826",
         "val_y.parquet": "fba9b66ecd0ad8886101a77ef372ec55664d9dda1ca4a6fdb4da21b7c634f954",
         "val_groups.parquet": "2e6cdad76f1c8cd5e6ad179620e67e634a564aa2bde0d73e3f0e4722df4abd25",
-        "feature_names.csv": "61ca6c958339946bd8c7b31afc9226550e5198ade60f8c57f588113be65db855",
-        "preprocessing_pipeline.joblib": "cfe5e1beb8610c2f0b6c4f12e0a326183cec961556581f11de08bc4e6976b3d5"
+        "feature_names.csv": "3d6155cc70247cbbb9d9aeda186b1bfb12efd1c86b9ac5a295cfaeedb97bc13b",
+        "preprocessing_pipeline.joblib": "9a26e41358a02b9730a3ef2cd6d2ed53be000463140eac5db6bf3b8e60b6bf28"
       }
     },
     "scaled/F2": {
       "Features": 59,
       "Fit_Row_SHA256": "977e681e9426d31f7735f1262a808d319ce2a60470d2e3eb41e88d53567a02a9",
+      "Outlier_Treatment": {
+        "Policy": "credit-score-chronological-outliers-v1",
+        "Function_SHA256": "b9bb317e67ccdd63e440f1c6f888d8a3fbd3e67110979a30395fbaf1e0bfcfa4",
+        "Thresholds": {
+          "Num_Bank_Accounts": 11,
+          "Num_Credit_Card": 11,
+          "Num_of_Delayed_Payment": 28,
+          "Num_Credit_Inquiries": 17
+        },
+        "History_Methods": {
+          "Num_Bank_Accounts": "last",
+          "Num_Credit_Card": "last",
+          "Num_of_Delayed_Payment": "median",
+          "Num_Credit_Inquiries": "last"
+        },
+        "Training_Medians": {
+          "Num_Bank_Accounts": 5.0,
+          "Num_Credit_Card": 5.0,
+          "Num_of_Delayed_Payment": 14.0,
+          "Num_Credit_Inquiries": 5.0
+        },
+        "Fit_Source_SHA256": "977e681e9426d31f7735f1262a808d319ce2a60470d2e3eb41e88d53567a02a9"
+      },
       "Output_SHA256": {
-        "train_X.parquet": "305433bad3f27f5ce06893aa9f654c06a4f90afbc0c54d78768f494a81495afc",
+        "train_X.parquet": "cdcc565d4c1749d3227dcb8e5fcc2db0bcbacf70a146ca029009ed56fa93c1d0",
         "train_y.parquet": "fb99bea1514f4fd6df12a43e1e0889304d4cfa6170b446529300ad21906cfe45",
         "train_groups.parquet": "7bc9d01059ddf8dd4a37ef3607cf1ea69c446e0996b5fff54aeca7400126bff6",
-        "val_X.parquet": "4b20db6805b6a11a96cc5d7f75a9f3d35feebbe5715d73c3b8f11d220277a062",
+        "val_X.parquet": "6fcf735d4e96c7260b64e7654a9ba38aa6abfc7e211ac8a134fb549f5137a8a4",
         "val_y.parquet": "fba9b66ecd0ad8886101a77ef372ec55664d9dda1ca4a6fdb4da21b7c634f954",
         "val_groups.parquet": "2e6cdad76f1c8cd5e6ad179620e67e634a564aa2bde0d73e3f0e4722df4abd25",
-        "feature_names.csv": "61ca6c958339946bd8c7b31afc9226550e5198ade60f8c57f588113be65db855",
-        "preprocessing_pipeline.joblib": "3dc6e69ba2946659dc256f04eb3ff21ab06564c62aeab090d5afc06863bcc2af"
+        "feature_names.csv": "3d6155cc70247cbbb9d9aeda186b1bfb12efd1c86b9ac5a295cfaeedb97bc13b",
+        "preprocessing_pipeline.joblib": "b08a9acf8330a2a6847d13444eed517c3e1eaf1c24cf4f8ca499a8ba21382b0e"
       }
     },
     "tree_based/F3": {
       "Features": 59,
       "Fit_Row_SHA256": "0ac474b5375f6e8e05aa5cd66102f0746aa86b26ef9641783819f0cd81145f3f",
+      "Outlier_Treatment": {
+        "Policy": "credit-score-chronological-outliers-v1",
+        "Function_SHA256": "b9bb317e67ccdd63e440f1c6f888d8a3fbd3e67110979a30395fbaf1e0bfcfa4",
+        "Thresholds": {
+          "Num_Bank_Accounts": 11,
+          "Num_Credit_Card": 11,
+          "Num_of_Delayed_Payment": 28,
+          "Num_Credit_Inquiries": 17
+        },
+        "History_Methods": {
+          "Num_Bank_Accounts": "last",
+          "Num_Credit_Card": "last",
+          "Num_of_Delayed_Payment": "median",
+          "Num_Credit_Inquiries": "last"
+        },
+        "Training_Medians": {
+          "Num_Bank_Accounts": 5.0,
+          "Num_Credit_Card": 5.0,
+          "Num_of_Delayed_Payment": 14.0,
+          "Num_Credit_Inquiries": 5.0
+        },
+        "Fit_Source_SHA256": "0ac474b5375f6e8e05aa5cd66102f0746aa86b26ef9641783819f0cd81145f3f"
+      },
       "Output_SHA256": {
-        "train_X.parquet": "fd5523514508928ea4d83ed805982918bce07059ff0736b1bf3579213b8b9f3d",
+        "train_X.parquet": "e7c05ce6c93a30a0813b201227d7a1be735cf085762f6ba5ef9a860253d99ae1",
         "train_y.parquet": "acd05f2c8ab1f334450ba71d71fa2da759ce2bed364fa24708e5220bfc7fbf76",
         "train_groups.parquet": "4f9eecfa8afff252629b1216012268af90904b08cdd643de6b2b8883c09ce39f",
-        "val_X.parquet": "8bc2d29ef7bc2db536e8475e01f5db4aa75438ead718224dfd8aa58ec681a30f",
+        "val_X.parquet": "f9df80511f8d6d2e769fbf332d2e884b2c5fcc5300345705e2aa6ba183c37d7a",
         "val_y.parquet": "dfc6cbf9840e355ad15f5604d6928f0e69f6eaa6b6453f87f14b1832e2049d49",
         "val_groups.parquet": "e404b532aba6e8d53cfc463bf1e11741f267af56bee9e573a23faebdeefe0b2e",
-        "feature_names.csv": "61ca6c958339946bd8c7b31afc9226550e5198ade60f8c57f588113be65db855",
-        "preprocessing_pipeline.joblib": "4ae024315bdedab91efdaca804342e6597c258c3053c79d77a3652255a61eb30"
+        "feature_names.csv": "3d6155cc70247cbbb9d9aeda186b1bfb12efd1c86b9ac5a295cfaeedb97bc13b",
+        "preprocessing_pipeline.joblib": "56f0f68b0fb206bb09e6bf3079c9bf719d84e1326bbc1de3229fb762dc58d95c"
       }
     },
     "scaled/F3": {
       "Features": 59,
       "Fit_Row_SHA256": "0ac474b5375f6e8e05aa5cd66102f0746aa86b26ef9641783819f0cd81145f3f",
+      "Outlier_Treatment": {
+        "Policy": "credit-score-chronological-outliers-v1",
+        "Function_SHA256": "b9bb317e67ccdd63e440f1c6f888d8a3fbd3e67110979a30395fbaf1e0bfcfa4",
+        "Thresholds": {
+          "Num_Bank_Accounts": 11,
+          "Num_Credit_Card": 11,
+          "Num_of_Delayed_Payment": 28,
+          "Num_Credit_Inquiries": 17
+        },
+        "History_Methods": {
+          "Num_Bank_Accounts": "last",
+          "Num_Credit_Card": "last",
+          "Num_of_Delayed_Payment": "median",
+          "Num_Credit_Inquiries": "last"
+        },
+        "Training_Medians": {
+          "Num_Bank_Accounts": 5.0,
+          "Num_Credit_Card": 5.0,
+          "Num_of_Delayed_Payment": 14.0,
+          "Num_Credit_Inquiries": 5.0
+        },
+        "Fit_Source_SHA256": "0ac474b5375f6e8e05aa5cd66102f0746aa86b26ef9641783819f0cd81145f3f"
+      },
       "Output_SHA256": {
-        "train_X.parquet": "a56053e7f315facb1061e4ac7be3b396c7f288e35c9c60f9055e29403b10dd0c",
+        "train_X.parquet": "3891563d689ab59a2274f06fab1dd8340f07858a0f866aa7a65eeba5d3649d62",
         "train_y.parquet": "acd05f2c8ab1f334450ba71d71fa2da759ce2bed364fa24708e5220bfc7fbf76",
         "train_groups.parquet": "4f9eecfa8afff252629b1216012268af90904b08cdd643de6b2b8883c09ce39f",
-        "val_X.parquet": "1afe729bdb3d91d67b3f00e4514834782d9d851fea4ccb218f98354af69805c3",
+        "val_X.parquet": "453ba9dd62e7a749b741e5a743b715ec72713786bdfb3096e1f26f69b0e19c50",
         "val_y.parquet": "dfc6cbf9840e355ad15f5604d6928f0e69f6eaa6b6453f87f14b1832e2049d49",
         "val_groups.parquet": "e404b532aba6e8d53cfc463bf1e11741f267af56bee9e573a23faebdeefe0b2e",
-        "feature_names.csv": "61ca6c958339946bd8c7b31afc9226550e5198ade60f8c57f588113be65db855",
-        "preprocessing_pipeline.joblib": "22b531a190676af15aeeabb064f3bb819a0be306643e466296c9a0a8efc8ff70"
+        "feature_names.csv": "3d6155cc70247cbbb9d9aeda186b1bfb12efd1c86b9ac5a295cfaeedb97bc13b",
+        "preprocessing_pipeline.joblib": "44f7cb01b0d028caa8a9e052ccefcd89648ccf78964ac876376959020e76c408"
       }
     },
     "tree_based/F4": {
       "Features": 59,
       "Fit_Row_SHA256": "fec05549cc3135d5fe5b941bf1b2973f2820a3f8e7717d7437eb6dc0266732a4",
+      "Outlier_Treatment": {
+        "Policy": "credit-score-chronological-outliers-v1",
+        "Function_SHA256": "b9bb317e67ccdd63e440f1c6f888d8a3fbd3e67110979a30395fbaf1e0bfcfa4",
+        "Thresholds": {
+          "Num_Bank_Accounts": 11,
+          "Num_Credit_Card": 11,
+          "Num_of_Delayed_Payment": 28,
+          "Num_Credit_Inquiries": 17
+        },
+        "History_Methods": {
+          "Num_Bank_Accounts": "last",
+          "Num_Credit_Card": "last",
+          "Num_of_Delayed_Payment": "median",
+          "Num_Credit_Inquiries": "last"
+        },
+        "Training_Medians": {
+          "Num_Bank_Accounts": 5.0,
+          "Num_Credit_Card": 5.0,
+          "Num_of_Delayed_Payment": 14.0,
+          "Num_Credit_Inquiries": 5.0
+        },
+        "Fit_Source_SHA256": "fec05549cc3135d5fe5b941bf1b2973f2820a3f8e7717d7437eb6dc0266732a4"
+      },
       "Output_SHA256": {
-        "train_X.parquet": "e88ab0b5c20ef50368c8968da0a9aaf6ce9048d620b913759a32cb20ea9e0c95",
+        "train_X.parquet": "8bdca1b29bb330efdccf10e1cf1cd630b097c4a8d0e36b9819d8c677a6866bcb",
         "train_y.parquet": "9fa3abe68c69a0eb85cd025ea0e49387e61a5c1719401a7b8dc6b248adce5341",
         "train_groups.parquet": "5669a2fe3453ddcd3e0ae04872866e447fd4b87fc1c3901b628987bccea519c2",
-        "val_X.parquet": "5f6bd9360d6693b39545fdc4365790735ef4f8a45c475bc5a17633d6112d994f",
+        "val_X.parquet": "3337f55b60f6195c88e054394b89e4ccc0cbe75804d0914db4872c2a7e78bb45",
         "val_y.parquet": "be837bfa00cec70228a8b407056a42a1aefd28cbf7facfb25ab8a5839a3ce5a1",
         "val_groups.parquet": "d3a766b551702de93cb57206dd2409416c047a117c1a1d7743d244082f57d596",
-        "feature_names.csv": "61ca6c958339946bd8c7b31afc9226550e5198ade60f8c57f588113be65db855",
-        "preprocessing_pipeline.joblib": "9945fdaa28221f655fee12f9e11ef14c01b5e00212df863d48d06aeb655a8a1d"
+        "feature_names.csv": "3d6155cc70247cbbb9d9aeda186b1bfb12efd1c86b9ac5a295cfaeedb97bc13b",
+        "preprocessing_pipeline.joblib": "f057bb5c284d655872998e806007a8e2ee066eda415a33d029c6035540cb05cd"
       }
     },
     "scaled/F4": {
       "Features": 59,
       "Fit_Row_SHA256": "fec05549cc3135d5fe5b941bf1b2973f2820a3f8e7717d7437eb6dc0266732a4",
+      "Outlier_Treatment": {
+        "Policy": "credit-score-chronological-outliers-v1",
+        "Function_SHA256": "b9bb317e67ccdd63e440f1c6f888d8a3fbd3e67110979a30395fbaf1e0bfcfa4",
+        "Thresholds": {
+          "Num_Bank_Accounts": 11,
+          "Num_Credit_Card": 11,
+          "Num_of_Delayed_Payment": 28,
+          "Num_Credit_Inquiries": 17
+        },
+        "History_Methods": {
+          "Num_Bank_Accounts": "last",
+          "Num_Credit_Card": "last",
+          "Num_of_Delayed_Payment": "median",
+          "Num_Credit_Inquiries": "last"
+        },
+        "Training_Medians": {
+          "Num_Bank_Accounts": 5.0,
+          "Num_Credit_Card": 5.0,
+          "Num_of_Delayed_Payment": 14.0,
+          "Num_Credit_Inquiries": 5.0
+        },
+        "Fit_Source_SHA256": "fec05549cc3135d5fe5b941bf1b2973f2820a3f8e7717d7437eb6dc0266732a4"
+      },
       "Output_SHA256": {
-        "train_X.parquet": "e852b353e0ecedfb3cc0b3f3789aa5fafa8b3792421b5fc5f4e447d83894d4cd",
+        "train_X.parquet": "38a46889beba1a067e8eb847f914e347bcc4ddf6b7a5c4a48534c82866c37de3",
         "train_y.parquet": "9fa3abe68c69a0eb85cd025ea0e49387e61a5c1719401a7b8dc6b248adce5341",
         "train_groups.parquet": "5669a2fe3453ddcd3e0ae04872866e447fd4b87fc1c3901b628987bccea519c2",
-        "val_X.parquet": "4ecd0e7ff03c64a7e66e06cb9bf7616dc8de7c45eccdc7b84beff38cb4b63697",
+        "val_X.parquet": "3aae4e7202a830f2e6e9b6a1b86887a2dd7a14c611164e3d604477ee678c385b",
         "val_y.parquet": "be837bfa00cec70228a8b407056a42a1aefd28cbf7facfb25ab8a5839a3ce5a1",
         "val_groups.parquet": "d3a766b551702de93cb57206dd2409416c047a117c1a1d7743d244082f57d596",
-        "feature_names.csv": "61ca6c958339946bd8c7b31afc9226550e5198ade60f8c57f588113be65db855",
-        "preprocessing_pipeline.joblib": "7ed01e4e83d33831cec0c39800d5c4f5b3d0267f4fec7452aa47a0d5faea7842"
+        "feature_names.csv": "3d6155cc70247cbbb9d9aeda186b1bfb12efd1c86b9ac5a295cfaeedb97bc13b",
+        "preprocessing_pipeline.joblib": "94babc6bd559dfff63dd989d51c6e5a9cc89106bdbef87e7adf21a34d0059346"
       }
     },
     "tree_based/F5": {
       "Features": 59,
       "Fit_Row_SHA256": "50fed56ba73e0b0b37f63b5bf750fba997573aa743952d5a561b3cbacfc4135a",
+      "Outlier_Treatment": {
+        "Policy": "credit-score-chronological-outliers-v1",
+        "Function_SHA256": "b9bb317e67ccdd63e440f1c6f888d8a3fbd3e67110979a30395fbaf1e0bfcfa4",
+        "Thresholds": {
+          "Num_Bank_Accounts": 11,
+          "Num_Credit_Card": 11,
+          "Num_of_Delayed_Payment": 28,
+          "Num_Credit_Inquiries": 17
+        },
+        "History_Methods": {
+          "Num_Bank_Accounts": "last",
+          "Num_Credit_Card": "last",
+          "Num_of_Delayed_Payment": "median",
+          "Num_Credit_Inquiries": "last"
+        },
+        "Training_Medians": {
+          "Num_Bank_Accounts": 5.0,
+          "Num_Credit_Card": 5.0,
+          "Num_of_Delayed_Payment": 14.0,
+          "Num_Credit_Inquiries": 5.0
+        },
+        "Fit_Source_SHA256": "50fed56ba73e0b0b37f63b5bf750fba997573aa743952d5a561b3cbacfc4135a"
+      },
       "Output_SHA256": {
-        "train_X.parquet": "882badcbbcf53b50e920e3c514ae3ba83b1ce03203cffe67f345fafa9026f509",
+        "train_X.parquet": "a38ee3a51759a3a53fee261fefdf9257e9043c56292d0522f64d30be6a057a0c",
         "train_y.parquet": "22cde5b9eae6ba56aae859ebd09e581b053c31cbc51143c13a9d190d8c6723c1",
         "train_groups.parquet": "e68c4f56a92c390e62f459242bcf7c74cff675b86b8db02e74c9bf30c494e96a",
-        "val_X.parquet": "0207aa9a99eeaaefc205392fc9d80f1470d8d6767c8c377939b234a96ceadc75",
+        "val_X.parquet": "d77d5ea8694c0e72642407d27d02842c9ddb43ef2e8a3f04087497e5c405f7cb",
         "val_y.parquet": "113e9786a995f55596b6bbde7455d8d7066b2d8048b9b9f008b66b8c7d868ad3",
         "val_groups.parquet": "9a66ff7c4b3697187b49006c2ad6be18c4fafadfa4f62cfa239284595ff7d2b9",
-        "feature_names.csv": "61ca6c958339946bd8c7b31afc9226550e5198ade60f8c57f588113be65db855",
-        "preprocessing_pipeline.joblib": "221d4d0ac1214d70fd3917203315539b5cc468b5bc74fad21ae2733b8362f8a4"
+        "feature_names.csv": "3d6155cc70247cbbb9d9aeda186b1bfb12efd1c86b9ac5a295cfaeedb97bc13b",
+        "preprocessing_pipeline.joblib": "486bbb14594e7bdd89008a082c929330d3ac40afbcf1a51ec66e39b0e93fa4ac"
       }
     },
     "scaled/F5": {
       "Features": 59,
       "Fit_Row_SHA256": "50fed56ba73e0b0b37f63b5bf750fba997573aa743952d5a561b3cbacfc4135a",
+      "Outlier_Treatment": {
+        "Policy": "credit-score-chronological-outliers-v1",
+        "Function_SHA256": "b9bb317e67ccdd63e440f1c6f888d8a3fbd3e67110979a30395fbaf1e0bfcfa4",
+        "Thresholds": {
+          "Num_Bank_Accounts": 11,
+          "Num_Credit_Card": 11,
+          "Num_of_Delayed_Payment": 28,
+          "Num_Credit_Inquiries": 17
+        },
+        "History_Methods": {
+          "Num_Bank_Accounts": "last",
+          "Num_Credit_Card": "last",
+          "Num_of_Delayed_Payment": "median",
+          "Num_Credit_Inquiries": "last"
+        },
+        "Training_Medians": {
+          "Num_Bank_Accounts": 5.0,
+          "Num_Credit_Card": 5.0,
+          "Num_of_Delayed_Payment": 14.0,
+          "Num_Credit_Inquiries": 5.0
+        },
+        "Fit_Source_SHA256": "50fed56ba73e0b0b37f63b5bf750fba997573aa743952d5a561b3cbacfc4135a"
+      },
       "Output_SHA256": {
-        "train_X.parquet": "10c5de32494acd65479089988daa68bb4623e915a91d9e0c272ff7550acfa7eb",
+        "train_X.parquet": "105f82ffd467f60db8553295541f8663dae61f54168d70eb36795de800791a6b",
         "train_y.parquet": "22cde5b9eae6ba56aae859ebd09e581b053c31cbc51143c13a9d190d8c6723c1",
         "train_groups.parquet": "e68c4f56a92c390e62f459242bcf7c74cff675b86b8db02e74c9bf30c494e96a",
-        "val_X.parquet": "b6ae1242ce5a8598f270ad78794530c4aa34c3021fa20a7723062256a61a20df",
+        "val_X.parquet": "3c314d6a7dd190cce4073424e113e50253eaaa221d7f6fdc648e987b25bce60f",
         "val_y.parquet": "113e9786a995f55596b6bbde7455d8d7066b2d8048b9b9f008b66b8c7d868ad3",
         "val_groups.parquet": "9a66ff7c4b3697187b49006c2ad6be18c4fafadfa4f62cfa239284595ff7d2b9",
-        "feature_names.csv": "61ca6c958339946bd8c7b31afc9226550e5198ade60f8c57f588113be65db855",
-        "preprocessing_pipeline.joblib": "b6ffada780dae67b8169042cc39de401fedb950772654b55ad1308a0e115752c"
+        "feature_names.csv": "3d6155cc70247cbbb9d9aeda186b1bfb12efd1c86b9ac5a295cfaeedb97bc13b",
+        "preprocessing_pipeline.joblib": "a09ce55d81ac9abfbf587968b04478d2cdbd70829bda10addde00ab511477839"
       }
     }
   }
