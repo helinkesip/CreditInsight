@@ -24,11 +24,11 @@ from credit_insight.models.logistic_regression import (
 from credit_insight.models.mlp import MLP
 
 
-EXPERIMENT_NAME = "grid_search"
+EXPERIMENT_NAME = "extended_grid_search"
 USE_GRID_SEARCH = True
-LEARNING_RATE_GRID = [0.0005, 0.001, 0.002]
-DROPOUT_GRID = [0.1, 0.2, 0.3]
-LAMBDA_GRID = [0.3, 0.4, 0.5]
+LEARNING_RATE_GRID = [0.0001, 0.0002, 0.0003, 0.0004, 0.00045]
+DROPOUT_GRID = [0.2]
+LAMBDA_GRID = [0.20, 0.25, 0.30, 0.35]
 FOLDS = range(1, 6)
 USE_BATCH_NORM = False
 WEIGHT_DECAY = 0.0
