@@ -23,7 +23,8 @@ from credit_insight.models.logistic_regression import (
 from credit_insight.models.mlp import MLP
 
 
-EXPERIMENT_NAME = "ordinal_epoch_analysis"
+EXPERIMENT_NAME = "ordinal_threshold_init"
+INITIAL_THRESHOLDS = (-1.0, 1.0)
 USE_GRID_SEARCH = False
 USE_ORDINAL = True
 USE_EPOCH_ANALYSIS = True
@@ -183,7 +184,12 @@ def train_fold(
 ) -> dict[int, tuple[dict[str, pd.DataFrame], float]]:
     data, scaler, train, val = prepared
     torch.manual_seed(SEED)
-    model = MLP(dropout=dropout, use_batch_norm=USE_BATCH_NORM, use_ordinal=USE_ORDINAL).to(device)
+    model = MLP(
+        dropout=dropout,
+        use_batch_norm=USE_BATCH_NORM,
+        use_ordinal=USE_ORDINAL,
+        initial_thresholds=INITIAL_THRESHOLDS,
+    ).to(device)
     class_weights = compute_fold_weights(data["y_train"], class_weight_lambda) if USE_CLASS_WEIGHT else None
     history, snapshots = train_model(
         model, train, val, device, fold, batch_size, class_weights, learning_rate
@@ -301,6 +307,7 @@ def run_grid_search(run_dir: Path, device: torch.device) -> None:
         "epoch_grid": checkpoints_for_run(),
         "batch_size_grid": batch_sizes,
         "use_ordinal": USE_ORDINAL,
+        "initial_thresholds": INITIAL_THRESHOLDS if USE_ORDINAL else None,
         "learning_rate": LEARNING_RATE,
         "dropout": DROPOUT,
         "class_weight_lambda": CLASS_WEIGHT_LAMBDA,

@@ -1,11 +1,19 @@
+import math
+
 import torch
 from torch import nn
 from torch.nn import functional as F
 
 
 class MLP(nn.Sequential):
+    GAP_EPSILON = 1e-6
+
     def __init__(
-        self, dropout: float = 0.0, use_batch_norm: bool = False, use_ordinal: bool = False
+        self,
+        dropout: float = 0.0,
+        use_batch_norm: bool = False,
+        use_ordinal: bool = False,
+        initial_thresholds: tuple[float, float] | None = None,
     ) -> None:
         layers = []
         for inputs, outputs in ((59, 64), (64, 32)):
@@ -19,12 +27,19 @@ class MLP(nn.Sequential):
         super().__init__(*layers, output)
         self.use_ordinal = use_ordinal
         if use_ordinal:
-            self.theta1 = nn.Parameter(torch.tensor(-0.5))
-            self.raw_gap = nn.Parameter(torch.tensor(0.0))
+            theta1, raw_gap = -0.5, 0.0
+            if initial_thresholds is not None:
+                theta1, theta2 = initial_thresholds
+                gap = theta2 - theta1 - self.GAP_EPSILON
+                if not math.isfinite(gap) or gap <= 0:
+                    raise ValueError("Başlangıç eşik farkı sonlu ve epsilon'dan büyük olmalıdır.")
+                raw_gap = gap + math.log(-math.expm1(-gap))
+            self.theta1 = nn.Parameter(torch.tensor(float(theta1)))
+            self.raw_gap = nn.Parameter(torch.tensor(raw_gap))
 
     @property
     def gap(self) -> torch.Tensor:
-        return F.softplus(self.raw_gap) + 1e-6
+        return F.softplus(self.raw_gap) + self.GAP_EPSILON
 
     def forward(self, x: torch.Tensor) -> torch.Tensor:
         output = super().forward(x)
