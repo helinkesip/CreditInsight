@@ -1,4 +1,5 @@
 import json
+import shutil
 import warnings
 from datetime import datetime
 from itertools import product
@@ -38,7 +39,11 @@ from credit_insight.preprocessing.outlier_treatment import (
 )
 
 
-EXPERIMENT_NAME = "generalized_ordinal_polynomial_both"
+EXPERIMENT_NAME = "generalized_ordinal_max_iter_10000"
+SOURCE_EXPERIMENT = "generalized_ordinal_polynomial_both"
+TRAIN_FOLDS: list[int] | None = [2, 4]
+MAX_ITER = 10000
+ALPHA = 100.0
 ORDINAL_MODE = "generalized"
 USE_GRID_SEARCH = False
 USE_POLYNOMIAL_FEATURES = True
@@ -178,7 +183,7 @@ class GeneralizedOrdinalLogisticRegression(OrdinalLogisticRegression):
         self,
         geometry: dict[str, list],
         alpha: float = 100.0,
-        max_iter: int = 5000,
+        max_iter: int = MAX_ITER,
         tol: float = 1e-4,
         class_weight: dict[int, float] | None = None,
     ):
@@ -378,7 +383,7 @@ def train_fold(fold_number: int) -> tuple[Pipeline, dict[str, pd.DataFrame], dic
     transformer = create_transformer()
     start = perf_counter()
     X_train = transformer.fit_transform(data["X_train"])
-    classifier = create_classifier(data["y_train"], 100.0, CLASS_WEIGHT_LAMBDA, transformer)
+    classifier = create_classifier(data["y_train"], ALPHA, CLASS_WEIGHT_LAMBDA, transformer)
     classifier.fit(X_train, data["y_train"])
     elapsed = perf_counter() - start
     model = Pipeline([("transformer", transformer), ("classifier", classifier)])
@@ -517,7 +522,62 @@ def run_grid_search(run_dir: Path) -> None:
     )
 
 
+def verified_source_run(train_folds: list[int]) -> Path:
+    if not train_folds or len(set(train_folds)) != len(train_folds) or not set(train_folds) <= set(FOLDS):
+        raise ValueError("TRAIN_FOLDS, 1–5 arasında benzersiz fold numaraları içermelidir.")
+    required = (
+        "model.joblib", "train_predictions.csv", "val_predictions.csv",
+        "training_info.json", "outlier_treatment.json",
+    )
+    candidates = (OUTPUT_DIR / SOURCE_EXPERIMENT).glob("[0-9]" * 8 + "_" + "[0-9]" * 6)
+    for source in sorted(candidates, reverse=True):
+        files = (source / f"F{fold}" / name for fold in FOLDS for name in required)
+        if all(path.is_file() and path.stat().st_size > 0 for path in files):
+            break
+    else:
+        raise FileNotFoundError(f"Tamamlanmış kaynak deney bulunamadı: {SOURCE_EXPERIMENT}")
+
+    expected = {
+        "experiment_name": SOURCE_EXPERIMENT,
+        "timestamp": source.name,
+        "ordinal_mode": ORDINAL_MODE,
+        "model_type": GeneralizedOrdinalLogisticRegression.model_type,
+        "gap_floor": GeneralizedOrdinalLogisticRegression.gap_floor,
+        "binary_smoothing": GeneralizedOrdinalLogisticRegression.binary_smoothing,
+        "feature_mode": FEATURE_MODE,
+        "feature_count": 249,
+        "classes": [0, 1, 2],
+        "use_polynomial_features": USE_POLYNOMIAL_FEATURES,
+        "polynomial_mode": POLYNOMIAL_MODE,
+        "polynomial_source_features": polynomial_sources(),
+        "use_extended_standardization": USE_EXTENDED_STANDARDIZATION,
+        "standardized_features": EXTENDED_FEATURES,
+        "use_outlier_treatment": USE_OUTLIER_TREATMENT,
+        "use_class_weight": USE_CLASS_WEIGHT,
+        "class_weight_lambda": CLASS_WEIGHT_LAMBDA,
+    }
+    params = {"alpha": ALPHA, "max_iter": 5000, "tol": 1e-4, "solver": "L-BFGS-B"}
+    for fold in FOLDS:
+        path = source / f"F{fold}" / "training_info.json"
+        info = json.loads(path.read_text(encoding="utf-8"))
+        treatment = info.get("outlier_treatment", {})
+        for actual, reference in (
+            (info, {**expected, "fold_number": fold}),
+            (info.get("model_params", {}), params),
+            (treatment, {"thresholds": THRESHOLDS, "history_methods": METHODS}),
+        ):
+            for key, value in reference.items():
+                if actual.get(key) != value:
+                    raise ValueError(f"{path}: uyumsuz kaynak ayarı: {key}")
+        if fold not in train_folds and info.get("converged") is not True:
+            raise ValueError(f"{path}: yakınsamayan fold kopyalanamaz.")
+    return source
+
+
 def main() -> None:
+    source = None
+    if not USE_GRID_SEARCH and TRAIN_FOLDS is not None:
+        source = verified_source_run(TRAIN_FOLDS)
     timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
     run_dir = OUTPUT_DIR / ("ordinal_grid_search" if USE_GRID_SEARCH else EXPERIMENT_NAME) / timestamp
     run_dir.mkdir(parents=True, exist_ok=False)
@@ -525,12 +585,32 @@ def main() -> None:
         run_grid_search(run_dir)
         return
 
-    for fold_number in FOLDS:
+    train_folds = list(FOLDS) if TRAIN_FOLDS is None else TRAIN_FOLDS
+    copied = [fold for fold in FOLDS if fold not in train_folds]
+    if source is not None:
+        for fold in copied:
+            shutil.copytree(source / f"F{fold}", run_dir / f"F{fold}")
+
+    for fold_number in train_folds:
         model, predictions, info = train_fold(fold_number)
         info.update(experiment_name=EXPERIMENT_NAME, timestamp=timestamp)
         save_results(run_dir / f"F{fold_number}", model, predictions, info)
         status = "yakınsadı" if info["converged"] else info["optimization_message"]
         print(f"F{fold_number}: {status}, {info['n_iter']} iterasyon, {info['training_seconds']:.2f} sn")
+
+    if source is not None:
+        metadata = {
+            "experiment_name": EXPERIMENT_NAME,
+            "timestamp": timestamp,
+            "source_experiment": SOURCE_EXPERIMENT,
+            "source_timestamp": source.name,
+            "retrained_folds": train_folds,
+            "copied_folds": copied,
+            "max_iter": MAX_ITER,
+        }
+        (run_dir / "run_metadata.json").write_text(
+            json.dumps(metadata, indent=2, ensure_ascii=False), encoding="utf-8"
+        )
 
 
 if __name__ == "__main__":
