@@ -19,8 +19,8 @@ from credit_insight.models.logistic_regression import EXTENDED_FEATURES, compute
 from credit_insight.models.mlp import MLP
 
 
-EXPERIMENT_NAME = "weight_decay_1e-4"
-WEIGHT_DECAY = 0.0001
+EXPERIMENT_NAME = "hidden_64_32"
+WEIGHT_DECAY = 0.0
 USE_CLASS_WEIGHT = True
 CLASS_WEIGHT_LAMBDA = 0.40
 DROPOUT = 0.2
