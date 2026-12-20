@@ -23,8 +23,9 @@ from credit_insight.models.logistic_regression import (
 from credit_insight.models.mlp import MLP
 
 
-EXPERIMENT_NAME = "epoch_batch_grid_search"
-USE_GRID_SEARCH = True
+EXPERIMENT_NAME = "ordinal_cumulative_link"
+USE_GRID_SEARCH = False
+USE_ORDINAL = True
 EPOCH_GRID = [5, 10, 15, 20]
 BATCH_SIZE_GRID = [64, 128, 256]
 FOLDS = range(1, 6)
@@ -74,8 +75,9 @@ def train_model(
     weights = None
     if class_weights is not None:
         weights = torch.tensor([class_weights[k] for k in range(3)], dtype=torch.float32)
-    criterion = nn.CrossEntropyLoss(weight=weights).to(device)
-    eval_criterion = nn.CrossEntropyLoss(weight=weights)
+    loss_type = nn.NLLLoss if model.use_ordinal else nn.CrossEntropyLoss
+    criterion = loss_type(weight=weights).to(device)
+    eval_criterion = loss_type(weight=weights)
     targets = dataset.tensors[1]
     history = []
     checkpoints = EPOCH_GRID if USE_GRID_SEARCH else [EPOCHS]
@@ -106,12 +108,13 @@ def train_model(
 
 
 def build_predictions(
-    groups: pd.DataFrame, labels: pd.Series, logits: torch.Tensor
+    groups: pd.DataFrame, labels: pd.Series, logits: torch.Tensor, use_ordinal: bool
 ) -> pd.DataFrame:
     predictions = groups[["Source_Row", "Customer_ID"]].copy()
     predictions["y_true"] = labels.to_numpy()
     predictions["y_pred"] = logits.argmax(dim=1).numpy()
-    predictions[["proba_0", "proba_1", "proba_2"]] = torch.softmax(logits, dim=1).numpy()
+    probabilities = logits.exp() if use_ordinal else torch.softmax(logits, dim=1)
+    predictions[["proba_0", "proba_1", "proba_2"]] = probabilities.numpy()
     return predictions
 
 
@@ -157,7 +160,7 @@ def train_fold(
 ) -> dict[int, tuple[dict[str, pd.DataFrame], float]]:
     data, scaler, train, val = prepared
     torch.manual_seed(SEED)
-    model = MLP(dropout=dropout, use_batch_norm=USE_BATCH_NORM).to(device)
+    model = MLP(dropout=dropout, use_batch_norm=USE_BATCH_NORM, use_ordinal=USE_ORDINAL).to(device)
     class_weights = compute_fold_weights(data["y_train"], class_weight_lambda) if USE_CLASS_WEIGHT else None
     history, snapshots = train_model(
         model, train, val, device, fold, batch_size, class_weights, learning_rate
@@ -165,7 +168,9 @@ def train_fold(
     results = {}
     for epoch, (train_logits, val_logits, elapsed) in snapshots.items():
         predictions = {
-            split: build_predictions(data[f"{split}_groups"], data[f"y_{split}"], logits)
+            split: build_predictions(
+                data[f"{split}_groups"], data[f"y_{split}"], logits, model.use_ordinal
+            )
             for split, logits in (("train", train_logits), ("val", val_logits))
         }
         results[epoch] = predictions, elapsed
@@ -184,7 +189,9 @@ def train_fold(
         "batch_size": batch_size,
         "learning_rate": learning_rate,
         "optimizer": "Adam",
-        "loss": "CrossEntropyLoss",
+        "model_type": "Cumulative Link MLP (Proportional Odds)" if model.use_ordinal else "Multiclass MLP",
+        "use_ordinal": model.use_ordinal,
+        "loss": "NLLLoss" if model.use_ordinal else "CrossEntropyLoss",
         "class_weight": "partial" if USE_CLASS_WEIGHT else None,
         "use_class_weight": USE_CLASS_WEIGHT,
         "class_weight_lambda": class_weight_lambda if USE_CLASS_WEIGHT else None,
@@ -207,6 +214,8 @@ def train_fold(
         "val_samples": len(val),
         "weight_decay": WEIGHT_DECAY,
     }
+    if model.use_ordinal:
+        info["thresholds"] = [model.theta1.item(), (model.theta1 + model.gap).item()]
     save_results(run_dir / f"F{fold}", model, scaler, history, predictions, info)
     print(f"F{fold}/5 tamamlandı ({elapsed:.1f} sn)", flush=True)
     return results
