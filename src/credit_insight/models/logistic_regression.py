@@ -21,7 +21,7 @@ from sklearn.metrics import (
     roc_auc_score,
 )
 from sklearn.pipeline import Pipeline
-from sklearn.preprocessing import StandardScaler
+from sklearn.preprocessing import FunctionTransformer, StandardScaler
 from sklearn.utils.class_weight import compute_class_weight
 
 from credit_insight.data.cv_loader import load_fold
@@ -33,17 +33,27 @@ from credit_insight.preprocessing.outlier_treatment import (
 )
 
 
-EXPERIMENT_NAME = "outlier_treatment"
+EXPERIMENT_NAME = "polynomial_squared"
+USE_POLYNOMIAL_FEATURES = True
 USE_OUTLIER_TREATMENT = True
 FEATURE_MODE = "all"
 RATIO_FEATURES = ["Debt_to_Annual_Income", "EMI_to_Salary", "Investment_to_Salary"]
+PRE_SCALED_FEATURES = [
+    "Annual_Income",
+    "Monthly_Inhand_Salary",
+    "Outstanding_Debt",
+    "Credit_Utilization_Ratio",
+    "Total_EMI_per_month",
+    "Amount_invested_monthly",
+    *RATIO_FEATURES,
+]
 EXCLUDED_FEATURES = {
     "all": [],
     "no_ratios": RATIO_FEATURES,
     "no_ratios_no_total": [*RATIO_FEATURES, "Total_Accounts"],
 }
 CLASS_WEIGHT_LAMBDA = 0.60
-USE_GRID_SEARCH = True
+USE_GRID_SEARCH = False
 ALPHA_GRID = [0.01, 0.1, 1.0, 10.0, 100.0]
 LAMBDA_GRID = [0.25, 0.40, 0.50, 0.60, 0.75]
 FOLDS = range(1, 6)
@@ -106,12 +116,19 @@ def compute_fold_weights(y_train: pd.Series, strength: float) -> dict[int, float
     return dict(zip(classes.tolist(), weights.tolist()))
 
 
+def polynomial_feature_name(transformer: str, feature: str) -> str:
+    return f"{feature}_squared" if transformer == "squared" else feature
+
+
 def create_model(
-    class_weight: dict[int, float] | str | None, alpha: float, standardized_features: list[str]
+    class_weight: dict[int, float] | str | None,
+    alpha: float,
+    standardized_features: list[str],
+    square_sources: list[str],
 ) -> Model:
     params = {**MODEL_PARAMS, "class_weight": class_weight, "alpha": alpha}
     classifier = LogisticRegression(**params)
-    if not USE_EXTENDED_STANDARDIZATION:
+    if not USE_EXTENDED_STANDARDIZATION and not square_sources:
         return classifier
 
     transformer = ColumnTransformer(
@@ -119,7 +136,22 @@ def create_model(
         remainder="passthrough",
         verbose_feature_names_out=False,
     )
-    return Pipeline([("transformer", transformer), ("classifier", classifier)])
+    steps = [("transformer", transformer)]
+    if square_sources:
+        transformer.set_output(transform="pandas")
+        squares = Pipeline([
+            ("square", FunctionTransformer(np.square, validate=True, feature_names_out="one-to-one")),
+            ("scale", StandardScaler()),
+        ])
+        polynomial = ColumnTransformer(
+            [
+                ("original", "passthrough", slice(None)),
+                ("squared", squares, square_sources),
+            ],
+            verbose_feature_names_out=polynomial_feature_name,
+        )
+        steps.append(("polynomial", polynomial))
+    return Pipeline([*steps, ("classifier", classifier)])
 
 
 def build_predictions(
@@ -171,11 +203,19 @@ def train_fold(
         [name for name in EXTENDED_FEATURES if name in feature_names]
         if USE_EXTENDED_STANDARDIZATION else []
     )
+    square_sources = []
+    if USE_POLYNOMIAL_FEATURES:
+        excluded = EXCLUDED_FEATURES[FEATURE_MODE]
+        square_sources = [
+            name for name in PRE_SCALED_FEATURES + standardized_features if name not in excluded
+        ]
     mode = MODEL_PARAMS["class_weight"] if strength is None else "partial"
     if strength is None:
         strength = {"partial": CLASS_WEIGHT_LAMBDA, "balanced": 1.0}.get(mode)
     weights = compute_fold_weights(data["y_train"], strength) if strength is not None else None
-    model = create_model(weights if mode == "partial" else mode, alpha, standardized_features)
+    model = create_model(
+        weights if mode == "partial" else mode, alpha, standardized_features, square_sources
+    )
 
     with warnings.catch_warnings(record=True) as captured:
         warnings.simplefilter("always", ConvergenceWarning)
@@ -201,11 +241,12 @@ def train_fold(
 
     if isinstance(model, Pipeline):
         classifier = model.named_steps["classifier"]
-        transformed_names = model.named_steps["transformer"].get_feature_names_out().tolist()
+        transformed_names = model[:-1].get_feature_names_out().tolist()
     else:
         classifier = model
         transformed_names = feature_names
 
+    squared_names = transformed_names[len(feature_names):]
     training_info = {
         "fold_number": fold_number,
         "use_outlier_treatment": USE_OUTLIER_TREATMENT,
@@ -215,6 +256,11 @@ def train_fold(
         "feature_mode": FEATURE_MODE,
         "excluded_features": EXCLUDED_FEATURES[FEATURE_MODE],
         "standardized_features": standardized_features,
+        "use_polynomial_features": USE_POLYNOMIAL_FEATURES,
+        "polynomial_feature_count": len(squared_names),
+        "polynomial_feature_names": squared_names,
+        "polynomial_source_features": square_sources,
+        "polynomial_transform": "square_then_standard_scale" if square_sources else None,
         "feature_count": classifier.n_features_in_,
         "feature_names": feature_names,
         "transformed_feature_names": transformed_names,
@@ -336,6 +382,8 @@ def run_grid_search(run_dir: Path) -> None:
         "feature_mode": FEATURE_MODE,
         "excluded_features": EXCLUDED_FEATURES[FEATURE_MODE],
         "standardized_features": info["standardized_features"],
+        "use_polynomial_features": USE_POLYNOMIAL_FEATURES,
+        "polynomial_feature_names": info["polynomial_feature_names"],
         "selection_metric": "val_macro_f1_mean",
         "tie_breaker": "min_val_macro_f1_std",
         "best_params": None,
@@ -373,4 +421,6 @@ def main() -> None:
 
 
 if __name__ == "__main__":
-    main()
+    from credit_insight.models.logistic_regression import main as run_experiment
+
+    run_experiment()
