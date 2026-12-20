@@ -19,8 +19,8 @@ from credit_insight.models.logistic_regression import EXTENDED_FEATURES
 from credit_insight.models.mlp import MLP
 
 
-EXPERIMENT_NAME = "baseline"
-EPOCHS = 50
+EXPERIMENT_NAME = "epochs_10"
+EPOCHS = 10
 BATCH_SIZE = 128
 LEARNING_RATE = 0.001
 SEED = 42
