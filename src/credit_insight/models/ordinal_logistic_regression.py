@@ -38,7 +38,8 @@ from credit_insight.preprocessing.outlier_treatment import (
 )
 
 
-EXPERIMENT_NAME = "ordinal_polynomial_both"
+EXPERIMENT_NAME = "generalized_ordinal_polynomial_both"
+ORDINAL_MODE = "generalized"
 USE_GRID_SEARCH = False
 USE_POLYNOMIAL_FEATURES = True
 POLYNOMIAL_MODE = "both"
@@ -54,6 +55,8 @@ OUTPUT_DIR = Path(__file__).resolve().parents[3] / "outputs" / "LogisticRegressi
 
 
 class OrdinalLogisticRegression(ClassifierMixin, BaseEstimator):
+    model_type = "Proportional Odds (cumulative logit)"
+
     def __init__(
         self,
         alpha: float = 100.0,
@@ -66,25 +69,21 @@ class OrdinalLogisticRegression(ClassifierMixin, BaseEstimator):
         self.tol = tol
         self.class_weight = class_weight
 
-    def _objective(
-        self, params: np.ndarray, X: np.ndarray, y: np.ndarray, sample_weight: np.ndarray
-    ) -> tuple[float, np.ndarray]:
-        w = params[:-2]
-        theta, gap = params[-2:]
-        lower = theta - X @ w
+    @staticmethod
+    def _likelihood(
+        lower: np.ndarray, gap: np.ndarray, y: np.ndarray, sample_weight: np.ndarray
+    ) -> tuple[float, np.ndarray, np.ndarray]:
         upper = lower + gap
         poor, standard, good = y == 0, y == 1, y == 2
         separation = -np.expm1(-gap)
         standard_weights = sample_weight[standard]
-        standard_mass = standard_weights.sum()
         log_likelihood = (
             (sample_weight[poor] * log_expit(lower[poor])).sum()
             + (sample_weight[good] * log_expit(-upper[good])).sum()
             + (standard_weights * log_expit(upper[standard])).sum()
             + (standard_weights * log_expit(-lower[standard])).sum()
-            + standard_mass * np.log(separation)
+            + (standard_weights * np.log(separation[standard])).sum()
         )
-        loss = -log_likelihood + 0.5 * self.alpha * (w @ w)
 
         d_lower = np.zeros_like(lower)
         d_upper = np.zeros_like(upper)
@@ -93,11 +92,32 @@ class OrdinalLogisticRegression(ClassifierMixin, BaseEstimator):
         d_upper[standard] = -expit(-upper[standard])
         d_upper[good] = expit(upper[good])
         d_theta = sample_weight * (d_lower + d_upper)
-        d_gap = (sample_weight * d_upper).sum() - standard_mass * np.exp(-gap) / separation
+        d_gap = sample_weight * d_upper
+        d_gap[standard] -= standard_weights * np.exp(-gap[standard]) / separation[standard]
+        return -float(log_likelihood), d_theta, d_gap
+
+    def _objective(
+        self, params: np.ndarray, X: np.ndarray, y: np.ndarray, sample_weight: np.ndarray
+    ) -> tuple[float, np.ndarray]:
+        w = params[:-2]
+        theta, gap = params[-2:]
+        lower = theta - X @ w
+        loss, d_theta, d_gap = self._likelihood(lower, np.full_like(lower, gap), y, sample_weight)
+        loss += 0.5 * self.alpha * (w @ w)
         gradient = np.empty_like(params)
         gradient[:-2] = self.alpha * w - X.T @ d_theta
-        gradient[-2:] = d_theta.sum(), d_gap
+        gradient[-2:] = d_theta.sum(), d_gap.sum()
         return float(loss), gradient
+
+    def _initial(self, first: float, second: float) -> tuple[np.ndarray, list]:
+        initial = np.zeros(self.n_features_in_ + 2)
+        initial[-2:] = first, second - first
+        return initial, [(None, None)] * (self.n_features_in_ + 1) + [(1e-8, None)]
+
+    def _store_solution(self, params: np.ndarray) -> None:
+        theta, gap = params[-2:]
+        self.thresholds_ = np.array([theta, theta + gap])
+        self.coef_ = params[:-2].copy()
 
     def fit(self, X: np.ndarray, y: np.ndarray) -> Self:
         X, y = validate_data(self, X, y, dtype=np.float64)
@@ -110,36 +130,36 @@ class OrdinalLogisticRegression(ClassifierMixin, BaseEstimator):
             weights = np.array([self.class_weight[label] for label in self.classes_])
             sample_weight = weights[y.astype(int)]
         first, second = logit(counts.cumsum()[:2] / len(y))
-        initial = np.zeros(self.n_features_in_ + 2)
-        initial[-2:] = first, second - first
+        initial, bounds = self._initial(first, second)
         result = minimize(
             self._objective,
             initial,
             args=(X, y, sample_weight),
             method="L-BFGS-B",
             jac=True,
-            bounds=[(None, None)] * (self.n_features_in_ + 1) + [(1e-8, None)],
+            bounds=bounds,
             options={"maxiter": self.max_iter, "gtol": self.tol, "ftol": 1e-12},
         )
-        theta, gap = result.x[-2:]
-        self.thresholds_ = np.array([theta, theta + gap])
+        self._store_solution(result.x)
         if not np.isfinite(result.fun) or not self.thresholds_[0] < self.thresholds_[1]:
             raise ValueError("Geçersiz kayıp veya sıralanmamış eşikler.")
-        self.coef_ = result.x[:-2].copy()
         self.converged_ = bool(result.success)
         self.optimization_message_ = str(result.message)
         self.n_iter_ = int(result.nit)
         return self
 
+    def _logits(self, X: np.ndarray) -> tuple[np.ndarray, float | np.ndarray]:
+        first, second = self.thresholds_
+        return first - X @ self.coef_, second - first
+
     def predict_proba(self, X: np.ndarray) -> np.ndarray:
         check_is_fitted(self, ["coef_", "thresholds_"])
         X = validate_data(self, X, reset=False, dtype=np.float64)
-        score = X @ self.coef_
-        first, second = self.thresholds_
-        lower, upper = first - score, second - score
-        middle = expit(upper) * expit(-lower) * (-np.expm1(first - second))
+        lower, gap = self._logits(X)
+        upper = lower + gap
+        middle = expit(upper) * expit(-lower) * (-np.expm1(-gap))
         probabilities = np.column_stack((expit(lower), middle, expit(-upper)))
-        if (probabilities < 0).any() or not np.allclose(
+        if np.any(gap <= 0) or (probabilities < 0).any() or (probabilities > 1).any() or not np.allclose(
             probabilities.sum(axis=1), 1.0, atol=1e-12, rtol=0
         ):
             raise ValueError("Geçersiz sınıf olasılıkları.")
@@ -147,6 +167,109 @@ class OrdinalLogisticRegression(ClassifierMixin, BaseEstimator):
 
     def predict(self, X: np.ndarray) -> np.ndarray:
         return self.classes_[self.predict_proba(X).argmax(axis=1)]
+
+
+class GeneralizedOrdinalLogisticRegression(OrdinalLogisticRegression):
+    model_type = "Constrained Generalized Ordered Logistic Regression"
+    gap_floor = 1e-8
+    binary_smoothing = 1e-3
+
+    def __init__(
+        self,
+        geometry: dict[str, list],
+        alpha: float = 100.0,
+        max_iter: int = 5000,
+        tol: float = 1e-4,
+        class_weight: dict[int, float] | None = None,
+    ):
+        super().__init__(alpha, max_iter, tol, class_weight)
+        self.geometry = geometry
+
+    def _initial(self, first: float, second: float) -> tuple[np.ndarray, list]:
+        self.numeric_ = np.asarray(self.geometry["numeric"])
+        self.binary_ = np.asarray(self.geometry["binary"])
+        self.products_ = np.asarray(self.geometry["products"])
+        self.means_ = np.asarray(self.geometry["means"])
+        self.scales_ = np.asarray(self.geometry["scales"])
+        self.dimension_ = len(self.numeric_) + 1
+        self.triangle_ = np.tril_indices(self.dimension_)
+        self.factor_start_ = self.n_features_in_ + 1
+        self.factor_end_ = self.factor_start_ + len(self.triangle_[0])
+        initial = np.zeros(self.factor_end_ + len(self.binary_))
+        initial[self.n_features_in_] = first
+        factor = np.eye(self.dimension_) * 0.01
+        factor[0, 0] = np.sqrt(second - first)
+        initial[self.factor_start_:self.factor_end_] = factor[self.triangle_]
+        return initial, [(None, None)] * len(initial)
+
+    def _unpack(self, params: np.ndarray) -> tuple[np.ndarray, float, np.ndarray, np.ndarray]:
+        factor = np.zeros((self.dimension_, self.dimension_))
+        factor[self.triangle_] = params[self.factor_start_:self.factor_end_]
+        return (
+            params[:self.n_features_in_], params[self.n_features_in_],
+            factor, params[self.factor_end_:],
+        )
+
+    def _effective_gap(self, factor: np.ndarray, slopes: np.ndarray) -> tuple[float, np.ndarray]:
+        gram = factor.T @ factor
+        quadratic = gram[1:, 1:]
+        pairs = np.triu_indices(len(self.numeric_), 1)
+        products = np.concatenate((quadratic.diagonal(), 2 * quadratic[pairs]))
+        delta = np.zeros(self.n_features_in_)
+        delta[self.numeric_] = 2 * gram[0, 1:]
+        delta[self.products_] = products * self.scales_
+        delta[self.binary_] = slopes
+        offsets = (np.hypot(slopes, self.binary_smoothing) - slopes) / 2
+        intercept = self.gap_floor + gram[0, 0] + products @ self.means_ + offsets.sum()
+        return float(intercept), delta
+
+    def _gap(self, X: np.ndarray, factor: np.ndarray, slopes: np.ndarray) -> np.ndarray:
+        z = X[:, self.numeric_]
+        binary = X[:, self.binary_]
+        if np.any((binary != 0) & (binary != 1)):
+            raise ValueError("İkili özellikler yalnızca 0 veya 1 içermelidir.")
+        projected = z @ factor[:, 1:].T + factor[:, 0]
+        radius = np.hypot(slopes, self.binary_smoothing)
+        contribution = binary @ ((radius + slopes) / 2) + (1 - binary) @ ((radius - slopes) / 2)
+        return self.gap_floor + np.einsum("ij,ij->i", projected, projected) + contribution
+
+    def _objective(
+        self, params: np.ndarray, X: np.ndarray, y: np.ndarray, sample_weight: np.ndarray
+    ) -> tuple[float, np.ndarray]:
+        first, theta, factor, slopes = self._unpack(params)
+        _, delta = self._effective_gap(factor, slopes)
+        second = first - delta
+        gap = self._gap(X, factor, slopes)
+        loss, d_theta, d_gap = self._likelihood(theta - X @ first, gap, y, sample_weight)
+        loss += 0.5 * self.alpha * (first @ first + second @ second)
+
+        d_delta = X.T @ d_gap - self.alpha * second
+        d_offset = d_gap.sum()
+        d_products = d_delta[self.products_] * self.scales_ + d_offset * self.means_
+        d_gram = np.empty((self.dimension_, self.dimension_))
+        d_gram[0, 0] = d_offset
+        d_gram[0, 1:] = d_gram[1:, 0] = d_delta[self.numeric_]
+        block = d_gram[1:, 1:]
+        n = len(self.numeric_)
+        np.fill_diagonal(block, d_products[:n])
+        i, j = np.triu_indices(n, 1)
+        block[i, j] = block[j, i] = d_products[n:]
+        d_offsets = (slopes / np.hypot(slopes, self.binary_smoothing) - 1) / 2
+        gradient = np.empty_like(params)
+        gradient[:self.n_features_in_] = self.alpha * (first + second) - X.T @ d_theta
+        gradient[self.n_features_in_] = d_theta.sum()
+        gradient[self.factor_start_:self.factor_end_] = (2 * factor @ d_gram)[self.triangle_]
+        gradient[self.factor_end_:] = d_delta[self.binary_] + d_offset * d_offsets
+        return float(loss), gradient
+
+    def _store_solution(self, params: np.ndarray) -> None:
+        first, theta, self.factor_, self.slopes_ = self._unpack(params)
+        offset, delta = self._effective_gap(self.factor_, self.slopes_)
+        self.thresholds_ = np.array([theta, theta + offset])
+        self.coef_ = np.stack((first, first - delta))
+
+    def _logits(self, X: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
+        return self.thresholds_[0] - X @ self.coef_[0], self._gap(X, self.factor_, self.slopes_)
 
 
 FoldData = dict[str, pd.DataFrame | pd.Series]
@@ -206,39 +329,66 @@ def create_transformer() -> Pipeline:
     return Pipeline(steps)
 
 
+def polynomial_geometry(transformer: Pipeline) -> dict[str, list]:
+    if not (USE_EXTENDED_STANDARDIZATION and USE_POLYNOMIAL_FEATURES and POLYNOMIAL_MODE == "both"):
+        raise ValueError("Genelleştirilmiş model için 19 sayısal özellik ve both modu gereklidir.")
+    expanded = transformer.named_steps["polynomial"]
+    names = expanded.get_feature_names_out().tolist()
+    numeric = [names.index(name) for name in polynomial_sources()]
+    original = expanded.output_indices_["original"]
+    binary = [i for i in range(original.start, original.stop) if i not in numeric]
+    products, means, scales = [], [], []
+    for branch in ("squared", "interactions"):
+        scaler = expanded.named_transformers_[branch][-1]
+        section = expanded.output_indices_[branch]
+        products.extend(range(section.start, section.stop))
+        means.extend(scaler.mean_.tolist())
+        scales.extend(scaler.scale_.tolist())
+    if (len(numeric), len(binary), len(products)) != (19, 40, 190):
+        raise ValueError("Genelleştirilmiş model 19 sayısal, 40 ikili ve 190 polinom terimi gerektirir.")
+    return dict(numeric=numeric, binary=binary, products=products, means=means, scales=scales)
+
+
 def create_classifier(
-    y_train: pd.Series, alpha: float, strength: float
+    y_train: pd.Series, alpha: float, strength: float, transformer: Pipeline
 ) -> OrdinalLogisticRegression:
     weights = compute_fold_weights(y_train, strength) if USE_CLASS_WEIGHT else None
-    return OrdinalLogisticRegression(alpha=alpha, class_weight=weights)
+    if ORDINAL_MODE == "proportional":
+        return OrdinalLogisticRegression(alpha=alpha, class_weight=weights)
+    if ORDINAL_MODE == "generalized":
+        return GeneralizedOrdinalLogisticRegression(
+            polynomial_geometry(transformer), alpha=alpha, class_weight=weights
+        )
+    raise ValueError(f"Geçersiz ORDINAL_MODE: {ORDINAL_MODE}")
 
 
-def fit_and_predict(
+def predict_splits(
     model: Pipeline | OrdinalLogisticRegression, data: FoldData
-) -> tuple[dict[str, pd.DataFrame], float]:
-    start = perf_counter()
-    model.fit(data["X_train"], data["y_train"])
-    elapsed = perf_counter() - start
-    predictions = {
+) -> dict[str, pd.DataFrame]:
+    return {
         split: build_predictions(
             model, data[f"X_{split}"], data[f"y_{split}"], data[f"{split}_groups"]
         )
         for split in ("train", "val")
     }
-    return predictions, elapsed
 
 
 def train_fold(fold_number: int) -> tuple[Pipeline, dict[str, pd.DataFrame], dict[str, object]]:
     data, treatment = prepare_fold(fold_number)
     transformer = create_transformer()
-    classifier = create_classifier(data["y_train"], 100.0, CLASS_WEIGHT_LAMBDA)
+    start = perf_counter()
+    X_train = transformer.fit_transform(data["X_train"])
+    classifier = create_classifier(data["y_train"], 100.0, CLASS_WEIGHT_LAMBDA, transformer)
+    classifier.fit(X_train, data["y_train"])
+    elapsed = perf_counter() - start
     model = Pipeline([("transformer", transformer), ("classifier", classifier)])
-    predictions, elapsed = fit_and_predict(model, data)
+    predictions = predict_splits(model, data)
     transformed_names = transformer.get_feature_names_out().tolist()
     polynomial_names = transformed_names[data["X_train"].shape[1]:]
     info = {
         "fold_number": fold_number,
-        "model_type": "Proportional Odds (cumulative logit)",
+        "ordinal_mode": ORDINAL_MODE,
+        "model_type": classifier.model_type,
         "thresholds": classifier.thresholds_.tolist(),
         "use_outlier_treatment": USE_OUTLIER_TREATMENT,
         "outlier_treatment": treatment,
@@ -268,6 +418,16 @@ def train_fold(fold_number: int) -> tuple[Pipeline, dict[str, pd.DataFrame], dic
         "convergence_warnings": [] if classifier.converged_ else [classifier.optimization_message_],
         "training_seconds": elapsed,
     }
+    if isinstance(classifier, GeneralizedOrdinalLogisticRegression):
+        info.update(
+            gap_parameterization="positive_quadratic_with_binary_offsets",
+            gap_floor=classifier.gap_floor,
+            binary_smoothing=classifier.binary_smoothing,
+            effective_coefficients=classifier.coef_.tolist(),
+            coefficient_count=classifier.coef_.size,
+            parameter_count=classifier.coef_.size + 2,
+            l2_penalty="both_effective_coefficient_vectors",
+        )
     return model, predictions, info
 
 
@@ -293,8 +453,11 @@ def run_grid_search(run_dir: Path) -> None:
         data["X_train"] = transformer.fit_transform(data["X_train"])
         data["X_val"] = transformer.transform(data["X_val"])
         for alpha, strength in combinations:
-            classifier = create_classifier(data["y_train"], alpha, strength)
-            predictions, elapsed = fit_and_predict(classifier, data)
+            classifier = create_classifier(data["y_train"], alpha, strength, transformer)
+            start = perf_counter()
+            classifier.fit(data["X_train"], data["y_train"])
+            elapsed = perf_counter() - start
+            predictions = predict_splits(classifier, data)
             rows.append({
                 "alpha": alpha,
                 "lambda": strength,
@@ -315,7 +478,8 @@ def run_grid_search(run_dir: Path) -> None:
     report = {
         "experiment_name": "ordinal_grid_search",
         "timestamp": run_dir.name,
-        "model_type": "Proportional Odds (cumulative logit)",
+        "ordinal_mode": ORDINAL_MODE,
+        "model_type": classifier.model_type,
         "sklearn_version": sklearn.__version__,
         "alpha_grid": ALPHA_GRID,
         "lambda_grid": LAMBDA_GRID,
