@@ -23,9 +23,11 @@ from credit_insight.models.logistic_regression import (
 from credit_insight.models.mlp import MLP
 
 
-EXPERIMENT_NAME = "ordinal_cumulative_link"
+EXPERIMENT_NAME = "ordinal_epoch_analysis"
 USE_GRID_SEARCH = False
 USE_ORDINAL = True
+USE_EPOCH_ANALYSIS = True
+ANALYSIS_EPOCHS = [10, 15, 20, 25, 30]
 EPOCH_GRID = [5, 10, 15, 20]
 BATCH_SIZE_GRID = [64, 128, 256]
 FOLDS = range(1, 6)
@@ -39,6 +41,14 @@ BATCH_SIZE = 128
 LEARNING_RATE = 0.0004
 SEED = 42
 OUTPUT_DIR = Path(__file__).resolve().parents[3] / "outputs" / "MLP"
+
+
+def checkpoints_for_run() -> list[int]:
+    if USE_GRID_SEARCH:
+        return EPOCH_GRID
+    if USE_EPOCH_ANALYSIS and USE_ORDINAL:
+        return ANALYSIS_EPOCHS
+    return [EPOCHS]
 
 
 def make_dataset(X: pd.DataFrame, y: pd.Series, scaler: StandardScaler) -> TensorDataset:
@@ -80,7 +90,7 @@ def train_model(
     eval_criterion = loss_type(weight=weights)
     targets = dataset.tensors[1]
     history = []
-    checkpoints = EPOCH_GRID if USE_GRID_SEARCH else [EPOCHS]
+    checkpoints = checkpoints_for_run()
     snapshots = {}
     elapsed = 0.0
     for epoch in range(1, max(checkpoints) + 1):
@@ -94,14 +104,27 @@ def train_model(
 
         logits = predict_logits(model, ordered_loader, device)
         train_loss = eval_criterion(logits, targets).item()
-        macro_f1 = f1_score(targets.numpy(), logits.argmax(dim=1).numpy(), average="macro")
-        history.append({"epoch": epoch, "train_loss": train_loss, "train_macro_f1": macro_f1})
+        predicted = logits.argmax(dim=1)
+        macro_f1 = f1_score(targets.numpy(), predicted.numpy(), average="macro")
+        record = {"epoch": epoch, "train_loss": train_loss, "train_macro_f1": macro_f1}
+        if USE_EPOCH_ANALYSIS and model.use_ordinal and not USE_GRID_SEARCH:
+            gap = model.gap.detach()
+            record.update(
+                theta1=model.theta1.item(),
+                theta2=(model.theta1.detach() + gap).item(),
+                threshold_gap=gap.item(),
+            )
+            counts = torch.bincount(predicted, minlength=3).tolist()
+            for label, count in zip(("poor", "standard", "good"), counts):
+                record[f"train_pred_{label}_count"] = count
+                record[f"train_pred_{label}_rate"] = count / len(targets)
+        history.append(record)
         elapsed += perf_counter() - start
         if epoch in checkpoints:
             snapshots[epoch] = logits, predict_logits(model, val_loader, device), elapsed
         if not USE_GRID_SEARCH:
             print(
-                f"F{fold}/5 | Epoch {epoch}/{EPOCHS} | Loss {train_loss:.5f} | Macro F1 {macro_f1:.5f}",
+                f"F{fold}/5 | Epoch {epoch}/{max(checkpoints)} | Loss {train_loss:.5f} | Macro F1 {macro_f1:.5f}",
                 flush=True,
             )
     return pd.DataFrame(history), snapshots
@@ -176,6 +199,11 @@ def train_fold(
         results[epoch] = predictions, elapsed
     if USE_GRID_SEARCH:
         return results
+    if USE_EPOCH_ANALYSIS and model.use_ordinal:
+        folder = run_dir / f"F{fold}"
+        folder.mkdir(exist_ok=False)
+        history.to_csv(folder / "training_history.csv", index=False)
+        return results
 
     predictions, elapsed = results[EPOCHS]
     info = {
@@ -234,11 +262,12 @@ def evaluate_fold(predictions: dict[str, pd.DataFrame]) -> dict[str, float]:
 
 
 def run_grid_search(run_dir: Path, device: torch.device) -> None:
+    batch_sizes = BATCH_SIZE_GRID if USE_GRID_SEARCH else [BATCH_SIZE]
     rows = []
     oof = {}
     for fold in FOLDS:
         prepared = prepare_fold(fold)
-        for batch_size in BATCH_SIZE_GRID:
+        for batch_size in batch_sizes:
             results = train_fold(fold, run_dir, device, prepared, batch_size=batch_size)
             for epoch, (predictions, elapsed) in results.items():
                 rows.append({
@@ -269,8 +298,9 @@ def run_grid_search(run_dir: Path, device: torch.device) -> None:
         "timestamp": run_dir.name,
         "best_params": best_params,
         "performance": performance,
-        "epoch_grid": EPOCH_GRID,
-        "batch_size_grid": BATCH_SIZE_GRID,
+        "epoch_grid": checkpoints_for_run(),
+        "batch_size_grid": batch_sizes,
+        "use_ordinal": USE_ORDINAL,
         "learning_rate": LEARNING_RATE,
         "dropout": DROPOUT,
         "class_weight_lambda": CLASS_WEIGHT_LAMBDA,
@@ -291,7 +321,7 @@ def main() -> None:
     timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
     run_dir = OUTPUT_DIR / EXPERIMENT_NAME / timestamp
     run_dir.mkdir(parents=True, exist_ok=False)
-    if USE_GRID_SEARCH:
+    if USE_GRID_SEARCH or (USE_EPOCH_ANALYSIS and USE_ORDINAL):
         run_grid_search(run_dir, device)
         return
     for fold in FOLDS:
