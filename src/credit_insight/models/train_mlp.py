@@ -19,9 +19,9 @@ from credit_insight.models.logistic_regression import EXTENDED_FEATURES, compute
 from credit_insight.models.mlp import MLP
 
 
-EXPERIMENT_NAME = "partial_weight_0p6"
+EXPERIMENT_NAME = "partial_weight_0p4"
 USE_CLASS_WEIGHT = True
-CLASS_WEIGHT_LAMBDA = 0.60
+CLASS_WEIGHT_LAMBDA = 0.40
 DROPOUT = 0.2
 EPOCHS = 10
 BATCH_SIZE = 128
