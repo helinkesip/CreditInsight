@@ -38,10 +38,10 @@ from credit_insight.preprocessing.outlier_treatment import (
 )
 
 
-EXPERIMENT_NAME = "ordinal_polynomial_squared"
+EXPERIMENT_NAME = "ordinal_polynomial_interactions"
 USE_GRID_SEARCH = False
 USE_POLYNOMIAL_FEATURES = True
-POLYNOMIAL_MODE = "squared"
+POLYNOMIAL_MODE = "interactions"
 ALPHA_GRID = [0.01, 0.1, 1.0, 10.0, 100.0]
 LAMBDA_GRID = [0.25, 0.40, 0.50, 0.60, 0.75]
 FOLDS = range(1, 6)
