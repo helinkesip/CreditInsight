@@ -19,7 +19,8 @@ from credit_insight.models.logistic_regression import EXTENDED_FEATURES, compute
 from credit_insight.models.mlp import MLP
 
 
-EXPERIMENT_NAME = "partial_weight_0p4"
+EXPERIMENT_NAME = "weight_decay_1e-4"
+WEIGHT_DECAY = 0.0001
 USE_CLASS_WEIGHT = True
 CLASS_WEIGHT_LAMBDA = 0.40
 DROPOUT = 0.2
@@ -51,7 +52,11 @@ def train_model(
 ) -> tuple[pd.DataFrame, torch.Tensor]:
     train_loader = DataLoader(dataset, batch_size=BATCH_SIZE, shuffle=True)
     ordered_loader = DataLoader(dataset, batch_size=BATCH_SIZE, shuffle=False)
-    optimizer = torch.optim.Adam(model.parameters(), lr=LEARNING_RATE)
+    optimizer = torch.optim.Adam(
+        model.parameters(),
+        lr=LEARNING_RATE,
+        weight_decay=WEIGHT_DECAY
+    )
     weights = None
     if class_weights is not None:
         weights = torch.tensor([class_weights[k] for k in range(3)], dtype=torch.float32)
@@ -159,6 +164,7 @@ def train_fold(fold: int, run_dir: Path, device: torch.device) -> None:
         "standardized_features": EXTENDED_FEATURES,
         "train_samples": len(train),
         "val_samples": len(val),
+        "weight_decay": WEIGHT_DECAY,
     }
     save_results(run_dir / f"F{fold}", model, scaler, history, predictions, info)
     print(f"F{fold}/5 tamamlandı ({elapsed:.1f} sn)", flush=True)
