@@ -14,16 +14,19 @@ from scipy.special import expit, log_expit, logit
 from sklearn.base import BaseEstimator, ClassifierMixin
 from sklearn.compose import ColumnTransformer
 from sklearn.metrics import cohen_kappa_score, mean_absolute_error
-from sklearn.pipeline import Pipeline
-from sklearn.preprocessing import StandardScaler
+from sklearn.pipeline import Pipeline, make_pipeline
+from sklearn.preprocessing import FunctionTransformer, PolynomialFeatures, StandardScaler
 from sklearn.utils.validation import check_is_fitted, validate_data
 
 from credit_insight.data.cv_loader import load_fold
 from credit_insight.models.logistic_regression import (
+    EXTENDED_FEATURES,
+    PRE_SCALED_FEATURES,
     build_predictions,
     compute_fold_weights,
     evaluate_predictions,
     json_default,
+    polynomial_feature_name,
     save_results,
     summarize_grid,
 )
@@ -35,8 +38,10 @@ from credit_insight.preprocessing.outlier_treatment import (
 )
 
 
-EXPERIMENT_NAME = "ordinal_partial_weight_0p6"
-USE_GRID_SEARCH = True
+EXPERIMENT_NAME = "ordinal_polynomial_squared"
+USE_GRID_SEARCH = False
+USE_POLYNOMIAL_FEATURES = True
+POLYNOMIAL_MODE = "squared"
 ALPHA_GRID = [0.01, 0.1, 1.0, 10.0, 100.0]
 LAMBDA_GRID = [0.25, 0.40, 0.50, 0.60, 0.75]
 FOLDS = range(1, 6)
@@ -46,18 +51,6 @@ USE_EXTENDED_STANDARDIZATION = True
 USE_OUTLIER_TREATMENT = True
 FEATURE_MODE = "all"
 OUTPUT_DIR = Path(__file__).resolve().parents[3] / "outputs" / "LogisticRegression"
-EXTENDED_FEATURES = [
-    "Age",
-    "Num_Bank_Accounts",
-    "Num_Credit_Card",
-    "Num_of_Loan",
-    "Delay_from_due_date",
-    "Num_of_Delayed_Payment",
-    "Num_Credit_Inquiries",
-    "Credit_History_Age",
-    "Total_Accounts",
-    "Unique_Loan_Types",
-]
 
 
 class OrdinalLogisticRegression(ClassifierMixin, BaseEstimator):
@@ -182,13 +175,35 @@ def prepare_fold(fold_number: int) -> tuple[FoldData, dict[str, object]]:
     }
 
 
-def create_transformer() -> ColumnTransformer:
+def polynomial_sources() -> list[str]:
+    if not USE_POLYNOMIAL_FEATURES:
+        return []
+    return PRE_SCALED_FEATURES + (EXTENDED_FEATURES if USE_EXTENDED_STANDARDIZATION else [])
+
+
+def create_transformer() -> Pipeline:
     standardized = EXTENDED_FEATURES if USE_EXTENDED_STANDARDIZATION else []
-    return ColumnTransformer(
+    scaler = ColumnTransformer(
         [("scale", StandardScaler(), standardized)],
         remainder="passthrough",
         verbose_feature_names_out=False,
     )
+    steps = [("scale_inputs", scaler)]
+    if USE_POLYNOMIAL_FEATURES:
+        if POLYNOMIAL_MODE not in ("squared", "interactions", "both"):
+            raise ValueError(f"Geçersiz POLYNOMIAL_MODE: {POLYNOMIAL_MODE}")
+        scaler.set_output(transform="pandas")
+        sources = polynomial_sources()
+        branches = [("original", "passthrough", slice(None))]
+        if POLYNOMIAL_MODE in ("squared", "both"):
+            square = FunctionTransformer(np.square, validate=True, feature_names_out="one-to-one")
+            branches.append(("squared", make_pipeline(square, StandardScaler()), sources))
+        if POLYNOMIAL_MODE in ("interactions", "both"):
+            pairs = PolynomialFeatures(degree=(2, 2), interaction_only=True, include_bias=False)
+            branches.append(("interactions", make_pipeline(pairs, StandardScaler()), sources))
+        expanded = ColumnTransformer(branches, verbose_feature_names_out=polynomial_feature_name)
+        steps.append(("polynomial", expanded))
+    return Pipeline(steps)
 
 
 def create_classifier(
@@ -219,6 +234,8 @@ def train_fold(fold_number: int) -> tuple[Pipeline, dict[str, pd.DataFrame], dic
     classifier = create_classifier(data["y_train"], 100.0, CLASS_WEIGHT_LAMBDA)
     model = Pipeline([("transformer", transformer), ("classifier", classifier)])
     predictions, elapsed = fit_and_predict(model, data)
+    transformed_names = transformer.get_feature_names_out().tolist()
+    polynomial_names = transformed_names[data["X_train"].shape[1]:]
     info = {
         "fold_number": fold_number,
         "model_type": "Proportional Odds (cumulative logit)",
@@ -232,7 +249,12 @@ def train_fold(fold_number: int) -> tuple[Pipeline, dict[str, pd.DataFrame], dic
         "standardized_features": EXTENDED_FEATURES if USE_EXTENDED_STANDARDIZATION else [],
         "feature_count": classifier.n_features_in_,
         "feature_names": data["X_train"].columns.tolist(),
-        "transformed_feature_names": transformer.get_feature_names_out().tolist(),
+        "transformed_feature_names": transformed_names,
+        "use_polynomial_features": USE_POLYNOMIAL_FEATURES,
+        "polynomial_mode": POLYNOMIAL_MODE if USE_POLYNOMIAL_FEATURES else None,
+        "polynomial_feature_count": len(polynomial_names),
+        "polynomial_feature_names": polynomial_names,
+        "polynomial_source_features": polynomial_sources(),
         "classes": classifier.classes_.tolist(),
         "model_params": {**classifier.get_params(), "solver": "L-BFGS-B"},
         "use_class_weight": USE_CLASS_WEIGHT,
@@ -307,6 +329,8 @@ def run_grid_search(run_dir: Path) -> None:
         "feature_mode": FEATURE_MODE,
         "feature_count": classifier.n_features_in_,
         "use_extended_standardization": USE_EXTENDED_STANDARDIZATION,
+        "use_polynomial_features": USE_POLYNOMIAL_FEATURES,
+        "polynomial_mode": POLYNOMIAL_MODE if USE_POLYNOMIAL_FEATURES else None,
         "standardized_features": EXTENDED_FEATURES if USE_EXTENDED_STANDARDIZATION else [],
         "use_outlier_treatment": USE_OUTLIER_TREATMENT,
         "outlier_treatment": treatments,
