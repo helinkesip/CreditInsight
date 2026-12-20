@@ -1,0 +1,71 @@
+{
+  "seed": 42,
+  "fixed": {
+    "criterion": "gini",
+    "random_state": 42,
+    "n_jobs": -1
+  },
+  "space": {
+    "n_estimators": [
+      200,
+      300,
+      500
+    ],
+    "max_depth": [
+      10,
+      15,
+      20,
+      25
+    ],
+    "min_samples_leaf": [
+      5,
+      10,
+      20,
+      30,
+      50
+    ],
+    "min_samples_split": [
+      2,
+      10,
+      20,
+      40
+    ],
+    "max_features": [
+      "sqrt",
+      "log2",
+      0.3,
+      0.5
+    ],
+    "lambda": [
+      0.25,
+      0.5,
+      0.75
+    ]
+  },
+  "reference": {
+    "parameters": {
+      "n_estimators": 300,
+      "criterion": "gini",
+      "max_depth": 15,
+      "max_features": "sqrt",
+      "class_weight": null,
+      "random_state": 42,
+      "n_jobs": -1,
+      "min_samples_leaf": 20
+    },
+    "sklearn": "1.10.0",
+    "cv_sha256": "38560100699223c8cef2849eaccf5b63946156ad805e3abc8f397483e1e2f566",
+    "index_sha256": "8842eadbaf00524d6f40bc16405d2bcd7ea47ba44ed7afcb1d59bd9216195709",
+    "methods": [
+      "None",
+      "partial_0.25",
+      "partial_0.50",
+      "partial_0.75",
+      "balanced",
+      "balanced_subsample"
+    ]
+  },
+  "method": "partial_0.50",
+  "candidates_sha256": "85f5ba0afb819cec0e92a7d864107d917a6f571ec3384e9a82167aecdf544e66",
+  "sklearn": "1.10.0"
+}
