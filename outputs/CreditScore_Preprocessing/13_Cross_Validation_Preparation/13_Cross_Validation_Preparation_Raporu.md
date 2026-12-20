@@ -1,6 +1,6 @@
 # CreditInsight · Çapraz doğrulama veri altyapısı
 
-Beş ortak müşteri fold'u temizlenmiş eğitim verisindeki 70.000 satır ve 8.750 müşteri üzerinden üretildi. StratifiedGroupKFold hedef sınıflarıyla ve Customer_ID gruplarıyla çalıştı. Her müşteri bir fold'da validation, dört fold'da eğitim tarafında yer alıyor. Eğitim ve validation müşteri kesişimi her fold'da sıfır. Fold validation kümelerinin birleşimi tüm eğitim müşterilerini bir kez kapsıyor.
+Mevcut beş müşteri fold'u 70.000 satır ve 8.750 müşteri için arşivden okundu. Fold üyelikleri ve satır sırası korundu. Her müşteri bir fold'da validation, dört fold'da eğitim tarafında yer alıyor. Eğitim ve validation müşteri kesişimi her fold'da sıfır. Fold validation kümelerinin birleşimi tüm eğitim müşterilerini bir kez kapsıyor.
 
 ## Dönüşümler ve özellik şeması
 
@@ -9,6 +9,9 @@ Fold'lara göre Tree-based/Scaled sütun sayıları F1 59/59, F2 59/59, F3 59/59
 Her fold'un doldurucusu, yardımcı Random Forest modelleri, medyanları, encoder kategorileri ve varsa ölçek istatistikleri o fold'un eğitim müşterilerinden öğrenildi. Validation dönüşümü fit edilmiş nesne durumunu değiştirmedi. Geçmiş kullanan tahminler ilk beş ayda gelecek aylar çıkarıldığında aynı kaldı.
 
 ## Metodolojik sınırlama
+
+Ortak uç değer düzeltmesinde yedek medyan ve güvenilir geçmiş kullanıldı. Medyanlar yalnız fold eğitiminde hesaplandı. Düzeltme sayılarına 08_outlier_corrections.csv dosyasından ulaşılır.
+
 
 Temizlik eşikleri, doldurma yöntemi kararları ve baseline tasarımı önceki çalışmalarda v1 eğitim kümesinin tamamı incelenerek belirlendi. Fold'lardaki parametre fit işlemleri ayrık olsa da bu tasarım, ön işleme stratejisinin tüm seçim sürecini iç içe CV ile yeniden değerlendirmez. Sonuçların yorumu bu dondurulmuş protokol için geçerlidir.
 

@@ -1,15 +1,23 @@
 {
+  "split_metadata_migration": {
+    "original_sha256": "34b544fc7e9091d1de2331f7dda96556f8f1439cfe0c02be49ab59ad299c0dca",
+    "added_fields": [
+      "index_sha256",
+      "index_hash_format"
+    ],
+    "original_format": "CRLF, no trailing newline"
+  },
   "version": "v1",
   "source_sha256": "d2ebcc056a64c48710b1aeb96777155835d372d7ad202529f64666011d214da0",
   "input_sha256": {
     "train.csv": "d2ebcc056a64c48710b1aeb96777155835d372d7ad202529f64666011d214da0",
-    "split_metadata.json": "34b544fc7e9091d1de2331f7dda96556f8f1439cfe0c02be49ab59ad299c0dca",
+    "split_metadata.json": "ed96b75815cf02c5ec18d44eff7997cccbfa21707d03d9e6b0a397b985c800a3",
     "train_indices.npy": "7b40fcb02d64a1583277392cc8647a29ac7a04003a6c1438ab8846650509070e",
     "val_indices.npy": "52f54020d4b010d45c0358b70f6c0abb7eb7db66e42552e3b859f694aac96407",
     "holdout_indices.npy": "808eb8f9c5336c5a2f8e10de3e8395d4fd9a99a6a1dd00fd50a098388c5b64cf"
   },
   "parquet_sha256": {
-    "train": "90cd9093d4e62bee56e682e15cb2e17091582436d3ce39b2f112634fa6aedb1a",
+    "train": "d26212bf092a722c56e01e10910680512ceba777877cef08637277c1f7b6e441",
     "val": "0aa9045bb4ef2a55097713b1ba3c07ee5c012eb1f7523fa84b77c8d18e7b0994",
     "holdout": "6ceb484e3e7e921f6e80bc9f748b6f3cef9e4b9fbdd3f8638fe13ff851ffa7cc"
   },
@@ -108,5 +116,12 @@
     "pandas": "2.3.3",
     "numpy": "2.5.5",
     "pyarrow": "26.0.1"
+  },
+  "train_regeneration": {
+    "previous_sha256": "90cd9093d4e62bee56e682e15cb2e17091582436d3ce39b2f112634fa6aedb1a",
+    "source_sha256": "d2ebcc056a64c48710b1aeb96777155835d372d7ad202529f64666011d214da0",
+    "train_indices_sha256": "7b40fcb02d64a1583277392cc8647a29ac7a04003a6c1438ab8846650509070e",
+    "exact_repeat_verified": true,
+    "scope": "train"
   }
 }

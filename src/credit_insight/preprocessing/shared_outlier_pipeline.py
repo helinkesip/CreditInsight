@@ -8,9 +8,8 @@ import pandas as pd
 from sklearn.base import BaseEstimator
 from sklearn.utils.validation import check_is_fitted
 
-from credit_score_features import FeaturePreprocessor
-
 from . import outlier_treatment
+from .credit_score_features import FeaturePreprocessor
 
 POLICY = "credit-score-chronological-outliers-v1"
 MODULE_FILES = (
@@ -88,7 +87,7 @@ class OutlierFeaturePreprocessor(FeaturePreprocessor):
     def fit_imputed(self, X, fitted_imputer=None, *, cleaned):
         corrector = ChronologicalOutliers().fit(X, cleaned)
         corrected, _ = corrector.transform(X, cleaned)
-        from credit_score_features import feature_frame
+        from .credit_score_features import feature_frame
 
         prepared, _ = feature_frame(corrected, self.metadata)
         return self.fit_engineered(prepared, fitted_imputer, outliers=corrector)
@@ -99,7 +98,7 @@ class OutlierFeaturePreprocessor(FeaturePreprocessor):
         return super().fit_engineered(prepared, fitted_imputer=fitted_imputer)
 
     def fit_cleaned(self, X):
-        from credit_score_imputation import CreditScoreImputer
+        from .credit_score_imputation import CreditScoreImputer
 
         imputer = CreditScoreImputer(self.metadata, hybrid_fields=self.hybrid_fields).fit(X)
         return self.fit_imputed(imputer.transform(X)[0], fitted_imputer=imputer, cleaned=X)

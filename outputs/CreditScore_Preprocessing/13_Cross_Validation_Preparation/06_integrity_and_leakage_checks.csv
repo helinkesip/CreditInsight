@@ -121,5 +121,6 @@ F5,scaled,"val satır hizası, sütun sırası ve sonlu değerler",Geçti
 F5,scaled,val ikili göstergeler özgün ölçekte,Geçti
 F5,scaled,Özellik listesi kayıtlı sırayı koruyor,Geçti
 F5,,"Tree-based ve Scaled kaynak satır, müşteri, hedef ve sıra uyumu",Geçti
+,,F1–F5 arşivi birebir korundu,Geçti
 ,,Kaynak Parquet ve v1 train indeks özeti değişmedi,Geçti
 ,,Dört model için beş ortak fold ve on dönüşüm var,Geçti
