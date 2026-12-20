@@ -1,7 +1,6 @@
 import json
 import platform
 from datetime import datetime
-from itertools import product
 from pathlib import Path
 from time import perf_counter
 
@@ -24,20 +23,19 @@ from credit_insight.models.logistic_regression import (
 from credit_insight.models.mlp import MLP
 
 
-EXPERIMENT_NAME = "extended_grid_search"
+EXPERIMENT_NAME = "epoch_batch_grid_search"
 USE_GRID_SEARCH = True
-LEARNING_RATE_GRID = [0.0001, 0.0002, 0.0003, 0.0004, 0.00045]
-DROPOUT_GRID = [0.2]
-LAMBDA_GRID = [0.20, 0.25, 0.30, 0.35]
+EPOCH_GRID = [5, 10, 15, 20]
+BATCH_SIZE_GRID = [64, 128, 256]
 FOLDS = range(1, 6)
 USE_BATCH_NORM = False
 WEIGHT_DECAY = 0.0
 USE_CLASS_WEIGHT = True
-CLASS_WEIGHT_LAMBDA = 0.40
+CLASS_WEIGHT_LAMBDA = 0.35
 DROPOUT = 0.2
 EPOCHS = 10
 BATCH_SIZE = 128
-LEARNING_RATE = 0.001
+LEARNING_RATE = 0.0004
 SEED = 42
 OUTPUT_DIR = Path(__file__).resolve().parents[3] / "outputs" / "MLP"
 
@@ -58,12 +56,16 @@ def predict_logits(model: MLP, loader: DataLoader, device: torch.device) -> torc
 
 
 def train_model(
-    model: MLP, dataset: TensorDataset, device: torch.device, fold: int,
+    model: MLP, dataset: TensorDataset, val: TensorDataset, device: torch.device, fold: int,
+    batch_size: int,
     class_weights: dict[int, float] | None = None,
     learning_rate: float = LEARNING_RATE,
-) -> tuple[pd.DataFrame, torch.Tensor]:
-    train_loader = DataLoader(dataset, batch_size=BATCH_SIZE, shuffle=True)
-    ordered_loader = DataLoader(dataset, batch_size=BATCH_SIZE, shuffle=False)
+) -> tuple[pd.DataFrame, dict[int, tuple[torch.Tensor, torch.Tensor, float]]]:
+    train_loader = DataLoader(dataset, batch_size=batch_size, shuffle=True)
+    ordered_loader = DataLoader(dataset, batch_size=batch_size, shuffle=False)
+    val_loader = DataLoader(
+        val, batch_size=batch_size, shuffle=False, generator=torch.Generator().manual_seed(SEED)
+    )
     optimizer = torch.optim.Adam(
         model.parameters(),
         lr=learning_rate,
@@ -76,7 +78,11 @@ def train_model(
     eval_criterion = nn.CrossEntropyLoss(weight=weights)
     targets = dataset.tensors[1]
     history = []
-    for epoch in range(1, EPOCHS + 1):
+    checkpoints = EPOCH_GRID if USE_GRID_SEARCH else [EPOCHS]
+    snapshots = {}
+    elapsed = 0.0
+    for epoch in range(1, max(checkpoints) + 1):
+        start = perf_counter()
         model.train()
         for features, labels in train_loader:
             optimizer.zero_grad()
@@ -88,12 +94,15 @@ def train_model(
         train_loss = eval_criterion(logits, targets).item()
         macro_f1 = f1_score(targets.numpy(), logits.argmax(dim=1).numpy(), average="macro")
         history.append({"epoch": epoch, "train_loss": train_loss, "train_macro_f1": macro_f1})
+        elapsed += perf_counter() - start
+        if epoch in checkpoints:
+            snapshots[epoch] = logits, predict_logits(model, val_loader, device), elapsed
         if not USE_GRID_SEARCH:
             print(
                 f"F{fold}/5 | Epoch {epoch}/{EPOCHS} | Loss {train_loss:.5f} | Macro F1 {macro_f1:.5f}",
                 flush=True,
             )
-    return pd.DataFrame(history), logits
+    return pd.DataFrame(history), snapshots
 
 
 def build_predictions(
@@ -141,27 +150,29 @@ def train_fold(
     run_dir: Path,
     device: torch.device,
     prepared: PreparedFold,
+    batch_size: int = BATCH_SIZE,
     learning_rate: float = LEARNING_RATE,
     dropout: float = DROPOUT,
     class_weight_lambda: float = CLASS_WEIGHT_LAMBDA,
-) -> tuple[dict[str, pd.DataFrame], float]:
+) -> dict[int, tuple[dict[str, pd.DataFrame], float]]:
     data, scaler, train, val = prepared
     torch.manual_seed(SEED)
     model = MLP(dropout=dropout, use_batch_norm=USE_BATCH_NORM).to(device)
     class_weights = compute_fold_weights(data["y_train"], class_weight_lambda) if USE_CLASS_WEIGHT else None
-    start = perf_counter()
-    history, train_logits = train_model(model, train, device, fold, class_weights, learning_rate)
-    elapsed = perf_counter() - start
-
-    val_loader = DataLoader(val, batch_size=BATCH_SIZE, shuffle=False)
-    val_logits = predict_logits(model, val_loader, device)
-    predictions = {
-        split: build_predictions(data[f"{split}_groups"], data[f"y_{split}"], logits)
-        for split, logits in (("train", train_logits), ("val", val_logits))
-    }
+    history, snapshots = train_model(
+        model, train, val, device, fold, batch_size, class_weights, learning_rate
+    )
+    results = {}
+    for epoch, (train_logits, val_logits, elapsed) in snapshots.items():
+        predictions = {
+            split: build_predictions(data[f"{split}_groups"], data[f"y_{split}"], logits)
+            for split, logits in (("train", train_logits), ("val", val_logits))
+        }
+        results[epoch] = predictions, elapsed
     if USE_GRID_SEARCH:
-        return predictions, elapsed
+        return results
 
+    predictions, elapsed = results[EPOCHS]
     info = {
         "experiment_name": EXPERIMENT_NAME,
         "timestamp": run_dir.name,
@@ -170,7 +181,7 @@ def train_fold(
         "epochs": EPOCHS,
         "dropout": dropout,
         "use_batch_norm": USE_BATCH_NORM,
-        "batch_size": BATCH_SIZE,
+        "batch_size": batch_size,
         "learning_rate": learning_rate,
         "optimizer": "Adam",
         "loss": "CrossEntropyLoss",
@@ -198,7 +209,7 @@ def train_fold(
     }
     save_results(run_dir / f"F{fold}", model, scaler, history, predictions, info)
     print(f"F{fold}/5 tamamlandı ({elapsed:.1f} sn)", flush=True)
-    return predictions, elapsed
+    return results
 
 
 def evaluate_fold(predictions: dict[str, pd.DataFrame]) -> dict[str, float]:
@@ -214,38 +225,34 @@ def evaluate_fold(predictions: dict[str, pd.DataFrame]) -> dict[str, float]:
 
 
 def run_grid_search(run_dir: Path, device: torch.device) -> None:
-    folds = {fold: prepare_fold(fold) for fold in FOLDS}
-    keys = ["learning_rate", "dropout", "class_weight_lambda"]
-    combinations = list(product(LEARNING_RATE_GRID, DROPOUT_GRID, LAMBDA_GRID))
-    rows, summaries = [], []
-    best_rank = None
-    for index, values in enumerate(combinations, 1):
-        params = dict(zip(keys, values))
-        oof = []
-        metrics = []
-        for fold, prepared in folds.items():
-            predictions, elapsed = train_fold(fold, run_dir, device, prepared, **params)
-            scores = {**evaluate_fold(predictions), "training_seconds": elapsed}
-            rows.append({**params, "fold": fold, **scores})
-            metrics.append(scores)
-            oof.append(predictions["val"].assign(fold=fold))
+    rows = []
+    oof = {}
+    for fold in FOLDS:
+        prepared = prepare_fold(fold)
+        for batch_size in BATCH_SIZE_GRID:
+            results = train_fold(fold, run_dir, device, prepared, batch_size=batch_size)
+            for epoch, (predictions, elapsed) in results.items():
+                rows.append({
+                    "epochs": epoch,
+                    "batch_size": batch_size,
+                    "fold": fold,
+                    **evaluate_fold(predictions),
+                    "training_seconds": elapsed,
+                })
+                oof.setdefault((epoch, batch_size), []).append(predictions["val"].assign(fold=fold))
+            print(f"F{fold}/5 | Batch {batch_size} | {len(rows)} değerlendirme", flush=True)
 
-        frame = pd.DataFrame(metrics)
-        mean = frame.mean().add_suffix("_mean").to_dict()
-        std = frame.std(ddof=1).add_suffix("_std").to_dict()
-        summaries.append({**params, **mean, **std})
-        rank = (-mean["val_macro_f1_mean"], std["val_macro_f1_std"])
-        if best_rank is None or rank < best_rank:
-            best_rank = rank
-            best_oof = pd.concat(oof, ignore_index=True)
-            best_params = params
-            performance = {**mean, **std}
-        print(f"{index}/{len(combinations)} | {params} | Validation Macro F1 {-rank[0]:.5f}", flush=True)
-
-    summary = pd.DataFrame(summaries).sort_values(
+    fold_results = pd.DataFrame(rows)
+    keys = ["epochs", "batch_size"]
+    grouped = fold_results.drop(columns="fold").groupby(keys)
+    summary = grouped.mean().add_suffix("_mean").join(grouped.std(ddof=1).add_suffix("_std"))
+    summary = summary.reset_index().sort_values(
         ["val_macro_f1_mean", "val_macro_f1_std"], ascending=[False, True]
     )
-    pd.DataFrame(rows).to_csv(run_dir / "fold_results.csv", index=False)
+    performance = summary.head(1).to_dict(orient="records")[0]
+    best_params = {key: performance.pop(key) for key in keys}
+    best_oof = pd.concat(oof[(best_params["epochs"], best_params["batch_size"])], ignore_index=True)
+    fold_results.to_csv(run_dir / "fold_results.csv", index=False)
     summary.to_csv(run_dir / "grid_results.csv", index=False)
     best_oof.sort_values("Source_Row").to_csv(run_dir / "best_oof_predictions.csv", index=False)
     report = {
@@ -253,8 +260,11 @@ def run_grid_search(run_dir: Path, device: torch.device) -> None:
         "timestamp": run_dir.name,
         "best_params": best_params,
         "performance": performance,
-        "epochs": EPOCHS,
-        "batch_size": BATCH_SIZE,
+        "epoch_grid": EPOCH_GRID,
+        "batch_size_grid": BATCH_SIZE_GRID,
+        "learning_rate": LEARNING_RATE,
+        "dropout": DROPOUT,
+        "class_weight_lambda": CLASS_WEIGHT_LAMBDA,
         "seed": SEED,
         "device": str(device),
         "use_batch_norm": USE_BATCH_NORM,
@@ -264,7 +274,7 @@ def run_grid_search(run_dir: Path, device: torch.device) -> None:
     (run_dir / "best_params.json").write_text(
         json.dumps(report, indent=2, ensure_ascii=False), encoding="utf-8"
     )
-    print(f"En iyi kombinasyon: {best_params} | Validation Macro F1 {-best_rank[0]:.5f}")
+    print(f"En iyi kombinasyon: {best_params} | Validation Macro F1 {performance['val_macro_f1_mean']:.5f}")
 
 
 def main() -> None:
