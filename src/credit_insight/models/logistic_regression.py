@@ -21,7 +21,7 @@ from sklearn.metrics import (
     roc_auc_score,
 )
 from sklearn.pipeline import Pipeline
-from sklearn.preprocessing import FunctionTransformer, StandardScaler
+from sklearn.preprocessing import FunctionTransformer, PolynomialFeatures, StandardScaler
 from sklearn.utils.class_weight import compute_class_weight
 
 from credit_insight.data.cv_loader import load_fold
@@ -33,8 +33,9 @@ from credit_insight.preprocessing.outlier_treatment import (
 )
 
 
-EXPERIMENT_NAME = "polynomial_squared"
+EXPERIMENT_NAME = "polynomial_interactions"
 USE_POLYNOMIAL_FEATURES = True
+POLYNOMIAL_MODE = "interactions"
 USE_OUTLIER_TREATMENT = True
 FEATURE_MODE = "all"
 RATIO_FEATURES = ["Debt_to_Annual_Income", "EMI_to_Salary", "Investment_to_Salary"]
@@ -117,6 +118,8 @@ def compute_fold_weights(y_train: pd.Series, strength: float) -> dict[int, float
 
 
 def polynomial_feature_name(transformer: str, feature: str) -> str:
+    if transformer == "interactions":
+        return feature.replace(" ", "_x_")
     return f"{feature}_squared" if transformer == "squared" else feature
 
 
@@ -124,11 +127,11 @@ def create_model(
     class_weight: dict[int, float] | str | None,
     alpha: float,
     standardized_features: list[str],
-    square_sources: list[str],
+    polynomial_sources: list[str],
 ) -> Model:
     params = {**MODEL_PARAMS, "class_weight": class_weight, "alpha": alpha}
     classifier = LogisticRegression(**params)
-    if not USE_EXTENDED_STANDARDIZATION and not square_sources:
+    if not USE_EXTENDED_STANDARDIZATION and not polynomial_sources:
         return classifier
 
     transformer = ColumnTransformer(
@@ -137,17 +140,23 @@ def create_model(
         verbose_feature_names_out=False,
     )
     steps = [("transformer", transformer)]
-    if square_sources:
+    if polynomial_sources:
         transformer.set_output(transform="pandas")
-        squares = Pipeline([
-            ("square", FunctionTransformer(np.square, validate=True, feature_names_out="one-to-one")),
-            ("scale", StandardScaler()),
-        ])
+        generators = {
+            "squared": FunctionTransformer(np.square, validate=True, feature_names_out="one-to-one"),
+            "interactions": PolynomialFeatures(
+                degree=(2, 2), interaction_only=True, include_bias=False
+            ),
+        }
+        if POLYNOMIAL_MODE not in (*generators, "both"):
+            raise ValueError(f"Geçersiz POLYNOMIAL_MODE: {POLYNOMIAL_MODE}")
+        branches = [("original", "passthrough", slice(None))]
+        for name, generator in generators.items():
+            if POLYNOMIAL_MODE in (name, "both"):
+                branch = Pipeline([("generate", generator), ("scale", StandardScaler())])
+                branches.append((name, branch, polynomial_sources))
         polynomial = ColumnTransformer(
-            [
-                ("original", "passthrough", slice(None)),
-                ("squared", squares, square_sources),
-            ],
+            branches,
             verbose_feature_names_out=polynomial_feature_name,
         )
         steps.append(("polynomial", polynomial))
@@ -203,10 +212,10 @@ def train_fold(
         [name for name in EXTENDED_FEATURES if name in feature_names]
         if USE_EXTENDED_STANDARDIZATION else []
     )
-    square_sources = []
+    polynomial_sources = []
     if USE_POLYNOMIAL_FEATURES:
         excluded = EXCLUDED_FEATURES[FEATURE_MODE]
-        square_sources = [
+        polynomial_sources = [
             name for name in PRE_SCALED_FEATURES + standardized_features if name not in excluded
         ]
     mode = MODEL_PARAMS["class_weight"] if strength is None else "partial"
@@ -214,7 +223,7 @@ def train_fold(
         strength = {"partial": CLASS_WEIGHT_LAMBDA, "balanced": 1.0}.get(mode)
     weights = compute_fold_weights(data["y_train"], strength) if strength is not None else None
     model = create_model(
-        weights if mode == "partial" else mode, alpha, standardized_features, square_sources
+        weights if mode == "partial" else mode, alpha, standardized_features, polynomial_sources
     )
 
     with warnings.catch_warnings(record=True) as captured:
@@ -246,7 +255,7 @@ def train_fold(
         classifier = model
         transformed_names = feature_names
 
-    squared_names = transformed_names[len(feature_names):]
+    polynomial_names = transformed_names[len(feature_names):]
     training_info = {
         "fold_number": fold_number,
         "use_outlier_treatment": USE_OUTLIER_TREATMENT,
@@ -257,10 +266,15 @@ def train_fold(
         "excluded_features": EXCLUDED_FEATURES[FEATURE_MODE],
         "standardized_features": standardized_features,
         "use_polynomial_features": USE_POLYNOMIAL_FEATURES,
-        "polynomial_feature_count": len(squared_names),
-        "polynomial_feature_names": squared_names,
-        "polynomial_source_features": square_sources,
-        "polynomial_transform": "square_then_standard_scale" if square_sources else None,
+        "polynomial_mode": POLYNOMIAL_MODE if polynomial_sources else None,
+        "polynomial_feature_count": len(polynomial_names),
+        "polynomial_feature_names": polynomial_names,
+        "polynomial_source_features": polynomial_sources,
+        "polynomial_transform": {
+            "squared": "square_then_standard_scale",
+            "interactions": "pairwise_products_then_standard_scale",
+            "both": "squares_and_pairwise_products_then_standard_scale",
+        }.get(POLYNOMIAL_MODE) if polynomial_sources else None,
         "feature_count": classifier.n_features_in_,
         "feature_names": feature_names,
         "transformed_feature_names": transformed_names,
@@ -383,6 +397,8 @@ def run_grid_search(run_dir: Path) -> None:
         "excluded_features": EXCLUDED_FEATURES[FEATURE_MODE],
         "standardized_features": info["standardized_features"],
         "use_polynomial_features": USE_POLYNOMIAL_FEATURES,
+        "polynomial_mode": info["polynomial_mode"],
+        "polynomial_feature_count": info["polynomial_feature_count"],
         "polynomial_feature_names": info["polynomial_feature_names"],
         "selection_metric": "val_macro_f1_mean",
         "tie_breaker": "min_val_macro_f1_std",
