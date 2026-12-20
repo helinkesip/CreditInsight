@@ -33,7 +33,7 @@ from credit_insight.preprocessing.outlier_treatment import (
 )
 
 
-EXPERIMENT_NAME = "polynomial_both_grid_search"
+EXPERIMENT_NAME = "polynomial_extended_alpha_grid_search"
 USE_POLYNOMIAL_FEATURES = True
 POLYNOMIAL_MODE = "both"
 USE_OUTLIER_TREATMENT = True
@@ -55,8 +55,8 @@ EXCLUDED_FEATURES = {
 }
 CLASS_WEIGHT_LAMBDA = 0.60
 USE_GRID_SEARCH = True
-ALPHA_GRID = [0.1, 1.0, 10.0, 100.0, 1000.0]
-LAMBDA_GRID = [0.40, 0.50, 0.55, 0.60, 0.65, 0.70, 0.75]
+ALPHA_GRID = [2000, 5000, 10000]
+LAMBDA_GRID = [0.55, 0.60, 0.65, 0.70]
 FOLDS = range(1, 6)
 USE_EXTENDED_STANDARDIZATION = True
 EXTENDED_FEATURES = [
