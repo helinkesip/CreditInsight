@@ -12,7 +12,7 @@ from sklearn.impute import SimpleImputer
 from sklearn.pipeline import make_pipeline
 from sklearn.preprocessing import OneHotEncoder, StandardScaler
 
-from credit_score_imputation import CreditScoreImputer, FIELDS, loan_items
+from .credit_score_imputation import CreditScoreImputer, FIELDS, loan_items
 
 TARGET = {"Poor":0, "Standard":1, "Good":2}
 IDENTIFIERS = {"Source_Row", "ID", "Customer_ID", "Name", "SSN"}

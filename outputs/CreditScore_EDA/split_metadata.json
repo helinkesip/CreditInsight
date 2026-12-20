@@ -72,5 +72,11 @@
     "missing_customer_ids": 0,
     "all_passed": true,
     "source_unchanged": true
-  }
+  },
+  "index_sha256": {
+    "train": "73e8b954438b5fa013463b8f52f2b093b6a9ee061381fb9c17b91616df44a459",
+    "val": "0b9ba55800345348c63e6fb76a73dafaf67471c2ebf84874f8ec8ce36cdd8392",
+    "holdout": "46bfe757fd1027adf4bc6b2745f5561420bdd79e8385d4ed178716f09f843ac6"
+  },
+  "index_hash_format": "int64-le-c-order-v1"
 }
