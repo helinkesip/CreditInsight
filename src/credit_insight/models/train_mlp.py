@@ -15,11 +15,13 @@ from torch import nn
 from torch.utils.data import DataLoader, TensorDataset
 
 from credit_insight.data.cv_loader import load_fold
-from credit_insight.models.logistic_regression import EXTENDED_FEATURES
+from credit_insight.models.logistic_regression import EXTENDED_FEATURES, compute_fold_weights
 from credit_insight.models.mlp import MLP
 
 
-EXPERIMENT_NAME = "dropout_0p2"
+EXPERIMENT_NAME = "partial_weight_0p6"
+USE_CLASS_WEIGHT = True
+CLASS_WEIGHT_LAMBDA = 0.60
 DROPOUT = 0.2
 EPOCHS = 10
 BATCH_SIZE = 128
@@ -44,12 +46,17 @@ def predict_logits(model: MLP, loader: DataLoader, device: torch.device) -> torc
 
 
 def train_model(
-    model: MLP, dataset: TensorDataset, device: torch.device, fold: int
+    model: MLP, dataset: TensorDataset, device: torch.device, fold: int,
+    class_weights: dict[int, float] | None = None,
 ) -> tuple[pd.DataFrame, torch.Tensor]:
     train_loader = DataLoader(dataset, batch_size=BATCH_SIZE, shuffle=True)
     ordered_loader = DataLoader(dataset, batch_size=BATCH_SIZE, shuffle=False)
     optimizer = torch.optim.Adam(model.parameters(), lr=LEARNING_RATE)
-    criterion = nn.CrossEntropyLoss()
+    weights = None
+    if class_weights is not None:
+        weights = torch.tensor([class_weights[k] for k in range(3)], dtype=torch.float32)
+    criterion = nn.CrossEntropyLoss(weight=weights).to(device)
+    eval_criterion = nn.CrossEntropyLoss(weight=weights)
     targets = dataset.tensors[1]
     history = []
     for epoch in range(1, EPOCHS + 1):
@@ -61,7 +68,7 @@ def train_model(
             optimizer.step()
 
         logits = predict_logits(model, ordered_loader, device)
-        train_loss = criterion(logits, targets).item()
+        train_loss = eval_criterion(logits, targets).item()
         macro_f1 = f1_score(targets.numpy(), logits.argmax(dim=1).numpy(), average="macro")
         history.append({"epoch": epoch, "train_loss": train_loss, "train_macro_f1": macro_f1})
         print(
@@ -106,8 +113,11 @@ def train_fold(fold: int, run_dir: Path, device: torch.device) -> None:
     scaler = StandardScaler().fit(data["X_train"][EXTENDED_FEATURES])
     train = make_dataset(data["X_train"], data["y_train"], scaler)
     model = MLP(dropout=DROPOUT).to(device)
+    class_weights = (
+        compute_fold_weights(data["y_train"], CLASS_WEIGHT_LAMBDA) if USE_CLASS_WEIGHT else None
+    )
     start = perf_counter()
-    history, train_logits = train_model(model, train, device, fold)
+    history, train_logits = train_model(model, train, device, fold, class_weights)
     elapsed = perf_counter() - start
 
     val = make_dataset(data["X_val"], data["y_val"], scaler)
@@ -129,7 +139,10 @@ def train_fold(fold: int, run_dir: Path, device: torch.device) -> None:
         "optimizer": "Adam",
         "loss": "CrossEntropyLoss",
         "weight_decay": 0.0,
-        "class_weight": None,
+        "class_weight": "partial" if USE_CLASS_WEIGHT else None,
+        "use_class_weight": USE_CLASS_WEIGHT,
+        "class_weight_lambda": CLASS_WEIGHT_LAMBDA if USE_CLASS_WEIGHT else None,
+        "class_weights": class_weights,
         "seed": SEED,
         "device": str(device),
         "versions": {
