@@ -1,0 +1,338 @@
+{
+  "model": "R05",
+  "split": "holdout",
+  "units": "probability",
+  "rows": 15000,
+  "train_sample_rows": 8000,
+  "top_global": {
+    "Outstanding_Debt": 0.07808186117966096,
+    "Delay_from_due_date": 0.04546518368009531,
+    "Num_Credit_Inquiries": 0.029691210328595924,
+    "Total_Accounts": 0.02810740088745381,
+    "Num_of_Delayed_Payment": 0.023293048383535533
+  },
+  "top_by_class": {
+    "Poor": {
+      "Outstanding_Debt": 0.11637645690489341,
+      "Delay_from_due_date": 0.049299911089024984,
+      "Num_Credit_Inquiries": 0.04219339782438505,
+      "Total_Accounts": 0.02205960224121589,
+      "Credit_History_Age": 0.018477906540821133
+    },
+    "Standard": {
+      "Outstanding_Debt": 0.06494025854694678,
+      "Num_of_Delayed_Payment": 0.03416490761209229,
+      "Total_Accounts": 0.029484173773457092,
+      "Delay_from_due_date": 0.025960986827200647,
+      "Num_Bank_Accounts": 0.022185185067776326
+    },
+    "Good": {
+      "Delay_from_due_date": 0.061134653124060315,
+      "Outstanding_Debt": 0.05292886808714268,
+      "Total_Accounts": 0.03277842664768845,
+      "Credit_History_Age": 0.028024237426400356,
+      "Num_Credit_Card": 0.02670305660050161
+    }
+  },
+  "comparison": [
+    {
+      "Feature": "Outstanding_Debt",
+      "Train": 0.0738675195780677,
+      "Holdout": 0.07808186117966096,
+      "TrainRank": 1,
+      "HoldoutRank": 1,
+      "DeltaPP": 0.4214341601593258
+    },
+    {
+      "Feature": "Delay_from_due_date",
+      "Train": 0.0466261705220039,
+      "Holdout": 0.04546518368009531,
+      "TrainRank": 2,
+      "HoldoutRank": 2,
+      "DeltaPP": -0.11609868419085873
+    },
+    {
+      "Feature": "Num_Credit_Inquiries",
+      "Train": 0.0293220567718905,
+      "Holdout": 0.029691210328595924,
+      "TrainRank": 3,
+      "HoldoutRank": 3,
+      "DeltaPP": 0.036915355670542535
+    },
+    {
+      "Feature": "Total_Accounts",
+      "Train": 0.0283488358934592,
+      "Holdout": 0.02810740088745381,
+      "TrainRank": 4,
+      "HoldoutRank": 4,
+      "DeltaPP": -0.02414350060053888
+    },
+    {
+      "Feature": "Num_of_Delayed_Payment",
+      "Train": 0.024419374244978,
+      "Holdout": 0.023293048383535533,
+      "TrainRank": 5,
+      "HoldoutRank": 5,
+      "DeltaPP": -0.11263258614424669
+    }
+  ],
+  "effects": [
+    {
+      "Feature": "Outstanding_Debt",
+      "Class": "Poor",
+      "MeanAbsSHAP": 0.11637645690489341,
+      "LowMax": 576.48,
+      "HighMin": 1926.88,
+      "LowCount": 3752,
+      "HighCount": 3752,
+      "LowMean": -0.09988321542614943,
+      "HighMean": 0.15340070041425297
+    },
+    {
+      "Feature": "Outstanding_Debt",
+      "Class": "Standard",
+      "MeanAbsSHAP": 0.06494025854694678,
+      "LowMax": 576.48,
+      "HighMin": 1926.88,
+      "LowCount": 3752,
+      "HighCount": 3752,
+      "LowMean": 0.049989712359692066,
+      "HighMean": -0.08338060192487762
+    },
+    {
+      "Feature": "Outstanding_Debt",
+      "Class": "Good",
+      "MeanAbsSHAP": 0.05292886808714268,
+      "LowMax": 576.48,
+      "HighMin": 1926.88,
+      "LowCount": 3752,
+      "HighCount": 3752,
+      "LowMean": 0.04989350306645749,
+      "HighMean": -0.07002009848937563
+    },
+    {
+      "Feature": "Delay_from_due_date",
+      "Class": "Poor",
+      "MeanAbsSHAP": 0.049299911089024984,
+      "LowMax": 10.0,
+      "HighMin": 28.0,
+      "LowCount": 3959,
+      "HighCount": 4031,
+      "LowMean": -0.0519143620063252,
+      "HighMean": 0.06850643821921705
+    },
+    {
+      "Feature": "Delay_from_due_date",
+      "Class": "Standard",
+      "MeanAbsSHAP": 0.025960986827200647,
+      "LowMax": 10.0,
+      "HighMin": 28.0,
+      "LowCount": 3959,
+      "HighCount": 4031,
+      "LowMean": -0.020656217214246295,
+      "HighMean": -0.013525044677631114
+    },
+    {
+      "Feature": "Delay_from_due_date",
+      "Class": "Good",
+      "MeanAbsSHAP": 0.061134653124060315,
+      "LowMax": 10.0,
+      "HighMin": 28.0,
+      "LowCount": 3959,
+      "HighCount": 4031,
+      "LowMean": 0.07257057922057192,
+      "HighMean": -0.0549813935415861
+    },
+    {
+      "Feature": "Num_Credit_Inquiries",
+      "Class": "Poor",
+      "MeanAbsSHAP": 0.04219339782438505,
+      "LowMax": 3.0,
+      "HighMin": 9.0,
+      "LowCount": 4781,
+      "HighCount": 3804,
+      "LowMean": -0.033508859428630994,
+      "HighMean": 0.06670166900983424
+    },
+    {
+      "Feature": "Num_Credit_Inquiries",
+      "Class": "Standard",
+      "MeanAbsSHAP": 0.020432942043432437,
+      "LowMax": 3.0,
+      "HighMin": 9.0,
+      "LowCount": 4781,
+      "HighCount": 3804,
+      "LowMean": 0.004083690252744797,
+      "HighMean": -0.03931544172369752
+    },
+    {
+      "Feature": "Num_Credit_Inquiries",
+      "Class": "Good",
+      "MeanAbsSHAP": 0.02644729111797029,
+      "LowMax": 3.0,
+      "HighMin": 9.0,
+      "LowCount": 4781,
+      "HighCount": 3804,
+      "LowMean": 0.029425169175885977,
+      "HighMean": -0.02738622728613689
+    },
+    {
+      "Feature": "Total_Accounts",
+      "Class": "Poor",
+      "MeanAbsSHAP": 0.02205960224121589,
+      "LowMax": 8.0,
+      "HighMin": 14.0,
+      "LowCount": 4462,
+      "HighCount": 4091,
+      "LowMean": -0.018109098339584153,
+      "HighMean": 0.0377314836318276
+    },
+    {
+      "Feature": "Total_Accounts",
+      "Class": "Standard",
+      "MeanAbsSHAP": 0.029484173773457092,
+      "LowMax": 8.0,
+      "HighMin": 14.0,
+      "LowCount": 4462,
+      "HighCount": 4091,
+      "LowMean": -0.03207718671275302,
+      "HighMean": -0.009718217728934535
+    },
+    {
+      "Feature": "Total_Accounts",
+      "Class": "Good",
+      "MeanAbsSHAP": 0.03277842664768845,
+      "LowMax": 8.0,
+      "HighMin": 14.0,
+      "LowCount": 4462,
+      "HighCount": 4091,
+      "LowMean": 0.05018628505233721,
+      "HighMean": -0.028013265902893075
+    },
+    {
+      "Feature": "Num_of_Delayed_Payment",
+      "Class": "Poor",
+      "MeanAbsSHAP": 0.010758769115295552,
+      "LowMax": 9.0,
+      "HighMin": 18.0,
+      "LowCount": 4038,
+      "HighCount": 4446,
+      "LowMean": 0.015313743235506007,
+      "HighMean": -0.003495905711298879
+    },
+    {
+      "Feature": "Num_of_Delayed_Payment",
+      "Class": "Standard",
+      "MeanAbsSHAP": 0.03416490761209229,
+      "LowMax": 9.0,
+      "HighMin": 18.0,
+      "LowCount": 4038,
+      "HighCount": 4446,
+      "LowMean": -0.046210012084553755,
+      "HighMean": 0.028456071929217237
+    },
+    {
+      "Feature": "Num_of_Delayed_Payment",
+      "Class": "Good",
+      "MeanAbsSHAP": 0.024955468423218764,
+      "LowMax": 9.0,
+      "HighMin": 18.0,
+      "LowCount": 4038,
+      "HighCount": 4446,
+      "LowMean": 0.03089626884904767,
+      "HighMean": -0.024960166217918352
+    }
+  ],
+  "by_result": [
+    {
+      "Feature": "Outstanding_Debt",
+      "Poor": 0.12248324057796524,
+      "Standard": 0.07110680127806976,
+      "Good": 0.05255802449010945,
+      "Global": 0.08204935544871482,
+      "Count": 10000,
+      "Group": "Correct"
+    },
+    {
+      "Feature": "Delay_from_due_date",
+      "Poor": 0.04802371302673194,
+      "Standard": 0.026773484295856777,
+      "Good": 0.06061083832527532,
+      "Global": 0.04513601188262134,
+      "Count": 10000,
+      "Group": "Correct"
+    },
+    {
+      "Feature": "Num_Credit_Inquiries",
+      "Poor": 0.042544827345525775,
+      "Standard": 0.020898861055404033,
+      "Good": 0.026498386346735934,
+      "Global": 0.029980691582555247,
+      "Count": 10000,
+      "Group": "Correct"
+    },
+    {
+      "Feature": "Total_Accounts",
+      "Poor": 0.022171942014938696,
+      "Standard": 0.03030703948314456,
+      "Good": 0.03271260698111379,
+      "Global": 0.028397196159732352,
+      "Count": 10000,
+      "Group": "Correct"
+    },
+    {
+      "Feature": "Num_of_Delayed_Payment",
+      "Poor": 0.011031252403323045,
+      "Standard": 0.03446194352205331,
+      "Good": 0.0249692187861847,
+      "Global": 0.023487471570520353,
+      "Count": 10000,
+      "Group": "Correct"
+    },
+    {
+      "Feature": "Outstanding_Debt",
+      "Poor": 0.1041628895587495,
+      "Standard": 0.05260717308470058,
+      "Good": 0.05367055528120903,
+      "Global": 0.07014687264155305,
+      "Count": 5000,
+      "Group": "Wrong"
+    },
+    {
+      "Feature": "Delay_from_due_date",
+      "Poor": 0.051852307213610685,
+      "Standard": 0.02433599188988841,
+      "Good": 0.06218228272163042,
+      "Global": 0.04612352727504317,
+      "Count": 5000,
+      "Group": "Wrong"
+    },
+    {
+      "Feature": "Num_Credit_Inquiries",
+      "Poor": 0.041490538782103674,
+      "Standard": 0.019501104019489058,
+      "Good": 0.026345100660438978,
+      "Global": 0.02911224782067724,
+      "Count": 5000,
+      "Group": "Wrong"
+    },
+    {
+      "Feature": "Total_Accounts",
+      "Poor": 0.02183492269377004,
+      "Standard": 0.027838442354082196,
+      "Good": 0.0329100659808377,
+      "Global": 0.02752781034289664,
+      "Count": 5000,
+      "Group": "Wrong"
+    },
+    {
+      "Feature": "Num_of_Delayed_Payment",
+      "Poor": 0.010213802539240582,
+      "Standard": 0.03357083579216971,
+      "Good": 0.024927967697286783,
+      "Global": 0.022904202009565694,
+      "Count": 5000,
+      "Group": "Wrong"
+    }
+  ]
+}

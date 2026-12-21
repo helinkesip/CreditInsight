@@ -1,0 +1,16 @@
+Class,Rank,Feature,MeanAbsSHAP
+Poor,1,Outstanding_Debt,0.11637645690489341
+Poor,2,Delay_from_due_date,0.049299911089024984
+Poor,3,Num_Credit_Inquiries,0.04219339782438505
+Poor,4,Total_Accounts,0.02205960224121589
+Poor,5,Credit_History_Age,0.018477906540821133
+Standard,1,Outstanding_Debt,0.06494025854694678
+Standard,2,Num_of_Delayed_Payment,0.03416490761209229
+Standard,3,Total_Accounts,0.029484173773457092
+Standard,4,Delay_from_due_date,0.025960986827200647
+Standard,5,Num_Bank_Accounts,0.022185185067776326
+Good,1,Delay_from_due_date,0.061134653124060315
+Good,2,Outstanding_Debt,0.05292886808714268
+Good,3,Total_Accounts,0.03277842664768845
+Good,4,Credit_History_Age,0.028024237426400356
+Good,5,Num_Credit_Card,0.02670305660050161

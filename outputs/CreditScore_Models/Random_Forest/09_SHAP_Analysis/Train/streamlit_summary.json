@@ -1,0 +1,74 @@
+{
+  "model": "R05",
+  "split": "train",
+  "sample_size": 8000,
+  "units": "probability",
+  "classes": [
+    "Poor",
+    "Standard",
+    "Good"
+  ],
+  "base_values": {
+    "Poor": 0.31125971428571403,
+    "Standard": 0.4322807428571428,
+    "Good": 0.2564595428571431
+  },
+  "spearman_mdi": 0.9780245470485097,
+  "top_global": {
+    "Outstanding_Debt": 0.07386751957806773,
+    "Delay_from_due_date": 0.04662617052200391,
+    "Num_Credit_Inquiries": 0.029322056771890596,
+    "Total_Accounts": 0.02834883589345925,
+    "Num_of_Delayed_Payment": 0.024419374244978084,
+    "Num_Credit_Card": 0.02128501594691724,
+    "Credit_History_Age": 0.020025158380281353,
+    "Num_Bank_Accounts": 0.01907822820812887,
+    "Debt_to_Annual_Income": 0.011417060745152115,
+    "Num_of_Loan": 0.008530378242068483
+  },
+  "top_by_class": {
+    "Poor": {
+      "Outstanding_Debt": 0.10997893754222936,
+      "Delay_from_due_date": 0.0507500177337724,
+      "Num_Credit_Inquiries": 0.0416146426325946,
+      "Total_Accounts": 0.021961344297334415,
+      "Credit_History_Age": 0.01905451350750356,
+      "Debt_to_Annual_Income": 0.01676498646468654,
+      "Num_Credit_Card": 0.015119490748143722,
+      "Num_Bank_Accounts": 0.014889703396737333,
+      "Num_of_Delayed_Payment": 0.012105781038200205,
+      "Num_of_Loan": 0.008951188626049957
+    },
+    "Standard": {
+      "Outstanding_Debt": 0.06043282058207042,
+      "Num_of_Delayed_Payment": 0.03582741918042392,
+      "Total_Accounts": 0.029945765468172632,
+      "Delay_from_due_date": 0.026400540622728598,
+      "Num_Bank_Accounts": 0.023274288490969755,
+      "Num_Credit_Card": 0.021601926708091152,
+      "Num_Credit_Inquiries": 0.020192604731566074,
+      "Credit_History_Age": 0.013063693524321194,
+      "Debt_to_Annual_Income": 0.010143168403769255,
+      "EMI_to_Salary": 0.008124539986185716
+    },
+    "Good": {
+      "Delay_from_due_date": 0.06272795320951072,
+      "Outstanding_Debt": 0.051190800609903414,
+      "Total_Accounts": 0.03313939791487071,
+      "Credit_History_Age": 0.0279572681090193,
+      "Num_Credit_Card": 0.02713363038451684,
+      "Num_Credit_Inquiries": 0.026158922951511114,
+      "Num_of_Delayed_Payment": 0.02532492251631013,
+      "Num_Bank_Accounts": 0.019070692736679523,
+      "Num_of_Loan": 0.011408231900389854,
+      "EMI_to_Salary": 0.009529775552643407
+    }
+  },
+  "group_shares": {
+    "Diğer": 0.9837223702455163,
+    "Eksiklik göstergeleri": 0.0015644806569441747,
+    "Kredi listesi (one-hot)": 0.0020796455437351383,
+    "Kredi türleri (çoklu)": 0.00745395862685367,
+    "Meslek (one-hot)": 0.005179544926950508
+  }
+}
