@@ -29,8 +29,10 @@ from credit_insight.models.mlp import ACTIVATIONS, MLP
 from credit_insight.models.mlp_soft_voting import MULTICLASS, PROBAS, evaluate_fold as evaluate_oof
 
 
-EXPERIMENT_NAME = "activation_analysis"
-USE_ACTIVATION_ANALYSIS = True
+EXPERIMENT_NAME = "seed_stability"
+USE_SEED_STABILITY = True
+SEEDS = [42, 123, 2024, 3407, 999]
+USE_ACTIVATION_ANALYSIS = False
 USE_DEPTH_ANALYSIS = False
 ARCHITECTURE_ANALYSIS = USE_DEPTH_ANALYSIS or USE_ACTIVATION_ANALYSIS
 BASELINE_DIMS = (64, 32)
@@ -193,7 +195,7 @@ def train_model(
         elapsed += perf_counter() - start
         if epoch in checkpoints:
             snapshots[epoch] = logits, predict_logits(model, val_loader, device), elapsed
-        if not (USE_GRID_SEARCH or ARCHITECTURE_ANALYSIS) and beta is None:
+        if not (USE_GRID_SEARCH or ARCHITECTURE_ANALYSIS or USE_SEED_STABILITY) and beta is None:
             print(
                 f"F{fold}/5 | Epoch {epoch}/{max(checkpoints)} | Loss {train_loss:.5f} | Macro F1 {macro_f1:.5f}",
                 flush=True,
@@ -263,9 +265,10 @@ def train_fold(
     beta: float | None = None,
     hidden_dims: tuple[int, ...] = BASELINE_DIMS,
     activation: str = "ReLU",
+    seed: int = SEED,
 ) -> dict[int, tuple[dict[str, pd.DataFrame], float, int]]:
     data, scaler, train, val = prepared
-    torch.manual_seed(SEED)
+    torch.manual_seed(seed)
     model = MLP(
         input_dim=data["X_train"].shape[1],
         hidden_dims=hidden_dims,
@@ -296,7 +299,7 @@ def train_fold(
         folder.mkdir(parents=True, exist_ok=False)
         history.assign(fold=fold, beta=beta).to_csv(folder / "training_history.csv", index=False)
         return results
-    if USE_GRID_SEARCH or ARCHITECTURE_ANALYSIS:
+    if USE_GRID_SEARCH or ARCHITECTURE_ANALYSIS or USE_SEED_STABILITY:
         return results
     if USE_EPOCH_ANALYSIS and model.use_ordinal:
         folder = run_dir / f"F{fold}"
@@ -324,7 +327,7 @@ def train_fold(
         "use_class_weight": USE_CLASS_WEIGHT,
         "class_weight_lambda": class_weight_lambda if USE_CLASS_WEIGHT else None,
         "class_weights": class_weights,
-        "seed": SEED,
+        "seed": seed,
         "device": str(device),
         "versions": {
             "python": platform.python_version(),
@@ -461,10 +464,46 @@ def compare_baseline(predictions: pd.DataFrame) -> dict[str, object]:
     }
 
 
+def save_seed_stability(
+    run_dir: Path, results: pd.DataFrame, oof: dict[tuple, list[pd.DataFrame]], device: torch.device
+) -> None:
+    metrics = results.drop(columns=["epochs", "batch_size", "fold"]).groupby("seed", sort=False)
+    stats = ["mean", "std", "min", "max"]
+    per_seed = metrics.agg(stats)
+    per_seed.columns = ["_".join(column) for column in per_seed.columns]
+    results.to_csv(run_dir / "fold_results.csv", index=False)
+    per_seed.to_csv(run_dir / "seed_results.csv")
+    metrics.mean().agg(stats).T.to_csv(run_dir / "stability_summary.csv", index_label="metric")
+
+    report = {
+        "experiment_name": EXPERIMENT_NAME,
+        "seeds": SEEDS,
+        "hidden_dims": BASELINE_DIMS,
+        "activation": "ReLU",
+        "epochs": EPOCHS,
+        "batch_size": BATCH_SIZE,
+        "learning_rate": LEARNING_RATE,
+        "dropout": DROPOUT,
+        "class_weight_lambda": CLASS_WEIGHT_LAMBDA,
+        "device": str(device),
+    }
+    for (_, _, seed), parts in oof.items():
+        predictions = pd.concat(parts, ignore_index=True).sort_values("Source_Row")
+        predictions.to_csv(run_dir / f"oof_predictions_seed_{seed}.csv", index=False)
+        if seed == 42:
+            report["baseline_check"] = compare_baseline(predictions)
+            print(f"Deney 11 karşılaştırması: {report['baseline_check']}")
+    (run_dir / "run_metadata.json").write_text(
+        json.dumps(report, indent=2, ensure_ascii=False), encoding="utf-8"
+    )
+
+
 def run_grid_search(run_dir: Path, device: torch.device) -> None:
     batch_sizes = BATCH_SIZE_GRID if USE_GRID_SEARCH and not USE_MULTITASK else [BATCH_SIZE]
     keys = ["epochs", "batch_size"]
-    if ARCHITECTURE_ANALYSIS:
+    if USE_SEED_STABILITY:
+        settings = [{"seed": seed} for seed in SEEDS]
+    elif ARCHITECTURE_ANALYSIS:
         if USE_ACTIVATION_ANALYSIS:
             parameter, values, baseline = "activation", list(ACTIVATIONS), "ReLU"
         else:
@@ -498,6 +537,9 @@ def run_grid_search(run_dir: Path, device: torch.device) -> None:
             print(f"F{fold}/5 | {params} | {len(rows)} değerlendirme", flush=True)
 
     fold_results = pd.DataFrame(rows)
+    if USE_SEED_STABILITY:
+        save_seed_stability(run_dir, fold_results, oof, device)
+        return
     summary = summarize_results(fold_results, keys)
     performance = summary.head(1).to_dict(orient="records")[0]
     best_params = {key: performance.pop(key) for key in keys}
@@ -553,7 +595,7 @@ def main() -> None:
     timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
     run_dir = OUTPUT_DIR / EXPERIMENT_NAME / timestamp
     run_dir.mkdir(parents=True, exist_ok=False)
-    if ARCHITECTURE_ANALYSIS or USE_MULTITASK or USE_GRID_SEARCH or (USE_EPOCH_ANALYSIS and USE_ORDINAL):
+    if USE_SEED_STABILITY or ARCHITECTURE_ANALYSIS or USE_MULTITASK or USE_GRID_SEARCH or (USE_EPOCH_ANALYSIS and USE_ORDINAL):
         run_grid_search(run_dir, device)
         return
     rows, oof = [], []
