@@ -122,7 +122,6 @@ def customer_form():
 
 def show_cards(data):
     st.subheader("Model sonuçları")
-    result = None
     for index, (name, module_path) in enumerate(MODELS):
         if index % 2 == 0:
             columns = st.columns(2)
@@ -133,6 +132,9 @@ def show_cards(data):
                 if name == "Random Forest":
                     from services.random_forest_view import render_card
                     result = render_card(data, LABELS)
+                    if result is not None:
+                        from services.random_forest_view import show_explanation
+                        show_explanation(result, LABELS, OCCUPATIONS, LOANS)
                 elif hasattr(module, "render_credit_card"):
                     module.render_credit_card(deepcopy(data))
                 elif hasattr(module, "render_prediction"):
@@ -141,9 +143,6 @@ def show_cards(data):
                     st.caption("Entegrasyon bekleniyor")
             except Exception:
                 st.error(f"{name} bileşeni çalıştırılamadı.")
-    if result is not None:
-        from services.random_forest_view import show_explanation
-        show_explanation(result, LABELS, OCCUPATIONS, LOANS)
 
 
 page_header("Kredi Skoru Tahmini", "Bir aylık müşteri bilgilerini girerek hazır modellerin tahminlerini karşılaştırın.")

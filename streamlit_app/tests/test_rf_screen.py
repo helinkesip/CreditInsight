@@ -1,6 +1,7 @@
 """RF sonuçları ve SHAP grafiği için sentetik arayüz testleri."""
 
 import json
+import re
 import unittest
 from dataclasses import replace
 from unittest.mock import patch
@@ -72,10 +73,15 @@ class LocalExplanationTests(unittest.TestCase):
         self.assertFalse(app.exception)
         self.assertFalse(app.error)
         self.assertEqual(len(app.get("progress")), 3)
-        base, change, final = [float(m.value.strip("%").removesuffix(" pp").replace(",", "."))
-                               for m in app.metric[1:]]
+        panel = next(item for item in app.expander if "SHAP" in item.label)
+        summary = panel.caption[0].value
+        self.assertIn("Taban olasılık", summary)
+        self.assertIn("59 özelliğin net katkısı", summary)
+        self.assertIn("tahmin olasılığı", summary)
+        base, change, final = [float(value.replace(",", "."))
+                               for value in re.findall(r"[+-]?\d+,\d+", summary)]
         self.assertAlmostEqual(base + change, final, delta=.011)
-        self.assertIn(app.metric[0].value, app.subheader[-1].value)
+        self.assertIn(app.metric[0].value, panel.label)
         app.number_input(key="credit_Credit_History_Age").set_value(700)
         app.button[1].click().run()
         self.assertTrue(app.warning)

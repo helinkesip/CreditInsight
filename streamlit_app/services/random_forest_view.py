@@ -1,5 +1,7 @@
 """R05 kartı ve müşteriye özel olasılık açıklaması."""
 
+from textwrap import fill
+
 import altair as alt
 import pandas as pd
 import streamlit as st
@@ -79,35 +81,43 @@ def waterfall_rows(explanation, labels, occupations, loans):
     return pd.DataFrame(rows)
 
 
+def explanation_chart(explanation, labels, occupations, loans):
+    rows = waterfall_rows(explanation, labels, occupations, loans)
+    # Uzun adları yalnızca RF ekseninde iki satıra böl.
+    rows["axis_label"] = rows.title.map(lambda title: fill(title, width=23))
+    rows["next"] = rows.axis_label.shift(-1)
+    order = rows.axis_label.tolist()
+    domain = [min(0, rows.end.min()), rows.end.max() + max(12, rows.end.max() * .18)]
+    axis = alt.Axis(labelLimit=0, labelFontSize=11, labelLineHeight=12,
+                    labelExpr=r"split(datum.label, '\n')", labelOverlap=False)
+    base = alt.Chart(rows).encode(y=alt.Y("axis_label:N", sort=order, title=None, axis=axis))
+    links = base.transform_filter("isValid(datum.next)").mark_rule(
+        color="#94A3B8", strokeDash=[3, 3]
+    ).encode(x=alt.X("end:Q", title="Olasılık (%)"), y2="next:N")
+    bars = base.mark_bar(size=20).encode(
+        x=alt.X("start:Q", title="Olasılık (%)", scale=alt.Scale(domain=domain)),
+        x2="end:Q", color=alt.Color("kind:N", legend=None, scale=alt.Scale(
+            domain=["total", "positive", "negative"], range=["#142C43", "#087F69", "#B44432"])),
+        tooltip=[alt.Tooltip("title:N", title="Adım"), alt.Tooltip("text:N", title="Değer")],
+    )
+    # Dar kartlarda sayıyı görünür alana kaydır ve çubuk üzerinde kontrastı koru.
+    offset = alt.ExprRef(expr="min(6, width - scale('x', datum.right) - 56)")
+    labels_layer = base.encode(x=alt.X("right:Q", title="Olasılık (%)"), text="text:N")
+    halo = labels_layer.mark_text(align="left", dx=offset, fontSize=11,
+                                  stroke="white", strokeWidth=3)
+    text = labels_layer.mark_text(align="left", dx=offset, color="#142C43", fontSize=11)
+    return (links + bars + halo + text).properties(height=300).configure_view(stroke=None)
+
+
 def show_explanation(result, labels, occupations, loans):
     explanation = result.explanation
-    with st.container(border=True):
-        st.subheader(f"Random Forest · {explanation.explained_class} tahmininin açıklaması")
-        first, middle, last = st.columns(3)
-        change = 100 * (result.confidence - explanation.base_value)
-        first.metric("Taban olasılık", f"%{explanation.base_value * 100:.2f}".replace(".", ","))
-        middle.metric("59 özelliğin net katkısı", f"{change:+.2f} pp".replace(".", ","))
-        last.metric("Tahmin olasılığı", f"%{result.confidence * 100:.2f}".replace(".", ","))
-        st.caption("En büyük beş mutlak SHAP katkısı gösterilir. Yeşil artışı, kiremit rengi azalışı "
-                   "gösterir. Katkılar yüzde puan (pp) cinsindendir.")
-        rows = waterfall_rows(explanation, labels, occupations, loans)
-        rows["next"] = rows.title.shift(-1)
-        order = rows.title.tolist()
-        domain = [min(0, rows.end.min()), rows.end.max() + max(12, rows.end.max() * .18)]
-        base = alt.Chart(rows).encode(
-            y=alt.Y("title:N", sort=order, title=None, axis=alt.Axis(labelLimit=260, labelFontSize=12)),
-        )
-        links = base.transform_filter("isValid(datum.next)").mark_rule(
-            color="#94A3B8", strokeDash=[3, 3]
-        ).encode(x=alt.X("end:Q", title="Olasılık (%)"), y2="next:N")
-        bars = base.mark_bar(size=23).encode(
-            x=alt.X("start:Q", title="Olasılık (%)", scale=alt.Scale(domain=domain)),
-            x2="end:Q", color=alt.Color("kind:N", legend=None, scale=alt.Scale(
-                domain=["total", "positive", "negative"], range=["#142C43", "#087F69", "#B44432"])),
-            tooltip=[alt.Tooltip("title:N", title="Adım"), alt.Tooltip("text:N", title="Değer")],
-        )
-        text = base.mark_text(align="left", dx=6, color="#142C43", fontSize=12).encode(
-            x=alt.X("right:Q", title="Olasılık (%)"), text="text:N")
-        chart = (links + bars + text).properties(height=335).configure_view(stroke=None)
-        st.altair_chart(chart, width="stretch", theme=None)
-        st.caption("Katkılar modelin bu kayıt için verdiği olasılığı açıklar. Nedensel etki göstermez.")
+    with st.expander(f"{explanation.explained_class} tahmininin açıklaması (SHAP · ilk 5 özellik)",
+                     expanded=True):
+        change = result.confidence - explanation.base_value
+        st.caption((f"Taban olasılık %{100 * explanation.base_value:.2f} · "
+                    f"59 özelliğin net katkısı {100 * change:+.2f} pp · "
+                    f"tahmin olasılığı %{100 * result.confidence:.2f}").replace(".", ","))
+        st.altair_chart(explanation_chart(explanation, labels, occupations, loans),
+                        width="stretch", theme=None)
+        st.caption("Yeşil olasılığı artıran, kiremit rengi azaltan katkıdır. Katkılar modelin bu "
+                   "kayıt için verdiği olasılığı açıklar; nedensel etki göstermez.")
