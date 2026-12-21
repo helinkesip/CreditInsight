@@ -1,0 +1,73 @@
+{
+  "parameters": {
+    "n_estimators": 500,
+    "max_depth": 10,
+    "min_samples_leaf": 10,
+    "min_samples_split": 2,
+    "criterion": "gini",
+    "random_state": 42,
+    "n_jobs": -1,
+    "max_features": 0.3
+  },
+  "strength": 0.5,
+  "experiments": {
+    "R05": [],
+    "A01": [
+      "Credit_Mix"
+    ],
+    "A02": [
+      "Interest_Rate"
+    ],
+    "A03": [
+      "Changed_Credit_Limit"
+    ],
+    "A04": [
+      "Payment_of_Min_Amount"
+    ],
+    "A05": [
+      "Payment_Behaviour"
+    ],
+    "A06": [
+      "Monthly_Balance"
+    ],
+    "A07": [
+      "Credit_Mix",
+      "Interest_Rate",
+      "Changed_Credit_Limit",
+      "Payment_of_Min_Amount",
+      "Payment_Behaviour",
+      "Monthly_Balance"
+    ]
+  },
+  "weights": {
+    "F1": {
+      "0": 1.0762272306267366,
+      "1": 0.8137966979387337,
+      "2": 1.4278186518194471
+    },
+    "F2": {
+      "0": 1.0762383980572534,
+      "1": 0.8137887753272368,
+      "2": 1.4278589654372535
+    },
+    "F3": {
+      "0": 1.0761316872427984,
+      "1": 0.8138309796009864,
+      "2": 1.4277667329357189
+    },
+    "F4": {
+      "0": 1.0762739771136907,
+      "1": 0.8137887753272368,
+      "2": 1.4277667329357189
+    },
+    "F5": {
+      "0": 1.0762139917695475,
+      "1": 0.8137808553788923,
+      "2": 1.4279915167180302
+    }
+  },
+  "source_sha256": "d26212bf092a722c56e01e10910680512ceba777877cef08637277c1f7b6e441",
+  "fold_sha256": "8842eadbaf00524d6f40bc16405d2bcd7ea47ba44ed7afcb1d59bd9216195709",
+  "cv_sha256": "38560100699223c8cef2849eaccf5b63946156ad805e3abc8f397483e1e2f566",
+  "sklearn": "1.10.0"
+}
