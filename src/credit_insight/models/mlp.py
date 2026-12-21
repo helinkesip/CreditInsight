@@ -14,6 +14,7 @@ class MLP(nn.Sequential):
         use_batch_norm: bool = False,
         use_ordinal: bool = False,
         initial_thresholds: tuple[float, float] | None = None,
+        use_coral: bool = False,
     ) -> None:
         layers = []
         for inputs, outputs in ((59, 64), (64, 32)):
@@ -23,9 +24,11 @@ class MLP(nn.Sequential):
             layers.append(nn.ReLU())
             if dropout != 0:
                 layers.append(nn.Dropout(dropout))
+        use_ordinal = use_ordinal or use_coral
         output = nn.Linear(32, 1, bias=False) if use_ordinal else nn.Linear(32, 3)
         super().__init__(*layers, output)
         self.use_ordinal = use_ordinal
+        self.use_coral = use_coral
         if use_ordinal:
             theta1, raw_gap = -0.5, 0.0
             if initial_thresholds is not None:
@@ -48,5 +51,13 @@ class MLP(nn.Sequential):
         gap = self.gap
         lower = self.theta1 - output
         upper = lower + gap
+        if self.use_coral:
+            return torch.cat((-lower, -upper), dim=1)
         middle = F.logsigmoid(upper) + F.logsigmoid(-lower) + torch.log(-torch.expm1(-gap))
         return torch.cat((F.logsigmoid(lower), middle, F.logsigmoid(-upper)), dim=1)
+
+    def probabilities(self, logits: torch.Tensor) -> torch.Tensor:
+        if self.use_coral:
+            q1, q2 = logits.sigmoid().unbind(dim=1)
+            return torch.stack((1 - q1, q1 - q2, q2), dim=1)
+        return logits.exp() if self.use_ordinal else logits.softmax(dim=1)

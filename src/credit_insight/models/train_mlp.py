@@ -23,10 +23,11 @@ from credit_insight.models.logistic_regression import (
 from credit_insight.models.mlp import MLP
 
 
-EXPERIMENT_NAME = "ordinal_threshold_init"
+EXPERIMENT_NAME = "coral_mlp"
 INITIAL_THRESHOLDS = (-1.0, 1.0)
 USE_GRID_SEARCH = False
 USE_ORDINAL = True
+USE_CORAL = True
 USE_EPOCH_ANALYSIS = True
 ANALYSIS_EPOCHS = [10, 15, 20, 25, 30]
 EPOCH_GRID = [5, 10, 15, 20]
@@ -42,6 +43,21 @@ BATCH_SIZE = 128
 LEARNING_RATE = 0.0004
 SEED = 42
 OUTPUT_DIR = Path(__file__).resolve().parents[3] / "outputs" / "MLP"
+
+
+class CoralLoss(nn.Module):
+    def __init__(self, weight: torch.Tensor | None = None) -> None:
+        super().__init__()
+        self.register_buffer("weight", weight)
+        self.bce = nn.BCEWithLogitsLoss(reduction="none")
+
+    def forward(self, logits: torch.Tensor, labels: torch.Tensor) -> torch.Tensor:
+        targets = torch.stack((labels > 0, labels > 1), dim=1).to(logits.dtype)
+        losses = self.bce(logits, targets).sum(dim=1)
+        if self.weight is None:
+            return losses.mean()
+        weights = self.weight[labels]
+        return (weights * losses).sum() / weights.sum()
 
 
 def checkpoints_for_run() -> list[int]:
@@ -87,6 +103,8 @@ def train_model(
     if class_weights is not None:
         weights = torch.tensor([class_weights[k] for k in range(3)], dtype=torch.float32)
     loss_type = nn.NLLLoss if model.use_ordinal else nn.CrossEntropyLoss
+    if model.use_coral:
+        loss_type = CoralLoss
     criterion = loss_type(weight=weights).to(device)
     eval_criterion = loss_type(weight=weights)
     targets = dataset.tensors[1]
@@ -105,7 +123,7 @@ def train_model(
 
         logits = predict_logits(model, ordered_loader, device)
         train_loss = eval_criterion(logits, targets).item()
-        predicted = logits.argmax(dim=1)
+        predicted = model.probabilities(logits).argmax(dim=1)
         macro_f1 = f1_score(targets.numpy(), predicted.numpy(), average="macro")
         record = {"epoch": epoch, "train_loss": train_loss, "train_macro_f1": macro_f1}
         if USE_EPOCH_ANALYSIS and model.use_ordinal and not USE_GRID_SEARCH:
@@ -132,12 +150,11 @@ def train_model(
 
 
 def build_predictions(
-    groups: pd.DataFrame, labels: pd.Series, logits: torch.Tensor, use_ordinal: bool
+    groups: pd.DataFrame, labels: pd.Series, probabilities: torch.Tensor
 ) -> pd.DataFrame:
     predictions = groups[["Source_Row", "Customer_ID"]].copy()
     predictions["y_true"] = labels.to_numpy()
-    predictions["y_pred"] = logits.argmax(dim=1).numpy()
-    probabilities = logits.exp() if use_ordinal else torch.softmax(logits, dim=1)
+    predictions["y_pred"] = probabilities.argmax(dim=1).numpy()
     predictions[["proba_0", "proba_1", "proba_2"]] = probabilities.numpy()
     return predictions
 
@@ -188,6 +205,7 @@ def train_fold(
         dropout=dropout,
         use_batch_norm=USE_BATCH_NORM,
         use_ordinal=USE_ORDINAL,
+        use_coral=USE_ORDINAL and USE_CORAL,
         initial_thresholds=INITIAL_THRESHOLDS,
     ).to(device)
     class_weights = compute_fold_weights(data["y_train"], class_weight_lambda) if USE_CLASS_WEIGHT else None
@@ -198,7 +216,7 @@ def train_fold(
     for epoch, (train_logits, val_logits, elapsed) in snapshots.items():
         predictions = {
             split: build_predictions(
-                data[f"{split}_groups"], data[f"y_{split}"], logits, model.use_ordinal
+                data[f"{split}_groups"], data[f"y_{split}"], model.probabilities(logits)
             )
             for split, logits in (("train", train_logits), ("val", val_logits))
         }
@@ -225,6 +243,7 @@ def train_fold(
         "optimizer": "Adam",
         "model_type": "Cumulative Link MLP (Proportional Odds)" if model.use_ordinal else "Multiclass MLP",
         "use_ordinal": model.use_ordinal,
+        "use_coral": model.use_coral,
         "loss": "NLLLoss" if model.use_ordinal else "CrossEntropyLoss",
         "class_weight": "partial" if USE_CLASS_WEIGHT else None,
         "use_class_weight": USE_CLASS_WEIGHT,
@@ -250,6 +269,8 @@ def train_fold(
     }
     if model.use_ordinal:
         info["thresholds"] = [model.theta1.item(), (model.theta1 + model.gap).item()]
+    if model.use_coral:
+        info.update(model_type="CORAL MLP", loss="CoralLoss")
     save_results(run_dir / f"F{fold}", model, scaler, history, predictions, info)
     print(f"F{fold}/5 tamamlandı ({elapsed:.1f} sn)", flush=True)
     return results
@@ -307,6 +328,7 @@ def run_grid_search(run_dir: Path, device: torch.device) -> None:
         "epoch_grid": checkpoints_for_run(),
         "batch_size_grid": batch_sizes,
         "use_ordinal": USE_ORDINAL,
+        "use_coral": USE_ORDINAL and USE_CORAL,
         "initial_thresholds": INITIAL_THRESHOLDS if USE_ORDINAL else None,
         "learning_rate": LEARNING_RATE,
         "dropout": DROPOUT,
