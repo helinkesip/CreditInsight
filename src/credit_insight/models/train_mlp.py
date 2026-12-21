@@ -10,24 +10,29 @@ import numpy as np
 import pandas as pd
 import sklearn
 import torch
+from sklearn.compose import ColumnTransformer
 from sklearn.metrics import cohen_kappa_score, f1_score, mean_absolute_error
-from sklearn.preprocessing import StandardScaler
+from sklearn.pipeline import Pipeline, make_pipeline
+from sklearn.preprocessing import PolynomialFeatures, StandardScaler
 from torch import nn
 from torch.utils.data import DataLoader, TensorDataset
 
 from credit_insight.data.cv_loader import load_fold
 from credit_insight.models.logistic_regression import (
     EXTENDED_FEATURES,
+    RATIO_FEATURES,
     compute_fold_weights,
+    create_model as create_lr_model,
     evaluate_predictions,
 )
 from credit_insight.models.mlp import MLP
 from credit_insight.models.mlp_soft_voting import MULTICLASS, PROBAS, evaluate_fold as evaluate_oof
 
 
-EXPERIMENT_NAME = "multitask"
-USE_THRESHOLD_OPTIMIZATION = True
-USE_MULTITASK = True
+EXPERIMENT_NAME = "polynomial_both"
+POLYNOMIAL_MODE = "both"
+USE_THRESHOLD_OPTIMIZATION = False
+USE_MULTITASK = False
 BETA_GRID = [0.0, 0.1, 0.25, 0.5, 1.0]
 INITIAL_THRESHOLDS = (-1.0, 1.0)
 USE_GRID_SEARCH = False
@@ -75,9 +80,22 @@ def checkpoints_for_run() -> list[int]:
     return [EPOCHS]
 
 
-def make_dataset(X: pd.DataFrame, y: pd.Series, scaler: StandardScaler) -> TensorDataset:
-    features = X.copy()
-    features[EXTENDED_FEATURES] = scaler.transform(X[EXTENDED_FEATURES])
+def polynomial_transformer() -> Pipeline:
+    sources = [
+        "Annual_Income", "Monthly_Inhand_Salary", "Outstanding_Debt",
+        "Credit_Utilization_Ratio", "Total_EMI_per_month", "Amount_invested_monthly",
+        *RATIO_FEATURES, *EXTENDED_FEATURES,
+    ]
+    scaler = create_lr_model(None, 1.0, EXTENDED_FEATURES).named_steps["transformer"]
+    terms = make_pipeline(PolynomialFeatures(degree=(2, 2), include_bias=False), StandardScaler())
+    expanded = ColumnTransformer(
+        [("original", "passthrough", slice(None)), ("both", terms, sources)],
+        verbose_feature_names_out=False,
+    )
+    return make_pipeline(scaler, expanded).set_output(transform="pandas")
+
+
+def make_dataset(features: pd.DataFrame, y: pd.Series) -> TensorDataset:
     return TensorDataset(
         torch.from_numpy(features.to_numpy(dtype=np.float32, copy=True)),
         torch.from_numpy(y.to_numpy(dtype=np.int64, copy=True)),
@@ -191,7 +209,7 @@ def build_predictions(
 def save_results(
     folder: Path,
     model: MLP,
-    scaler: StandardScaler,
+    scaler: StandardScaler | Pipeline,
     history: pd.DataFrame,
     predictions: dict[str, pd.DataFrame],
     info: dict[str, object],
@@ -207,14 +225,24 @@ def save_results(
     )
 
 
-PreparedFold = tuple[dict[str, pd.DataFrame | pd.Series], StandardScaler, TensorDataset, TensorDataset]
+PreparedFold = tuple[dict[str, pd.DataFrame | pd.Series], StandardScaler | Pipeline, TensorDataset, TensorDataset]
 
 
 def prepare_fold(fold: int) -> PreparedFold:
     data = load_fold(fold)
-    scaler = StandardScaler().fit(data["X_train"][EXTENDED_FEATURES])
-    train = make_dataset(data["X_train"], data["y_train"], scaler)
-    val = make_dataset(data["X_val"], data["y_val"], scaler)
+    if POLYNOMIAL_MODE == "both":
+        scaler = polynomial_transformer()
+        data["X_train"] = scaler.fit_transform(data["X_train"])
+        data["X_val"] = scaler.transform(data["X_val"])
+        columns = data["X_train"].columns
+        if len(columns) != 249 or not columns.is_unique or not columns.equals(data["X_val"].columns):
+            raise ValueError(f"F{fold}: 249 benzersiz ve sıralı özellik bekleniyor.")
+    else:
+        scaler = StandardScaler().fit(data["X_train"][EXTENDED_FEATURES])
+        for key in ("X_train", "X_val"):
+            data[key][EXTENDED_FEATURES] = scaler.transform(data[key][EXTENDED_FEATURES])
+    train = make_dataset(data["X_train"], data["y_train"])
+    val = make_dataset(data["X_val"], data["y_val"])
     return data, scaler, train, val
 
 
@@ -232,6 +260,7 @@ def train_fold(
     data, scaler, train, val = prepared
     torch.manual_seed(SEED)
     model = MLP(
+        input_dim=data["X_train"].shape[1],
         dropout=dropout,
         use_batch_norm=USE_BATCH_NORM,
         use_ordinal=USE_ORDINAL and beta is None,
@@ -303,6 +332,12 @@ def train_fold(
         "val_samples": len(val),
         "weight_decay": WEIGHT_DECAY,
     }
+    if isinstance(scaler, Pipeline):
+        info.update(
+            polynomial_mode=POLYNOMIAL_MODE,
+            input_feature_names=scaler.feature_names_in_.tolist(),
+            polynomial_feature_names=data["X_train"].columns[scaler.n_features_in_:].tolist(),
+        )
     if model.use_ordinal:
         info["thresholds"] = [model.theta1.item(), (model.theta1 + model.gap).item()]
     if model.use_coral:
@@ -468,8 +503,16 @@ def main() -> None:
     if USE_MULTITASK or USE_GRID_SEARCH or (USE_EPOCH_ANALYSIS and USE_ORDINAL):
         run_grid_search(run_dir, device)
         return
+    rows, oof = [], []
     for fold in FOLDS:
-        train_fold(fold, run_dir, device, prepare_fold(fold))
+        results = train_fold(fold, run_dir, device, prepare_fold(fold))
+        if POLYNOMIAL_MODE == "both":
+            predictions, elapsed = results[EPOCHS]
+            rows.append({"fold": fold, **evaluate_fold(predictions), "training_seconds": elapsed})
+            oof.append(predictions["val"].assign(fold=fold))
+    if oof:
+        pd.DataFrame(rows).to_csv(run_dir / "fold_results.csv", index=False)
+        pd.concat(oof).sort_values("Source_Row").to_csv(run_dir / "oof_predictions.csv", index=False)
 
 
 if __name__ == "__main__":

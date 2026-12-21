@@ -27,9 +27,10 @@ class MLP(nn.Sequential):
         initial_thresholds: tuple[float, float] | None = None,
         use_coral: bool = False,
         use_multitask: bool = False,
+        input_dim: int = 59,
     ) -> None:
         layers = []
-        for inputs, outputs in ((59, 64), (64, 32)):
+        for inputs, outputs in ((input_dim, 64), (64, 32)):
             layers.append(nn.Linear(inputs, outputs))
             if use_batch_norm:
                 layers.append(nn.BatchNorm1d(outputs))
