@@ -29,8 +29,11 @@ from credit_insight.models.mlp import MLP
 from credit_insight.models.mlp_soft_voting import MULTICLASS, PROBAS, evaluate_fold as evaluate_oof
 
 
-EXPERIMENT_NAME = "polynomial_both"
-POLYNOMIAL_MODE = "both"
+EXPERIMENT_NAME = "depth_analysis"
+USE_DEPTH_ANALYSIS = True
+BASELINE_DIMS = (64, 32)
+DEPTH_GRID = [(64,), BASELINE_DIMS, (64, 32, 16)]
+POLYNOMIAL_MODE = None
 USE_THRESHOLD_OPTIMIZATION = False
 USE_MULTITASK = False
 BETA_GRID = [0.0, 0.1, 0.25, 0.5, 1.0]
@@ -188,7 +191,7 @@ def train_model(
         elapsed += perf_counter() - start
         if epoch in checkpoints:
             snapshots[epoch] = logits, predict_logits(model, val_loader, device), elapsed
-        if not USE_GRID_SEARCH and beta is None:
+        if not USE_GRID_SEARCH and not USE_DEPTH_ANALYSIS and beta is None:
             print(
                 f"F{fold}/5 | Epoch {epoch}/{max(checkpoints)} | Loss {train_loss:.5f} | Macro F1 {macro_f1:.5f}",
                 flush=True,
@@ -256,11 +259,13 @@ def train_fold(
     dropout: float = DROPOUT,
     class_weight_lambda: float = CLASS_WEIGHT_LAMBDA,
     beta: float | None = None,
-) -> dict[int, tuple[dict[str, pd.DataFrame], float]]:
+    hidden_dims: tuple[int, ...] = BASELINE_DIMS,
+) -> dict[int, tuple[dict[str, pd.DataFrame], float, int]]:
     data, scaler, train, val = prepared
     torch.manual_seed(SEED)
     model = MLP(
         input_dim=data["X_train"].shape[1],
+        hidden_dims=hidden_dims,
         dropout=dropout,
         use_batch_norm=USE_BATCH_NORM,
         use_ordinal=USE_ORDINAL and beta is None,
@@ -272,6 +277,7 @@ def train_fold(
     history, snapshots = train_model(
         model, train, val, device, fold, batch_size, class_weights, learning_rate, beta
     )
+    parameter_count = sum(p.numel() for p in model.parameters() if p.requires_grad)
     results = {}
     for epoch, (train_logits, val_logits, elapsed) in snapshots.items():
         predictions = {
@@ -280,13 +286,13 @@ def train_fold(
             )
             for split, logits in (("train", train_logits), ("val", val_logits))
         }
-        results[epoch] = predictions, elapsed
+        results[epoch] = predictions, elapsed, parameter_count
     if beta is not None:
         folder = run_dir / f"F{fold}" / f"beta_{beta:g}"
         folder.mkdir(parents=True, exist_ok=False)
         history.assign(fold=fold, beta=beta).to_csv(folder / "training_history.csv", index=False)
         return results
-    if USE_GRID_SEARCH:
+    if USE_GRID_SEARCH or USE_DEPTH_ANALYSIS:
         return results
     if USE_EPOCH_ANALYSIS and model.use_ordinal:
         folder = run_dir / f"F{fold}"
@@ -294,7 +300,7 @@ def train_fold(
         history.to_csv(folder / "training_history.csv", index=False)
         return results
 
-    predictions, elapsed = results[EPOCHS]
+    predictions, elapsed, _ = results[EPOCHS]
     info = {
         "experiment_name": EXPERIMENT_NAME,
         "timestamp": run_dir.name,
@@ -426,22 +432,54 @@ def optimize_thresholds() -> None:
     )
 
 
+def compare_baseline(predictions: pd.DataFrame) -> dict[str, object]:
+    source = json.loads((MULTICLASS / "best_params.json").read_text(encoding="utf-8"))
+    reference = pd.read_csv(MULTICLASS / "best_oof_predictions.csv", index_col="Source_Row")
+    current = predictions.set_index("Source_Row", verify_integrity=True).sort_index()
+    reference = reference.sort_index()
+    keys = ["Customer_ID", "fold", "y_true"]
+    if not current.index.equals(reference.index) or not np.array_equal(
+        current[keys].to_numpy(), reference[keys].to_numpy()
+    ):
+        raise ValueError("Deney 11 OOF kayıtları veya fold ayrımları eşleşmiyor.")
+    expected = source["performance"]["val_macro_f1_mean"]
+    actual = np.mean([
+        f1_score(group["y_true"], group["y_pred"], average="macro")
+        for _, group in current.groupby("fold")
+    ])
+    differences = int((current["y_pred"] != reference["y_pred"]).sum())
+    return {
+        "source": str(MULTICLASS.relative_to(OUTPUT_DIR)),
+        "reference_macro_f1": expected,
+        "current_macro_f1": float(actual),
+        "prediction_differences": differences,
+        "reproduced": differences == 0 and abs(float(actual) - expected) < 1e-10,
+    }
+
+
 def run_grid_search(run_dir: Path, device: torch.device) -> None:
     batch_sizes = BATCH_SIZE_GRID if USE_GRID_SEARCH and not USE_MULTITASK else [BATCH_SIZE]
-    settings = [(BATCH_SIZE, beta) for beta in BETA_GRID] if USE_MULTITASK else [
-        (size, None) for size in batch_sizes
-    ]
-    keys = ["epochs", "batch_size", "beta"] if USE_MULTITASK else ["epochs", "batch_size"]
+    keys = ["epochs", "batch_size"]
+    if USE_DEPTH_ANALYSIS:
+        settings = [{"hidden_dims": dims} for dims in DEPTH_GRID]
+        keys.extend(["hidden_dims", "trainable_parameters"])
+    elif USE_MULTITASK:
+        settings = [{"beta": beta} for beta in BETA_GRID]
+        keys.append("beta")
+    else:
+        settings = [{"batch_size": size} for size in batch_sizes]
     rows = []
     oof = {}
     for fold in FOLDS:
         prepared = prepare_fold(fold)
-        for batch_size, beta in settings:
-            results = train_fold(fold, run_dir, device, prepared, batch_size=batch_size, beta=beta)
-            for epoch, (predictions, elapsed) in results.items():
-                params = {"epochs": epoch, "batch_size": batch_size}
-                if beta is not None:
-                    params["beta"] = beta
+        for setting in settings:
+            results = train_fold(fold, run_dir, device, prepared, **setting)
+            for epoch, (predictions, elapsed, count) in results.items():
+                params = {"epochs": epoch, "batch_size": BATCH_SIZE, **setting}
+                if USE_DEPTH_ANALYSIS:
+                    params["trainable_parameters"] = count
+                    if setting["hidden_dims"] == BASELINE_DIMS:
+                        baseline_key = tuple(params.values())
                 rows.append({
                     **params,
                     "fold": fold,
@@ -478,6 +516,10 @@ def run_grid_search(run_dir: Path, device: torch.device) -> None:
         "weight_decay": WEIGHT_DECAY,
         "use_class_weight": USE_CLASS_WEIGHT,
     }
+    if USE_DEPTH_ANALYSIS:
+        report["depth_grid"] = DEPTH_GRID
+        report["baseline_check"] = compare_baseline(pd.concat(oof[baseline_key]))
+        print(f"Deney 11 karşılaştırması: {report['baseline_check']}")
     if USE_MULTITASK:
         report.update(
             model_type="Multi-Task MLP",
@@ -500,14 +542,14 @@ def main() -> None:
     timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
     run_dir = OUTPUT_DIR / EXPERIMENT_NAME / timestamp
     run_dir.mkdir(parents=True, exist_ok=False)
-    if USE_MULTITASK or USE_GRID_SEARCH or (USE_EPOCH_ANALYSIS and USE_ORDINAL):
+    if USE_DEPTH_ANALYSIS or USE_MULTITASK or USE_GRID_SEARCH or (USE_EPOCH_ANALYSIS and USE_ORDINAL):
         run_grid_search(run_dir, device)
         return
     rows, oof = [], []
     for fold in FOLDS:
         results = train_fold(fold, run_dir, device, prepare_fold(fold))
         if POLYNOMIAL_MODE == "both":
-            predictions, elapsed = results[EPOCHS]
+            predictions, elapsed, _ = results[EPOCHS]
             rows.append({"fold": fold, **evaluate_fold(predictions), "training_seconds": elapsed})
             oof.append(predictions["val"].assign(fold=fold))
     if oof:

@@ -6,11 +6,11 @@ from torch.nn import functional as F
 
 
 class MultiTaskHead(nn.Module):
-    def __init__(self) -> None:
+    def __init__(self, input_dim: int = 32) -> None:
         super().__init__()
-        self.multiclass = nn.Linear(32, 3)
+        self.multiclass = nn.Linear(input_dim, 3)
         with torch.random.fork_rng(devices=[]):
-            self.score = nn.Linear(32, 1, bias=False)
+            self.score = nn.Linear(input_dim, 1, bias=False)
 
     def forward(self, x: torch.Tensor) -> tuple[torch.Tensor, torch.Tensor]:
         return self.multiclass(x), self.score(x)
@@ -28,10 +28,12 @@ class MLP(nn.Sequential):
         use_coral: bool = False,
         use_multitask: bool = False,
         input_dim: int = 59,
+        hidden_dims: tuple[int, ...] = (64, 32),
     ) -> None:
         layers = []
-        for inputs, outputs in ((input_dim, 64), (64, 32)):
-            layers.append(nn.Linear(inputs, outputs))
+        for outputs in hidden_dims:
+            layers.append(nn.Linear(input_dim, outputs))
+            input_dim = outputs
             if use_batch_norm:
                 layers.append(nn.BatchNorm1d(outputs))
             layers.append(nn.ReLU())
@@ -39,9 +41,9 @@ class MLP(nn.Sequential):
                 layers.append(nn.Dropout(dropout))
         use_ordinal = use_ordinal or use_coral
         if use_multitask:
-            output = MultiTaskHead()
+            output = MultiTaskHead(input_dim)
         else:
-            output = nn.Linear(32, 1, bias=False) if use_ordinal else nn.Linear(32, 3)
+            output = nn.Linear(input_dim, 1, bias=False) if use_ordinal else nn.Linear(input_dim, 3)
         super().__init__(*layers, output)
         self.use_multitask = use_multitask
         self.use_ordinal = use_ordinal
