@@ -1,8 +1,18 @@
 import math
+from functools import partial
 
 import torch
 from torch import nn
 from torch.nn import functional as F
+
+
+ACTIVATIONS = {
+    "ReLU": nn.ReLU,
+    "LeakyReLU": partial(nn.LeakyReLU, negative_slope=0.01),
+    "GELU": nn.GELU,
+    "SiLU": nn.SiLU,
+    "Tanh": nn.Tanh,
+}
 
 
 class MultiTaskHead(nn.Module):
@@ -29,14 +39,17 @@ class MLP(nn.Sequential):
         use_multitask: bool = False,
         input_dim: int = 59,
         hidden_dims: tuple[int, ...] = (64, 32),
+        activation: str = "ReLU",
     ) -> None:
+        if activation not in ACTIVATIONS:
+            raise ValueError(f"Geçersiz aktivasyon: {activation}")
         layers = []
         for outputs in hidden_dims:
             layers.append(nn.Linear(input_dim, outputs))
             input_dim = outputs
             if use_batch_norm:
                 layers.append(nn.BatchNorm1d(outputs))
-            layers.append(nn.ReLU())
+            layers.append(ACTIVATIONS[activation]())
             if dropout != 0:
                 layers.append(nn.Dropout(dropout))
         use_ordinal = use_ordinal or use_coral

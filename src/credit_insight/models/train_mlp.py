@@ -25,12 +25,14 @@ from credit_insight.models.logistic_regression import (
     create_model as create_lr_model,
     evaluate_predictions,
 )
-from credit_insight.models.mlp import MLP
+from credit_insight.models.mlp import ACTIVATIONS, MLP
 from credit_insight.models.mlp_soft_voting import MULTICLASS, PROBAS, evaluate_fold as evaluate_oof
 
 
-EXPERIMENT_NAME = "depth_analysis"
-USE_DEPTH_ANALYSIS = True
+EXPERIMENT_NAME = "activation_analysis"
+USE_ACTIVATION_ANALYSIS = True
+USE_DEPTH_ANALYSIS = False
+ARCHITECTURE_ANALYSIS = USE_DEPTH_ANALYSIS or USE_ACTIVATION_ANALYSIS
 BASELINE_DIMS = (64, 32)
 DEPTH_GRID = [(64,), BASELINE_DIMS, (64, 32, 16)]
 POLYNOMIAL_MODE = None
@@ -191,7 +193,7 @@ def train_model(
         elapsed += perf_counter() - start
         if epoch in checkpoints:
             snapshots[epoch] = logits, predict_logits(model, val_loader, device), elapsed
-        if not USE_GRID_SEARCH and not USE_DEPTH_ANALYSIS and beta is None:
+        if not (USE_GRID_SEARCH or ARCHITECTURE_ANALYSIS) and beta is None:
             print(
                 f"F{fold}/5 | Epoch {epoch}/{max(checkpoints)} | Loss {train_loss:.5f} | Macro F1 {macro_f1:.5f}",
                 flush=True,
@@ -260,12 +262,14 @@ def train_fold(
     class_weight_lambda: float = CLASS_WEIGHT_LAMBDA,
     beta: float | None = None,
     hidden_dims: tuple[int, ...] = BASELINE_DIMS,
+    activation: str = "ReLU",
 ) -> dict[int, tuple[dict[str, pd.DataFrame], float, int]]:
     data, scaler, train, val = prepared
     torch.manual_seed(SEED)
     model = MLP(
         input_dim=data["X_train"].shape[1],
         hidden_dims=hidden_dims,
+        activation=activation,
         dropout=dropout,
         use_batch_norm=USE_BATCH_NORM,
         use_ordinal=USE_ORDINAL and beta is None,
@@ -292,7 +296,7 @@ def train_fold(
         folder.mkdir(parents=True, exist_ok=False)
         history.assign(fold=fold, beta=beta).to_csv(folder / "training_history.csv", index=False)
         return results
-    if USE_GRID_SEARCH or USE_DEPTH_ANALYSIS:
+    if USE_GRID_SEARCH or ARCHITECTURE_ANALYSIS:
         return results
     if USE_EPOCH_ANALYSIS and model.use_ordinal:
         folder = run_dir / f"F{fold}"
@@ -460,9 +464,13 @@ def compare_baseline(predictions: pd.DataFrame) -> dict[str, object]:
 def run_grid_search(run_dir: Path, device: torch.device) -> None:
     batch_sizes = BATCH_SIZE_GRID if USE_GRID_SEARCH and not USE_MULTITASK else [BATCH_SIZE]
     keys = ["epochs", "batch_size"]
-    if USE_DEPTH_ANALYSIS:
-        settings = [{"hidden_dims": dims} for dims in DEPTH_GRID]
-        keys.extend(["hidden_dims", "trainable_parameters"])
+    if ARCHITECTURE_ANALYSIS:
+        if USE_ACTIVATION_ANALYSIS:
+            parameter, values, baseline = "activation", list(ACTIVATIONS), "ReLU"
+        else:
+            parameter, values, baseline = "hidden_dims", DEPTH_GRID, BASELINE_DIMS
+        settings = [{parameter: value} for value in values]
+        keys.extend([parameter, "trainable_parameters"])
     elif USE_MULTITASK:
         settings = [{"beta": beta} for beta in BETA_GRID]
         keys.append("beta")
@@ -476,9 +484,9 @@ def run_grid_search(run_dir: Path, device: torch.device) -> None:
             results = train_fold(fold, run_dir, device, prepared, **setting)
             for epoch, (predictions, elapsed, count) in results.items():
                 params = {"epochs": epoch, "batch_size": BATCH_SIZE, **setting}
-                if USE_DEPTH_ANALYSIS:
+                if ARCHITECTURE_ANALYSIS:
                     params["trainable_parameters"] = count
-                    if setting["hidden_dims"] == BASELINE_DIMS:
+                    if setting[parameter] == baseline:
                         baseline_key = tuple(params.values())
                 rows.append({
                     **params,
@@ -516,8 +524,11 @@ def run_grid_search(run_dir: Path, device: torch.device) -> None:
         "weight_decay": WEIGHT_DECAY,
         "use_class_weight": USE_CLASS_WEIGHT,
     }
-    if USE_DEPTH_ANALYSIS:
-        report["depth_grid"] = DEPTH_GRID
+    if ARCHITECTURE_ANALYSIS:
+        if USE_ACTIVATION_ANALYSIS:
+            report.update(activation_grid=values, hidden_dims=BASELINE_DIMS)
+        else:
+            report["depth_grid"] = DEPTH_GRID
         report["baseline_check"] = compare_baseline(pd.concat(oof[baseline_key]))
         print(f"Deney 11 karşılaştırması: {report['baseline_check']}")
     if USE_MULTITASK:
@@ -542,7 +553,7 @@ def main() -> None:
     timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
     run_dir = OUTPUT_DIR / EXPERIMENT_NAME / timestamp
     run_dir.mkdir(parents=True, exist_ok=False)
-    if USE_DEPTH_ANALYSIS or USE_MULTITASK or USE_GRID_SEARCH or (USE_EPOCH_ANALYSIS and USE_ORDINAL):
+    if ARCHITECTURE_ANALYSIS or USE_MULTITASK or USE_GRID_SEARCH or (USE_EPOCH_ANALYSIS and USE_ORDINAL):
         run_grid_search(run_dir, device)
         return
     rows, oof = [], []
