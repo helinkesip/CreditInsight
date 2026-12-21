@@ -29,3 +29,14 @@ venv/
 *.egg-info/
 build/
 dist/
+
+# Trained models
+*.pt
+*.pth
+*.joblib
+*.pkl
+*.ckpt
+
+# Model training outputs
+/outputs/MLP/
+/outputs/LogisticRegression/
