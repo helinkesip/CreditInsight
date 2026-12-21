@@ -1,0 +1,180 @@
+{
+  "model": "Logistic Regression",
+  "schema_version": 1,
+  "created_at": "2026-12-21T21:26:49",
+  "source_run": "outputs/LogisticRegression/final/20261221_162436",
+  "artifact_sha256": {
+    "model.joblib": "e8bacd6a919f3f92454928f24972f7e555e63ddd8bee6382dd171fd9a484c23c",
+    "preprocessing_pipeline.joblib": "81ac09d1827e801fc6ec4a5983627ff21028cd5f0d9d028ce8400d0ff8c03b3a",
+    "background.npy": "8ce03ac61c5372b4331d92d8816312e7cecfa1febc2026b9c457ddfd58666981"
+  },
+  "code_sha256": {
+    "credit_insight.preprocessing.credit_score_features": "be4ecec5cfc871cc56e2c59a325e9a009354bc3a5342bd8d8fdfe68fc59f580f",
+    "credit_insight.preprocessing.credit_score_imputation": "031673491c9d31ff81212f8ba07167ddf03a67e5a51e73ffa1d6933c4f5eaa73",
+    "credit_insight.preprocessing.outlier_treatment": "b9bb317e67ccdd63e440f1c6f888d8a3fbd3e67110979a30395fbaf1e0bfcfa4",
+    "credit_insight.preprocessing.shared_outlier_pipeline": "c0f884eff246a2a3c53d6920d4f4283b2df42656419bba17244f5f7c89eb5db5"
+  },
+  "versions": {
+    "pandas": "2.3.3",
+    "numpy": "2.5.5",
+    "sklearn": "1.10.0",
+    "joblib": "1.6.0"
+  },
+  "exported_with_python": "3.13.1",
+  "classes": [
+    "Poor",
+    "Standard",
+    "Good"
+  ],
+  "feature_names": [
+    "Age",
+    "Age_was_missing",
+    "Amount_invested_monthly",
+    "Amount_invested_monthly_was_missing",
+    "Annual_Income",
+    "Annual_Income_was_missing",
+    "Credit_History_Age",
+    "Credit_History_Age_was_missing",
+    "Credit_Utilization_Ratio",
+    "Debt_to_Annual_Income",
+    "Delay_from_due_date",
+    "EMI_to_Salary",
+    "Investment_to_Salary",
+    "Loan_List_Status_Known",
+    "Loan_List_Status_No_Loan",
+    "Loan_List_Status_Unknown",
+    "Loan_Type_Auto_Loan",
+    "Loan_Type_Credit_Builder_Loan",
+    "Loan_Type_Debt_Consolidation_Loan",
+    "Loan_Type_Home_Equity_Loan",
+    "Loan_Type_Mortgage_Loan",
+    "Loan_Type_Not_Specified",
+    "Loan_Type_Payday_Loan",
+    "Loan_Type_Personal_Loan",
+    "Loan_Type_Student_Loan",
+    "Monthly_Inhand_Salary",
+    "Monthly_Inhand_Salary_was_missing",
+    "Num_Bank_Accounts",
+    "Num_Bank_Accounts_was_missing",
+    "Num_Credit_Card",
+    "Num_Credit_Card_was_missing",
+    "Num_Credit_Inquiries",
+    "Num_Credit_Inquiries_was_missing",
+    "Num_of_Delayed_Payment",
+    "Num_of_Delayed_Payment_was_missing",
+    "Num_of_Loan",
+    "Occupation_Accountant",
+    "Occupation_Architect",
+    "Occupation_Developer",
+    "Occupation_Doctor",
+    "Occupation_Engineer",
+    "Occupation_Entrepreneur",
+    "Occupation_Journalist",
+    "Occupation_Lawyer",
+    "Occupation_Manager",
+    "Occupation_Mechanic",
+    "Occupation_Media_Manager",
+    "Occupation_Musician",
+    "Occupation_Scientist",
+    "Occupation_Teacher",
+    "Occupation_Unknown",
+    "Occupation_Writer",
+    "Occupation_was_missing",
+    "Outstanding_Debt",
+    "Total_Accounts",
+    "Total_EMI_per_month",
+    "Total_EMI_per_month_was_missing",
+    "Type_of_Loan_was_missing",
+    "Unique_Loan_Types"
+  ],
+  "extended_features": null,
+  "architecture": null,
+  "activation": null,
+  "dropout": null,
+  "use_batch_norm": null,
+  "cleaned_schema": {
+    "Source_Row": "int64",
+    "ID": "object",
+    "Customer_ID": "object",
+    "Month": "object",
+    "Age": "Int64",
+    "Occupation": "object",
+    "Annual_Income": "float64",
+    "Monthly_Inhand_Salary": "float64",
+    "Num_Bank_Accounts": "Int64",
+    "Num_Credit_Card": "Int64",
+    "Interest_Rate": "float64",
+    "Num_of_Loan": "Int64",
+    "Type_of_Loan": "object",
+    "Delay_from_due_date": "int64",
+    "Num_of_Delayed_Payment": "Int64",
+    "Changed_Credit_Limit": "float64",
+    "Num_Credit_Inquiries": "Int64",
+    "Credit_Mix": "object",
+    "Outstanding_Debt": "float64",
+    "Credit_Utilization_Ratio": "float64",
+    "Credit_History_Age": "Int64",
+    "Payment_of_Min_Amount": "object",
+    "Total_EMI_per_month": "float64",
+    "Amount_invested_monthly": "float64",
+    "Payment_Behaviour": "object",
+    "Monthly_Balance": "float64"
+  },
+  "shap": {
+    "method": "PermutationExplainer",
+    "masker": "Independent",
+    "background_rows": 200,
+    "background_source": "train (70k)",
+    "permutations": 5,
+    "seed": 42,
+    "output": "class probability"
+  },
+  "holdout": {
+    "metrics": {
+      "macro_f1": 0.6417385427026758,
+      "accuracy": 0.6502,
+      "weighted_f1": 0.651767856187283,
+      "macro_precision": 0.6294598008175477,
+      "macro_recall": 0.6664236011239995,
+      "roc_auc_ovr_macro": 0.8001463416636031,
+      "log_loss": 0.806582350392606,
+      "poor_recall": 0.7215722976134769,
+      "standard_recall": 0.6037617554858934,
+      "good_recall": 0.6739367502726281,
+      "poor_to_good_rate": 0.06527842770238652,
+      "mae": 0.37366666666666665,
+      "qwk": 0.5834980627816875,
+      "good_to_poor_rate": 0.028716830243547802,
+      "two_step_error": 0.023866666666666668
+    },
+    "confusion_matrix": [
+      [
+        3084,
+        911,
+        279
+      ],
+      [
+        1815,
+        4815,
+        1345
+      ],
+      [
+        79,
+        818,
+        1854
+      ]
+    ],
+    "macro_f1_95ci": [
+      0.6251361506314405,
+      0.6575755639571537
+    ],
+    "qwk_95ci": [
+      0.5560905251590377,
+      0.609753843210603
+    ]
+  },
+  "export_check": {
+    "holdout_rows": 15000,
+    "max_abs_probability_diff": 1.1102230246251565e-16
+  }
+}
