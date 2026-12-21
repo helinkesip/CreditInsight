@@ -26,7 +26,7 @@ class PredictionTests(unittest.TestCase):
         def second(data):
             st.metric("Tür sayısı", len(data["Type_of_Loan"]))
 
-        def broken():
+        def broken(_data):
             raise RuntimeError("Synthetic component failure")
 
         entries = (("A", "services.xgboost"), ("B", "services.logistic_regression"),
@@ -34,7 +34,7 @@ class PredictionTests(unittest.TestCase):
         with (
             patch("services.registry.MODELS", entries),
             patch.object(xgboost, "render_credit_card", first, create=True),
-            patch.object(logistic_regression, "render_prediction", broken, create=True),
+            patch.object(logistic_regression, "render_credit_card", broken),
             patch.object(mlp, "render_credit_card", second, create=True),
         ):
             app = AppTest.from_file("../pages/01_Credit_Prediction.py").run()

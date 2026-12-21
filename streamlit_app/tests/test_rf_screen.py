@@ -52,6 +52,13 @@ class ScreenTests(unittest.TestCase):
 @unittest.skipUnless(any((p / rf.FILES[0]).exists() for p in (rf.PORTABLE, rf.LOCAL)),
                      "R05 dosyaları gerekli")
 class LocalExplanationTests(unittest.TestCase):
+    def setUp(self):
+        # LR ve MLP kartları da metrik ve grafik ürettiği için bu testler yalnızca RF ekranını ölçer.
+        entries = (("Random Forest", "services.random_forest"), ("XGBoost", "services.xgboost"))
+        patcher = patch("services.registry.MODELS", entries)
+        patcher.start()
+        self.addCleanup(patcher.stop)
+
     def test_optional_fields_and_probability_bridge(self):
         app = AppTest.from_file("../app.py", default_timeout=45).run()
         app.switch_page("pages/01_Credit_Prediction.py").run()
@@ -88,7 +95,7 @@ class LocalExplanationTests(unittest.TestCase):
             app.button[1].click().run()
             self.assertFalse(app.exception)
             self.assertFalse(app.error)
-            self.assertEqual([c.value for c in app.caption].count("Entegrasyon bekleniyor"), 3)
+            self.assertEqual([c.value for c in app.caption].count("Entegrasyon bekleniyor"), 1)
             bars = [bar.proto.text for bar in app.get("progress")]
             self.assertEqual(len(bars), 3)
             scores = [float(text.split("%")[1].replace(",", ".")) for text in bars]
