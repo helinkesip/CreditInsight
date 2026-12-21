@@ -31,10 +31,26 @@ class ArtifactError(RuntimeError):
 
 
 @dataclass(frozen=True)
+class LocalExplanation:
+    explained_class: str
+    base_value: float
+    contributions: tuple[tuple[str, float], ...]
+
+    @property
+    def top_five(self) -> tuple[tuple[str, float], ...]:
+        return self.contributions[:5]
+
+    @property
+    def remainder(self) -> float:
+        return sum(value for _, value in self.contributions[5:])
+
+
+@dataclass(frozen=True)
 class RandomForestPrediction:
     predicted_class: str
     probabilities: Mapping[str, float]
     confidence: float
+    explanation: LocalExplanation | None = None
 
 
 @dataclass(frozen=True)
@@ -135,7 +151,23 @@ def raw_panel(request: PredictionInput) -> pd.DataFrame:
     return frame
 
 
-def predict(request: PredictionInput) -> RandomForestPrediction:
+def _explain(model, row: pd.DataFrame, scores: np.ndarray, winner: int) -> LocalExplanation:
+    """V09 ile aynı ölçekte, tek müşteri ve tek ay için katkıları hesaplar."""
+    import shap
+
+    explainer = shap.TreeExplainer(model, feature_perturbation="tree_path_dependent",
+                                   model_output="raw")
+    values = np.asarray(explainer.shap_values(row, check_additivity=True))
+    base = np.asarray(explainer.expected_value)
+    if (values.shape != (1, 59, 3) or base.shape != (3,)
+            or not np.allclose(base + values[0].sum(axis=0), scores, atol=1e-6, rtol=0)):
+        raise ArtifactError("SHAP katkıları model olasılıklarıyla doğrulanamadı.")
+    items = zip(row.columns, values[0, :, winner].tolist(), strict=True)
+    ranked = tuple(sorted(items, key=lambda pair: abs(pair[1]), reverse=True))
+    return LocalExplanation(CLASSES[winner], float(base[winner]), ranked)
+
+
+def predict(request: PredictionInput, *, explain: bool = False) -> RandomForestPrediction:
     """Geçmişi dönüşümde kullanır, yalnızca son ayı puanlar."""
     panel = raw_panel(request)
     resources = load_artifacts()
@@ -155,5 +187,6 @@ def predict(request: PredictionInput) -> RandomForestPrediction:
         raise ArtifactError("R05 sınıf olasılıkları geçersiz.")
     scores = probabilities[0]
     winner = int(scores.argmax())
+    explanation = _explain(resources.model, current, scores, winner) if explain else None
     return RandomForestPrediction(CLASSES[winner], MappingProxyType(dict(zip(CLASSES, scores.tolist()))),
-                                  float(scores[winner]))
+                                  float(scores[winner]), explanation)
