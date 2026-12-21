@@ -10,10 +10,26 @@ data/processed/
 # Python
 __pycache__/
 *.pyc
+*.pyo
 
 # Virtual environments
 .venv/
+.venv-streamlit/
 venv/
+
+# Streamlit secrets and local model artifacts
+**/.streamlit/secrets.toml
+/streamlit_app/artifacts/**
+!/streamlit_app/artifacts/*/
+!/streamlit_app/artifacts/*/.gitkeep
+/streamlit_app/**/*.joblib
+/streamlit_app/**/*.pkl
+/streamlit_app/**/*.pt
+/streamlit_app/**/*.pth
+/streamlit_app/**/*.onnx
+/streamlit_app/**/*.keras
+/streamlit_app/**/*.h5
+/streamlit_app/**/*.ubj
 
 # Environment variables
 .env

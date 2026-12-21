@@ -1,0 +1,11 @@
+# Python 3.12.12 | Random Forest R05
+# Run from the repository root: python -m pip install -r streamlit_app/requirements.txt
+# Use a regular install to avoid hidden editable .pth files on macOS.
+.
+pandas==2.3.3
+numpy==2.5.5
+scikit-learn==1.10.0
+joblib==1.6.0
+pyarrow==26.0.1
+streamlit==1.68.0
+shap==0.54.1
