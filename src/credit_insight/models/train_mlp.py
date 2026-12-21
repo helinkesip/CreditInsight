@@ -23,12 +23,14 @@ from credit_insight.models.logistic_regression import (
 from credit_insight.models.mlp import MLP
 
 
-EXPERIMENT_NAME = "coral_mlp"
+EXPERIMENT_NAME = "multitask"
+USE_MULTITASK = True
+BETA_GRID = [0.0, 0.1, 0.25, 0.5, 1.0]
 INITIAL_THRESHOLDS = (-1.0, 1.0)
 USE_GRID_SEARCH = False
-USE_ORDINAL = True
-USE_CORAL = True
-USE_EPOCH_ANALYSIS = True
+USE_ORDINAL = False
+USE_CORAL = False
+USE_EPOCH_ANALYSIS = False
 ANALYSIS_EPOCHS = [10, 15, 20, 25, 30]
 EPOCH_GRID = [5, 10, 15, 20]
 BATCH_SIZE_GRID = [64, 128, 256]
@@ -61,6 +63,8 @@ class CoralLoss(nn.Module):
 
 
 def checkpoints_for_run() -> list[int]:
+    if USE_MULTITASK:
+        return [EPOCHS]
     if USE_GRID_SEARCH:
         return EPOCH_GRID
     if USE_EPOCH_ANALYSIS and USE_ORDINAL:
@@ -88,6 +92,7 @@ def train_model(
     batch_size: int,
     class_weights: dict[int, float] | None = None,
     learning_rate: float = LEARNING_RATE,
+    beta: float | None = None,
 ) -> tuple[pd.DataFrame, dict[int, tuple[torch.Tensor, torch.Tensor, float]]]:
     train_loader = DataLoader(dataset, batch_size=batch_size, shuffle=True)
     ordered_loader = DataLoader(dataset, batch_size=batch_size, shuffle=False)
@@ -107,6 +112,9 @@ def train_model(
         loss_type = CoralLoss
     criterion = loss_type(weight=weights).to(device)
     eval_criterion = loss_type(weight=weights)
+    if beta is not None:
+        auxiliary = CoralLoss(weight=weights).to(device)
+        eval_auxiliary = CoralLoss(weight=weights)
     targets = dataset.tensors[1]
     history = []
     checkpoints = checkpoints_for_run()
@@ -117,15 +125,33 @@ def train_model(
         model.train()
         for features, labels in train_loader:
             optimizer.zero_grad()
-            loss = criterion(model(features.to(device)), labels.to(device))
+            labels = labels.to(device)
+            outputs = model(features.to(device))
+            if beta is None:
+                loss = criterion(outputs, labels)
+            else:
+                loss = criterion(outputs[:, :3].contiguous(), labels)
+                if beta:
+                    loss = loss + beta * auxiliary(outputs[:, 3:], labels)
             loss.backward()
             optimizer.step()
 
         logits = predict_logits(model, ordered_loader, device)
-        train_loss = eval_criterion(logits, targets).item()
+        components = {}
+        if beta is None:
+            train_loss = eval_criterion(logits, targets).item()
+        else:
+            multiclass_loss = eval_criterion(logits[:, :3], targets).item()
+            coral_loss = eval_auxiliary(logits[:, 3:], targets).item()
+            train_loss = multiclass_loss + beta * coral_loss
+            components = {
+                "multiclass_loss": multiclass_loss,
+                "coral_loss": coral_loss,
+                "total_loss": train_loss,
+            }
         predicted = model.probabilities(logits).argmax(dim=1)
         macro_f1 = f1_score(targets.numpy(), predicted.numpy(), average="macro")
-        record = {"epoch": epoch, "train_loss": train_loss, "train_macro_f1": macro_f1}
+        record = {"epoch": epoch, "train_loss": train_loss, "train_macro_f1": macro_f1, **components}
         if USE_EPOCH_ANALYSIS and model.use_ordinal and not USE_GRID_SEARCH:
             gap = model.gap.detach()
             record.update(
@@ -141,7 +167,7 @@ def train_model(
         elapsed += perf_counter() - start
         if epoch in checkpoints:
             snapshots[epoch] = logits, predict_logits(model, val_loader, device), elapsed
-        if not USE_GRID_SEARCH:
+        if not USE_GRID_SEARCH and beta is None:
             print(
                 f"F{fold}/5 | Epoch {epoch}/{max(checkpoints)} | Loss {train_loss:.5f} | Macro F1 {macro_f1:.5f}",
                 flush=True,
@@ -198,19 +224,21 @@ def train_fold(
     learning_rate: float = LEARNING_RATE,
     dropout: float = DROPOUT,
     class_weight_lambda: float = CLASS_WEIGHT_LAMBDA,
+    beta: float | None = None,
 ) -> dict[int, tuple[dict[str, pd.DataFrame], float]]:
     data, scaler, train, val = prepared
     torch.manual_seed(SEED)
     model = MLP(
         dropout=dropout,
         use_batch_norm=USE_BATCH_NORM,
-        use_ordinal=USE_ORDINAL,
-        use_coral=USE_ORDINAL and USE_CORAL,
+        use_ordinal=USE_ORDINAL and beta is None,
+        use_coral=USE_ORDINAL and USE_CORAL and beta is None,
+        use_multitask=beta is not None,
         initial_thresholds=INITIAL_THRESHOLDS,
     ).to(device)
     class_weights = compute_fold_weights(data["y_train"], class_weight_lambda) if USE_CLASS_WEIGHT else None
     history, snapshots = train_model(
-        model, train, val, device, fold, batch_size, class_weights, learning_rate
+        model, train, val, device, fold, batch_size, class_weights, learning_rate, beta
     )
     results = {}
     for epoch, (train_logits, val_logits, elapsed) in snapshots.items():
@@ -221,6 +249,11 @@ def train_fold(
             for split, logits in (("train", train_logits), ("val", val_logits))
         }
         results[epoch] = predictions, elapsed
+    if beta is not None:
+        folder = run_dir / f"F{fold}" / f"beta_{beta:g}"
+        folder.mkdir(parents=True, exist_ok=False)
+        history.assign(fold=fold, beta=beta).to_csv(folder / "training_history.csv", index=False)
+        return results
     if USE_GRID_SEARCH:
         return results
     if USE_EPOCH_ANALYSIS and model.use_ordinal:
@@ -289,26 +322,31 @@ def evaluate_fold(predictions: dict[str, pd.DataFrame]) -> dict[str, float]:
 
 
 def run_grid_search(run_dir: Path, device: torch.device) -> None:
-    batch_sizes = BATCH_SIZE_GRID if USE_GRID_SEARCH else [BATCH_SIZE]
+    batch_sizes = BATCH_SIZE_GRID if USE_GRID_SEARCH and not USE_MULTITASK else [BATCH_SIZE]
+    settings = [(BATCH_SIZE, beta) for beta in BETA_GRID] if USE_MULTITASK else [
+        (size, None) for size in batch_sizes
+    ]
+    keys = ["epochs", "batch_size", "beta"] if USE_MULTITASK else ["epochs", "batch_size"]
     rows = []
     oof = {}
     for fold in FOLDS:
         prepared = prepare_fold(fold)
-        for batch_size in batch_sizes:
-            results = train_fold(fold, run_dir, device, prepared, batch_size=batch_size)
+        for batch_size, beta in settings:
+            results = train_fold(fold, run_dir, device, prepared, batch_size=batch_size, beta=beta)
             for epoch, (predictions, elapsed) in results.items():
+                params = {"epochs": epoch, "batch_size": batch_size}
+                if beta is not None:
+                    params["beta"] = beta
                 rows.append({
-                    "epochs": epoch,
-                    "batch_size": batch_size,
+                    **params,
                     "fold": fold,
                     **evaluate_fold(predictions),
                     "training_seconds": elapsed,
                 })
-                oof.setdefault((epoch, batch_size), []).append(predictions["val"].assign(fold=fold))
-            print(f"F{fold}/5 | Batch {batch_size} | {len(rows)} değerlendirme", flush=True)
+                oof.setdefault(tuple(params.values()), []).append(predictions["val"].assign(fold=fold))
+            print(f"F{fold}/5 | {params} | {len(rows)} değerlendirme", flush=True)
 
     fold_results = pd.DataFrame(rows)
-    keys = ["epochs", "batch_size"]
     grouped = fold_results.drop(columns="fold").groupby(keys)
     summary = grouped.mean().add_suffix("_mean").join(grouped.std(ddof=1).add_suffix("_std"))
     summary = summary.reset_index().sort_values(
@@ -316,7 +354,7 @@ def run_grid_search(run_dir: Path, device: torch.device) -> None:
     )
     performance = summary.head(1).to_dict(orient="records")[0]
     best_params = {key: performance.pop(key) for key in keys}
-    best_oof = pd.concat(oof[(best_params["epochs"], best_params["batch_size"])], ignore_index=True)
+    best_oof = pd.concat(oof[tuple(best_params.values())], ignore_index=True)
     fold_results.to_csv(run_dir / "fold_results.csv", index=False)
     summary.to_csv(run_dir / "grid_results.csv", index=False)
     best_oof.sort_values("Source_Row").to_csv(run_dir / "best_oof_predictions.csv", index=False)
@@ -339,6 +377,14 @@ def run_grid_search(run_dir: Path, device: torch.device) -> None:
         "weight_decay": WEIGHT_DECAY,
         "use_class_weight": USE_CLASS_WEIGHT,
     }
+    if USE_MULTITASK:
+        report.update(
+            model_type="Multi-Task MLP",
+            beta_grid=BETA_GRID,
+            prediction_head="multiclass",
+            initial_thresholds=INITIAL_THRESHOLDS,
+            use_coral=True,
+        )
     (run_dir / "best_params.json").write_text(
         json.dumps(report, indent=2, ensure_ascii=False), encoding="utf-8"
     )
@@ -350,7 +396,7 @@ def main() -> None:
     timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
     run_dir = OUTPUT_DIR / EXPERIMENT_NAME / timestamp
     run_dir.mkdir(parents=True, exist_ok=False)
-    if USE_GRID_SEARCH or (USE_EPOCH_ANALYSIS and USE_ORDINAL):
+    if USE_MULTITASK or USE_GRID_SEARCH or (USE_EPOCH_ANALYSIS and USE_ORDINAL):
         run_grid_search(run_dir, device)
         return
     for fold in FOLDS:
