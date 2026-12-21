@@ -1,5 +1,7 @@
+import hashlib
 import json
 import warnings
+from collections.abc import Iterator
 from datetime import datetime
 from itertools import product
 from pathlib import Path
@@ -24,19 +26,25 @@ from sklearn.pipeline import Pipeline
 from sklearn.preprocessing import FunctionTransformer, PolynomialFeatures, StandardScaler
 from sklearn.utils.class_weight import compute_class_weight
 
-from credit_insight.data.cv_loader import load_fold
+from credit_insight.data.cv_loader import CV_DIR, load_fold, validate_fold
+from credit_insight.preprocessing.credit_score_features import TARGET
+from credit_insight.preprocessing.shared_outlier_pipeline import OutlierFeaturePreprocessor
 from credit_insight.preprocessing.outlier_treatment import (
+    KEYS,
     METHODS,
+    PANEL_PATH,
     THRESHOLDS,
     correct_outliers,
     reliable_observations,
 )
 
 
-EXPERIMENT_NAME = "polynomial_extended_alpha_grid_search"
+EXPERIMENT_NAME = "polynomial_14b_shared_cv"
+USE_SHARED_CV = True
+REFERENCE_MACRO_F1 = 0.6307705832907822
 USE_POLYNOMIAL_FEATURES = True
 POLYNOMIAL_MODE = "both"
-USE_OUTLIER_TREATMENT = True
+USE_OUTLIER_TREATMENT = False
 FEATURE_MODE = "all"
 RATIO_FEATURES = ["Debt_to_Annual_Income", "EMI_to_Salary", "Investment_to_Salary"]
 PRE_SCALED_FEATURES = [
@@ -53,8 +61,8 @@ EXCLUDED_FEATURES = {
     "no_ratios": RATIO_FEATURES,
     "no_ratios_no_total": [*RATIO_FEATURES, "Total_Accounts"],
 }
-CLASS_WEIGHT_LAMBDA = 0.60
-USE_GRID_SEARCH = True
+CLASS_WEIGHT_LAMBDA = 0.70
+USE_GRID_SEARCH = False
 ALPHA_GRID = [2000, 5000, 10000]
 LAMBDA_GRID = [0.55, 0.60, 0.65, 0.70]
 FOLDS = range(1, 6)
@@ -74,7 +82,7 @@ EXTENDED_FEATURES = [
 OUTPUT_DIR = Path(__file__).resolve().parents[3] / "outputs" / "LogisticRegression"
 MODEL_PARAMS = {
     "solver": "lbfgs",
-    "alpha": 100.0,
+    "alpha": 2000.0,
     "l1_ratio": 0.0,
     "max_iter": 5000,
     "tol": 1e-4,
@@ -358,11 +366,64 @@ def summarize_grid(results: pd.DataFrame) -> pd.DataFrame:
     )
 
 
-def run_grid_search(run_dir: Path) -> None:
-    combinations = list(product(ALPHA_GRID, LAMBDA_GRID))
-    rows = []
+def shared_folds() -> Iterator[tuple[int, tuple[FoldData, dict[str, object]]]]:
+    path = OUTPUT_DIR.parent / "CreditScore_Preprocessing/10_Data_Cleaning/cleaning_results/cleaning_metadata.json"
+    metadata = json.loads(path.read_text(encoding="utf-8"))
+    with PANEL_PATH.open("rb") as stream:
+        if hashlib.file_digest(stream, "sha256").hexdigest() != metadata["parquet_sha256"]["train"]:
+            raise ValueError("Temiz eğitim verisi SHA-256 doğrulaması başarısız.")
+        stream.seek(0)
+        panel = pd.read_parquet(stream).set_index("Source_Row", drop=False, verify_integrity=True)
+    if len(panel) != 70000:
+        raise ValueError("70.000 eğitim kaydı bekleniyor.")
+    seen = set()
     for fold in FOLDS:
-        prepared = prepare_fold(fold)
+        folder = CV_DIR / f"F{fold}"
+        config = json.loads((folder / "pipeline_metadata.json").read_text(encoding="utf-8"))
+        frames, targets, groups = {}, {}, {}
+        for split in ("train", "val"):
+            keys = pd.read_parquet(folder / f"{split}_groups.parquet", columns=KEYS).reset_index(drop=True)
+            frame = panel.loc[keys.Source_Row].reset_index(drop=True)
+            if not keys.Source_Row.is_unique or not np.array_equal(frame[KEYS].to_numpy(), keys.to_numpy()):
+                raise ValueError(f"F{fold}: {split} kayıt anahtarları uyuşmuyor.")
+            groups[split] = keys
+            targets[split] = keys[["Source_Row"]].assign(Credit_Score=frame.pop("Credit_Score").map(TARGET))
+            frames[split] = frame
+        held = set(groups["val"].Source_Row)
+        if (
+            seen & held
+            or len(frames["train"]) + len(held) != len(panel)
+            or groups["train"].Customer_ID.isin(groups["val"].Customer_ID).any()
+        ):
+            raise ValueError(f"F{fold}: geçersiz müşteri ayrımı veya tekrarlı OOF kaydı.")
+        seen.update(held)
+        pipeline = OutlierFeaturePreprocessor(
+            metadata, hybrid_fields=tuple(config["Frozen_Hybrid_Choices"]), version="scaled"
+        ).fit_cleaned(frames["train"])
+        features = {key: pipeline.transform_cleaned(frame) for key, frame in frames.items()}
+        validate_fold(
+            features["train"], targets["train"], features["val"], targets["val"],
+            groups["train"], groups["val"], config["Features"],
+        )
+        data = {}
+        for split in frames:
+            data[f"X_{split}"] = features[split]
+            data[f"y_{split}"] = targets[split]["Credit_Score"]
+            data[f"{split}_groups"] = groups[split]
+        yield fold, (select_features(data), pipeline.outliers_.metadata())
+    if len(seen) != len(panel):
+        raise ValueError("OOF kapsamı eksik.")
+
+
+def run_grid_search(run_dir: Path) -> None:
+    combinations = (
+        [(MODEL_PARAMS["alpha"], CLASS_WEIGHT_LAMBDA)] if USE_SHARED_CV
+        else list(product(ALPHA_GRID, LAMBDA_GRID))
+    )
+    folds = shared_folds() if USE_SHARED_CV else ((fold, prepare_fold(fold)) for fold in FOLDS)
+    oof = []
+    rows = []
+    for fold, prepared in folds:
         for alpha, strength in combinations:
             _, predictions, info = train_fold(fold, prepared, alpha=alpha, strength=strength)
             if USE_POLYNOMIAL_FEATURES and POLYNOMIAL_MODE == "both" and FEATURE_MODE == "all":
@@ -374,6 +435,8 @@ def run_grid_search(run_dir: Path) -> None:
                     or sum("_x_" in name for name in names) != 171
                 ):
                     raise ValueError(f"F{fold}: 59 orijinal, 19 kare ve 171 etkileşim bekleniyor.")
+            if USE_SHARED_CV:
+                oof.append(predictions["val"].assign(fold=fold))
             rows.append({
                 "alpha": alpha,
                 "lambda": strength,
@@ -388,6 +451,17 @@ def run_grid_search(run_dir: Path) -> None:
     results = pd.DataFrame(rows)
     summary = summarize_grid(results)
     results.to_csv(run_dir / "fold_results.csv", index=False)
+    if USE_SHARED_CV:
+        score = float(summary.iloc[0]["val_macro_f1_mean"])
+        delta = score - REFERENCE_MACRO_F1
+        summary.assign(reference_macro_f1=REFERENCE_MACRO_F1, macro_f1_delta=delta).to_csv(
+            run_dir / "summary.csv", index=False
+        )
+        pd.concat(oof, ignore_index=True).sort_values("Source_Row").to_csv(
+            run_dir / "oof_predictions.csv", index=False
+        )
+        print(f"Macro F1: {score:.6f} | Deney 14B: {REFERENCE_MACRO_F1:.6f} | Fark: {delta:+.6f}")
+        return
     summary.to_csv(run_dir / "grid_results.csv", index=False)
 
     eligible = summary[summary["converged_folds"] == len(FOLDS)]
@@ -436,7 +510,7 @@ def main() -> None:
     run_dir = OUTPUT_DIR / EXPERIMENT_NAME / timestamp
     run_dir.mkdir(parents=True, exist_ok=False)
 
-    if USE_GRID_SEARCH:
+    if USE_SHARED_CV or USE_GRID_SEARCH:
         run_grid_search(run_dir)
         return
 
