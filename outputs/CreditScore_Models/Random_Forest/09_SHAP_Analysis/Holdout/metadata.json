@@ -1,0 +1,52 @@
+{
+  "model": "R05",
+  "split": "holdout",
+  "rows": 15000,
+  "customers": 1875,
+  "sampling": false,
+  "feature_count": 59,
+  "shape": [
+    15000,
+    59,
+    3
+  ],
+  "class_mapping": {
+    "Poor": 0,
+    "Standard": 1,
+    "Good": 2
+  },
+  "explainer": "TreeExplainer",
+  "feature_perturbation": "tree_path_dependent",
+  "model_output": "raw",
+  "output_space": "predict_proba",
+  "base_values": {
+    "Poor": 0.31125971428571403,
+    "Standard": 0.4322807428571428,
+    "Good": 0.2564595428571431
+  },
+  "max_additivity_error": {
+    "Poor": 7.438494264988549e-15,
+    "Standard": 8.770761894538737e-15,
+    "Good": 5.551115123125783e-15
+  },
+  "tolerance": 1e-06,
+  "prediction_matches": 15000,
+  "v08_max_probability_error": 4.440892098500626e-16,
+  "artifact_sha256": {
+    "model.joblib": "87cf431f9ee5193167af7a0183f72bc68d2312dcbd282641061b01582af85879",
+    "preprocessing_pipeline.joblib": "97613385d42acf5360f2dd877abddcf6bdd348ffc1dc06e7a20fe09e58f261f4"
+  },
+  "indices_sha256": "808eb8f9c5336c5a2f8e10de3e8395d4fd9a99a6a1dd00fd50a098388c5b64cf",
+  "v08_sha256": "a4b88e895cb0610c0a5a2f4e55b92499c671b24d3348d1c79cee8eaa11723d85",
+  "train_importance_sha256": "a3a79066a2453c05e4cacf3f8e0d14d37e41ee182864491f53927dc7025f9f92",
+  "seconds": 93.22445045800032,
+  "versions": {
+    "python": "3.12.12",
+    "numpy": "2.5.5",
+    "pandas": "2.3.3",
+    "sklearn": "1.10.0",
+    "joblib": "1.6.0",
+    "pyarrow": "26.0.1",
+    "shap": "0.54.1"
+  }
+}

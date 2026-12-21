@@ -9,6 +9,7 @@ from dataclasses import dataclass
 from math import isfinite
 
 SCHEMA_VERSION = "v1"
+MONTHS = ("January", "February", "March", "April", "May", "June", "July", "August")
 
 
 def _check_number(name: str, value: object, *, integer: bool = False,
@@ -95,11 +96,13 @@ class CustomerRecord:
 class PredictionInput:
     """Aynı müşterinin güncel kaydı ve varsa eskiden yeniye sıralı önceki kayıtları.
 
-    Geçmiş güncel kaydı içermez. Ay eşleşmesini ve zaman sırasını servis doğrular.
+    Aylar verilmezse Ocak'tan başlayan ardışık aylar kullanılır.
+    Aylar belirtilirse sonuncusu güncel kayıt olmalıdır. Aralarda boşluk olabilir.
     """
 
     current: CustomerRecord
     history: tuple[CustomerRecord, ...] | list[CustomerRecord] = ()
+    months: tuple[str, ...] | list[str] | None = None
 
     def __post_init__(self) -> None:
         if not isinstance(self.current, CustomerRecord):
@@ -109,3 +112,12 @@ class PredictionInput:
         ):
             raise TypeError("Geçmiş yalnızca müşteri kayıtlarından oluşmalıdır.")
         object.__setattr__(self, "history", tuple(self.history))
+        count = len(self.history) + 1
+        months = MONTHS[:count] if self.months is None else self.months
+        if not isinstance(months, (tuple, list)) or len(months) != count or count > len(MONTHS):
+            raise ValueError("Ocak–Ağustos arasında her kayıt için bir ay gereklidir.")
+        if any(month not in MONTHS for month in months):
+            raise ValueError("Desteklenen aylar January–August aralığındadır.")
+        if tuple(months) != tuple(month for month in MONTHS if month in months):
+            raise ValueError("Aylar benzersiz ve kronolojik olmalıdır.")
+        object.__setattr__(self, "months", tuple(months))
