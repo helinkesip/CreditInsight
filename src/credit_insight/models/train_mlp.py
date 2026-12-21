@@ -1,6 +1,7 @@
 import json
 import platform
 from datetime import datetime
+from itertools import product
 from pathlib import Path
 from time import perf_counter
 
@@ -21,9 +22,11 @@ from credit_insight.models.logistic_regression import (
     evaluate_predictions,
 )
 from credit_insight.models.mlp import MLP
+from credit_insight.models.mlp_soft_voting import MULTICLASS, PROBAS, evaluate_fold as evaluate_oof
 
 
 EXPERIMENT_NAME = "multitask"
+USE_THRESHOLD_OPTIMIZATION = True
 USE_MULTITASK = True
 BETA_GRID = [0.0, 0.1, 0.25, 0.5, 1.0]
 INITIAL_THRESHOLDS = (-1.0, 1.0)
@@ -321,6 +324,73 @@ def evaluate_fold(predictions: dict[str, pd.DataFrame]) -> dict[str, float]:
     }
 
 
+def summarize_results(fold_results: pd.DataFrame, keys: list[str]) -> pd.DataFrame:
+    grouped = fold_results.drop(columns="fold").groupby(keys)
+    summary = grouped.mean().add_suffix("_mean").join(grouped.std(ddof=1).add_suffix("_std"))
+    return summary.reset_index().sort_values(
+        ["val_macro_f1_mean", "val_macro_f1_std"], ascending=[False, True]
+    )
+
+
+def optimize_thresholds() -> None:
+    source = json.loads((MULTICLASS / "best_params.json").read_text(encoding="utf-8"))
+    oof = pd.read_csv(
+        MULTICLASS / "best_oof_predictions.csv",
+        dtype={"Source_Row": "int64", "fold": "int64", **dict.fromkeys(PROBAS, "float32")},
+    )
+    if len(oof) != 70_000 or not oof["Source_Row"].is_unique or oof.isna().any().any():
+        raise ValueError("70.000 benzersiz ve eksiksiz OOF kaydı gerekli.")
+    if set(oof["fold"]) != set(FOLDS) or oof.groupby("Customer_ID")["fold"].nunique().max() > 1:
+        raise ValueError("Fold kimlikleri veya müşteri ayrımı geçersiz.")
+    if any(set(group["y_true"]) != {0, 1, 2} for _, group in oof.groupby("fold")):
+        raise ValueError("Her fold üç hedef sınıfını içermelidir.")
+    probabilities = oof[PROBAS].to_numpy()
+    if (
+        not np.isfinite(probabilities).all()
+        or ((probabilities < 0) | (probabilities > 1)).any()
+        or not np.allclose(probabilities.sum(axis=1), 1, atol=1e-6, rtol=0)
+    ):
+        raise ValueError("Geçersiz OOF olasılıkları.")
+    if not np.array_equal(probabilities.argmax(axis=1), oof["y_pred"]):
+        raise ValueError("(1, 1) tahminleri Deney 11 ile uyuşmuyor.")
+
+    grid = [i / 100 for i in range(70, 131, 5)]
+    keys = ["w_poor", "w_good"]
+    rows = []
+    for poor, good in product(grid, repeat=2):
+        oof["y_pred"] = (probabilities * [poor, 1.0, good]).argmax(axis=1)
+        for fold, group in oof.groupby("fold"):
+            rows.append({"w_poor": poor, "w_good": good, "fold": fold, **evaluate_oof(group)})
+
+    results = pd.DataFrame(rows)
+    summary = summarize_results(results, keys)
+    baseline = summary.loc[summary[keys].eq(1).all(axis=1), "val_macro_f1_mean"].item()
+    if not np.isclose(baseline, source["performance"]["val_macro_f1_mean"], rtol=0, atol=1e-10):
+        raise ValueError("(1, 1) Macro F1 değeri Deney 11 ile uyuşmuyor.")
+    performance = summary.iloc[0].to_dict()
+    params = {key: performance.pop(key) for key in keys}
+    oof["y_pred"] = (probabilities * [params["w_poor"], 1.0, params["w_good"]]).argmax(axis=1)
+    timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
+    run_dir = OUTPUT_DIR / "threshold_optimization" / timestamp
+    run_dir.mkdir(parents=True, exist_ok=False)
+    results.to_csv(run_dir / "fold_results.csv", index=False)
+    summary.to_csv(run_dir / "grid_results.csv", index=False)
+    oof.to_csv(run_dir / "best_oof_predictions.csv", index=False)
+    report = {
+        "experiment_name": "threshold_optimization",
+        "timestamp": timestamp,
+        "source": str(MULTICLASS.relative_to(OUTPUT_DIR)),
+        "exploratory": True,
+        "note": "Ağırlık seçimi ve değerlendirme aynı OOF tahminleri üzerinde yapılmıştır.",
+        "baseline_val_macro_f1_mean": baseline,
+        "best_params": {**params, "w_standard": 1.0},
+        "performance": performance,
+    }
+    (run_dir / "best_params.json").write_text(
+        json.dumps(report, indent=2, ensure_ascii=False), encoding="utf-8"
+    )
+
+
 def run_grid_search(run_dir: Path, device: torch.device) -> None:
     batch_sizes = BATCH_SIZE_GRID if USE_GRID_SEARCH and not USE_MULTITASK else [BATCH_SIZE]
     settings = [(BATCH_SIZE, beta) for beta in BETA_GRID] if USE_MULTITASK else [
@@ -347,11 +417,7 @@ def run_grid_search(run_dir: Path, device: torch.device) -> None:
             print(f"F{fold}/5 | {params} | {len(rows)} değerlendirme", flush=True)
 
     fold_results = pd.DataFrame(rows)
-    grouped = fold_results.drop(columns="fold").groupby(keys)
-    summary = grouped.mean().add_suffix("_mean").join(grouped.std(ddof=1).add_suffix("_std"))
-    summary = summary.reset_index().sort_values(
-        ["val_macro_f1_mean", "val_macro_f1_std"], ascending=[False, True]
-    )
+    summary = summarize_results(fold_results, keys)
     performance = summary.head(1).to_dict(orient="records")[0]
     best_params = {key: performance.pop(key) for key in keys}
     best_oof = pd.concat(oof[tuple(best_params.values())], ignore_index=True)
@@ -392,6 +458,9 @@ def run_grid_search(run_dir: Path, device: torch.device) -> None:
 
 
 def main() -> None:
+    if USE_THRESHOLD_OPTIMIZATION:
+        optimize_thresholds()
+        return
     device = torch.device("mps" if torch.backends.mps.is_available() else "cpu")
     timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
     run_dir = OUTPUT_DIR / EXPERIMENT_NAME / timestamp
