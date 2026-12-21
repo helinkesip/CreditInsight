@@ -1,0 +1,4 @@
+Left,Right,Overlap
+train,val,0
+train,holdout,0
+val,holdout,0
