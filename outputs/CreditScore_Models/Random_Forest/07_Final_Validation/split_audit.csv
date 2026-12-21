@@ -1,0 +1,3 @@
+Split,Rows,Customers,Overlap
+train,70000,8750,0
+val,15000,1875,0

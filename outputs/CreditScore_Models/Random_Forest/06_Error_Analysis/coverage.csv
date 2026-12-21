@@ -1,0 +1,6 @@
+Fold,TrainRows,ValidationRows,TrainCustomers,ValidationCustomers,Overlap,RepeatedCustomers
+F1,55992,14008,6999,1751,0,0
+F2,56000,14000,7000,1750,0,0
+F3,56000,14000,7000,1750,0,0
+F4,56000,14000,7000,1750,0,0
+F5,56008,13992,7001,1749,0,0

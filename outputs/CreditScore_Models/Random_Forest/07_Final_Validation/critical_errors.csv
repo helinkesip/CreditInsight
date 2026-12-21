@@ -1,0 +1,5 @@
+Split,Direction,Count,Support,Rate
+train,Poor → Good,1241,20247,0.061293031066330814
+train,Good → Poor,278,12574,0.022109114044854463
+val,Poor → Good,366,4477,0.08175117266026356
+val,Good → Poor,99,2503,0.039552536955653216
